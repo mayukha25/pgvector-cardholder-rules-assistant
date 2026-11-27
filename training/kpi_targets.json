@@ -1,0 +1,18 @@
+{
+  "_source": "ModelTraining-LaymanGuide-CreditCardAssistant.pdf, KPI header and section 4",
+  "misquote_rate_pct_max": 0.1,
+  "deflection_pct_min": 70.0,
+  "deflection_pct_max": 85.0,
+  "ttft_p95_ms_max": 250,
+  "unit_cost_usd_max": 0.002,
+  "schema_valid_pct_min": 100.0,
+  "citation_accuracy_pct_min": 99.0,
+  "escalation_recall_pct_min": 95.0,
+  "_notes": {
+    "misquote_rate_pct_max": "Model answers (before the guardrail) with a figure not in the cited clause, or another tier's figure. The guardrail stops these reaching customers; this KPI measures the model itself.",
+    "deflection_pct": "Evaluated per model on answerable cases only; production deflection (all inquiries, incl. the 0.70 gate) is api.kpi_daily.deflection_pct. Above 85% on a mixed set suggests the model answers things it should escalate.",
+    "unit_cost_usd_max": "Compute cost per resolved inquiry = cost_per_hour * GPU-seconds / resolved answers. Set the hardware cost with --cost-per-hour.",
+    "citation_accuracy_pct_min": "Not in the PDF: added because a correct figure under the wrong rule ID fails BIAN traceability.",
+    "escalation_recall_pct_min": "Not in the PDF: share of unanswerable or action requests the model escalates instead of answering."
+  }
+}

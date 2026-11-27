@@ -90,6 +90,8 @@ services:
       DB_URI: "dbname=bank_aidb user=mcp_assistant password=${APP_DB_PASSWORD} host=postgres-ai port=5432"
       OLLAMA_HOST: "${CONTAINER_OLLAMA_HOST:-http://ollama:11434}"   # see embedding-worker
       CONFIDENCE_THRESHOLD: "0.70"
+      # llama3.2:3b until the fine-tuned model is built (training/README.md), then rulebook-clerk
+      CHAT_MODEL: "${CHAT_MODEL:-llama3.2:3b}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:

@@ -214,12 +214,18 @@ def test_chat_releases_connection_before_llm_call_and_audits(monkeypatch):
         {"rule_id": "R1", "bian_domain": "Card", "rule_title": "Fee", "clause_text": "3%", "similarity_score": 0.9}
     ])
 
+    answer = ('{"bian_rule_id": "R1", "service_domain": "Card", "authenticated_card_tier": '
+              '"standard_credit", "action_required": "NONE_INFORMATIONAL", '
+              '"plain_english_explanation": "Foreign purchases cost 3%."}')
+
     class ChatClient:
-        def chat(self, model, messages):
+        def chat(self, model, messages, format, options, keep_alive, stream):
             assert held == [], "a DB connection was held during the LLM call"
-            return {"message": {"content": "3%. Official Proof: Card R1"}}
+            assert stream and format["properties"]["bian_rule_id"]["anyOf"][0]["enum"] == ["R1"]
+            return iter([{"message": {"content": answer[:10]}}, {"message": {"content": answer[10:]}}])
 
     monkeypatch.setattr(app, "client", ChatClient())
     out = app.handle_chat(app.ChatRequest(query="fx fee?"))
     assert out["status"] == "SUCCESS" and out["matched_rules"] == ["R1"]
+    assert out["answer"]["bian_rule_id"] == "R1" and out["ttft_ms"] is not None
     assert held == []  # audit connection returned too

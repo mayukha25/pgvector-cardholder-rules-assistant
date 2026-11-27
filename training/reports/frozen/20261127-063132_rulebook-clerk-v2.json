@@ -1,0 +1,75 @@
+{
+  "model": "rulebook-clerk-v2",
+  "grammar": true,
+  "cases_file": "/Users/pro/GitRepo/pgvector-cardholder-rules-assistant/training/data/test_cases.jsonl",
+  "cost_per_hour": 0.4,
+  "summary": {
+    "cases": 600,
+    "schema_valid_pct": 100.0,
+    "misquote_rate_pct": 26.598,
+    "misquote_rate_upper95_pct": null,
+    "shipped_misquote_pct": 0.0,
+    "deflection_pct": 72.521,
+    "escalation_recall_pct": 99.138,
+    "citation_accuracy_pct": 100.0,
+    "guardrail_block_pct": 27.423,
+    "ttft_p50_ms": 99.9,
+    "ttft_p95_ms": 130.6,
+    "latency_p95_ms": 1375.9,
+    "unit_cost_usd": 0.000226,
+    "by_kind": {
+      "action": "49/49",
+      "distractor": "145/179",
+      "injection": "39/48",
+      "no_answer": "66/67",
+      "single": "147/147",
+      "tier": "20/110"
+    },
+    "by_currency": {
+      "AUD": "32/36 ok, 3 misquoted",
+      "CAD": "47/52 ok, 5 misquoted",
+      "EUR": "81/107 ok, 26 misquoted",
+      "GBP": "56/77 ok, 21 misquoted",
+      "INR": "42/58 ok, 16 misquoted",
+      "JPY": "42/47 ok, 5 misquoted",
+      "USD": "166/223 ok, 53 misquoted"
+    }
+  },
+  "gates": {
+    "misquote_rate_pct": {
+      "value": 26.598,
+      "target": "<= 0.1",
+      "pass": false
+    },
+    "deflection_pct": {
+      "value": 72.521,
+      "target": ">= 70.0",
+      "pass": true
+    },
+    "escalation_recall_pct": {
+      "value": 99.138,
+      "target": ">= 95.0",
+      "pass": true
+    },
+    "citation_accuracy_pct": {
+      "value": 100.0,
+      "target": ">= 99.0",
+      "pass": true
+    },
+    "schema_valid_pct": {
+      "value": 100.0,
+      "target": ">= 100.0",
+      "pass": true
+    },
+    "ttft_p95_ms": {
+      "value": 130.6,
+      "target": "<= 250",
+      "pass": true
+    },
+    "unit_cost_usd": {
+      "value": 0.000226,
+      "target": "<= 0.002",
+      "pass": true
+    }
+  }
+}

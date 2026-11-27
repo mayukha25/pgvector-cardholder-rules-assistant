@@ -5709,3 +5709,14 @@ docs/ingestion-pipeline-summary.pdf
 orchestrator/__pycache__/app.cpython-312.pyc
 tests/__pycache__/test_embedding_scheme.cpython-312-pytest-8.0.2.pyc
 workers/__pycache__/embedding_worker.cpython-312.pyc
+
+# training artifacts (regenerable / large)
+training/.venv/
+training/data/
+training/adapters/
+training/fused/
+__pycache__/
+training/logs/
+training/adapters-*/
+training/reports/*
+!training/reports/frozen/
