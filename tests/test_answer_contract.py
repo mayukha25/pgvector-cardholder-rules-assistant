@@ -133,6 +133,37 @@ def test_number_formats_and_currency_symbols(text, expected):
     assert (expected[0], Decimal(expected[1])) in ac.figures(text)
 
 
+@pytest.mark.parametrize("text,value", [
+    ("Annual fee Rs. 500", "500"), ("Rs.500 per card", "500"), ("RS 2,500", "2500"),
+    ("Rs. 1,00,000 spends", "100000"), ("Re. 1 per transaction", "1"), ("Rs 499/- plus taxes", "499"),
+])
+def test_indian_rupee_abbreviations_are_inr(text, value):
+    from decimal import Decimal
+    assert ("INR", Decimal(value)) in ac.figures(text)
+    assert "INR" in ac.currencies(text)
+
+
+@pytest.mark.parametrize("text", ["Re-issue of card in 5 days", "Please refer to the terms", "rs 500"])
+def test_words_that_look_like_rupee_abbreviations_are_not(text):
+    assert "INR" not in ac.currencies(text)
+
+
+HDFC_LATE = {"rule_id": "HDFC-1", "bian_domain": "Payment Execution", "rule_title": "Late Payment Charges",
+             "clause_text": "Late payment charges of Rs. 500 apply if the minimum amount due is not paid by the due date."}
+
+
+@pytest.mark.parametrize("text,ok", [
+    ("A late payment charge of Rs. 500 applies.", True),
+    ("A late payment charge of ₹500 applies.", True),     # same currency, different notation
+    ("A late payment charge of INR 500 applies.", True),
+    ("A late payment charge of $500 applies.", False),    # wrong currency
+    ("A late payment charge of Rs. 750 applies.", False),  # wrong amount
+])
+def test_rupee_notations_are_interchangeable_but_other_currencies_are_not(text, ok):
+    a = answer(text, "HDFC-1", "Payment Execution", tier="international_credit")
+    assert (ac.verify_answer(a, [HDFC_LATE], "international_credit") == []) is ok
+
+
 def test_seed_rules_have_no_hardcoded_us_wording():
     raw = (bd.Path(bd.__file__).with_name("seed_rules.json")).read_text()
     rules_text = json.dumps(json.loads(raw)["rules"])

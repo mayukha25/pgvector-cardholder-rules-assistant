@@ -92,6 +92,8 @@ services:
       CONFIDENCE_THRESHOLD: "0.70"
       # llama3.2:3b until the fine-tuned model is built (training/README.md), then rulebook-clerk
       CHAT_MODEL: "${CHAT_MODEL:-llama3.2:3b}"
+      # Rules shown to the model per question; 4 measured better on real data (see orchestrator/app.py)
+      RETRIEVAL_K: "${RETRIEVAL_K:-2}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:

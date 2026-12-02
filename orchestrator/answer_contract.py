@@ -126,11 +126,14 @@ _CUR_WORDS = [  # most specific first; each match is blanked out before the next
 _DOLLARS = {"DOLLAR", "USD", "CAD", "AUD", "SGD", "HKD"}
 _SYM_RE = "|".join(re.escape(s) for s in sorted(_CUR_SYMBOLS, key=len, reverse=True))
 _CODE_RE = r"(?-i:\b(?:" + "|".join(_CUR_CODES) + r")\b)"
+# Indian rupee abbreviations, as written in Indian card disclosures: "Rs. 500", "Rs.500", "RS 500",
+# "Re. 1". Case-sensitive and only directly before a number, so words like "re-issue" never match.
+_RUPEE_ABBR_RE = r"(?-i:\b(?:Rs|RS|Re)\b\.?)"
 # Indian lakh "6,52,000", US "1,234.56", European "1.234,56", decimal comma "2,75", plain "3.5".
 _NUM_RE = (r"\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{1,2})?"
            r"|\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?")
 _FIGURE_RE = re.compile(
-    rf"(?:(?P<sym>{_SYM_RE})\s?|(?P<pre>{_CODE_RE})\s?)?(?P<num>{_NUM_RE})"
+    rf"(?:(?P<sym>{_SYM_RE})\s?|(?P<pre>{_CODE_RE})\s?|(?P<rs>{_RUPEE_ABBR_RE})\s?)?(?P<num>{_NUM_RE})"
     rf"(?:\s?(?P<pct>%|percent\b)|\s?(?P<post>{_CODE_RE}))?",
     re.IGNORECASE)
 
@@ -155,6 +158,10 @@ def currencies(text: str) -> set:
             found.add(_CUR_SYMBOLS[sym])
             text = text.replace(sym, " ")
     found.update(re.findall(_CODE_RE, text))
+    rupee_abbr = _RUPEE_ABBR_RE + r"\s?(?=\d)"
+    if re.search(rupee_abbr, text):
+        found.add("INR")
+        text = re.sub(rupee_abbr, " ", text)
     for pattern, code in _CUR_WORDS:
         if re.search(pattern, text, re.IGNORECASE):
             found.add(code)
@@ -178,7 +185,7 @@ def figures(text: str) -> set:
         except InvalidOperation:
             continue
         sym = m["sym"] and _CUR_SYMBOLS.get(m["sym"].upper(), _CUR_SYMBOLS.get(m["sym"]))
-        unit = "%" if m["pct"] else (sym or m["pre"] or m["post"] or "")
+        unit = "%" if m["pct"] else (sym or m["pre"] or ("INR" if m["rs"] else None) or m["post"] or "")
         out.add((unit, value))
     for m in _WORD_RE.finditer(text or ""):
         out.add(("", _NUMBER_WORDS[m[1].lower()]))

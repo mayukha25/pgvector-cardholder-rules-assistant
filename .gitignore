@@ -5720,3 +5720,4 @@ training/logs/
 training/adapters-*/
 training/reports/*
 !training/reports/frozen/
+training/data-*/

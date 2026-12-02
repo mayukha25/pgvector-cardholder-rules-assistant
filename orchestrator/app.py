@@ -28,6 +28,10 @@ EMBED_MODEL = "nomic-embed-text"
 # The fine-tuned "rulebook-clerk" once trained (training/README.md); the base model until then.
 CHAT_MODEL = os.getenv("CHAT_MODEL", "llama3.2:3b")
 ANSWER_MAX_TOKENS = int(os.getenv("ANSWER_MAX_TOKENS", "320"))
+# How many closest rules the model sees. Real-data smoke test (HDFC, 696 rules): the right rule was in
+# the top 2 for 60% of questions and in the top 4 for 78%; rulebook-clerk-v3 cited it 34/60 times with
+# 2 rules vs 40/60 with 4. Default stays 2 until the KPI exam has been re-run with 4.
+RETRIEVAL_K = int(os.getenv("RETRIEVAL_K", "2"))
 # Keeping the model loaded between requests is what makes sub-250 ms time-to-first-token possible.
 CHAT_KEEP_ALIVE = os.getenv("CHAT_KEEP_ALIVE", "30m")
 # nomic-embed-text task prefix for questions; rules are embedded with "search_document: "
@@ -112,8 +116,8 @@ def retrieve_rules(req: "ChatRequest"):
             FROM api.rulebook_vw
             WHERE card_tier = %s AND vendor_id = %s AND embedding IS NOT NULL
             ORDER BY embedding <=> %s::vector ASC
-            LIMIT 2;
-        """, (qvec, req.customer_tier, req.vendor_id, qvec))
+            LIMIT %s;
+        """, (qvec, req.customer_tier, req.vendor_id, qvec, RETRIEVAL_K))
         return cur.fetchall()
 
 
