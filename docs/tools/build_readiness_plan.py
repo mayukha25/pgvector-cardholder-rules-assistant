@@ -182,8 +182,8 @@ FLEET_ITEMS = [
     ("F-04", "Aggregator neutrality", "No ranking or steering towards partner banks; comparisons only from each bank's own approved rules; commercial relationships disclosed; fairness monitored across banks"),
     ("F-05", "Consent for personal data", "Consent artefacts with purpose limitation for any customer data (transactions, KYC), in the style of India's Account Aggregator consent model"),
     ("F-06", "Contractual accountability", "Bank owns content accuracy; platform owns processing; data processing agreements and SLAs per tenant"),
-    ("F-08", "Federated data governance", "A data governance council with bank representatives agrees the shared card vocabulary, the cross-bank data contract and its versions; required before cross-bank answers (section 5.5)"),
     ("F-07", "Data residency", "Tenant data held in its jurisdiction (India for Indian card data); separate deployments where required"),
+    ("F-08", "Federated data governance", "A data governance council with bank representatives agrees the shared card vocabulary, the cross-bank data contract and its versions; required before cross-bank answers (section 5.5)"),
 ]
 
 PHASES = [  # id, name, start week, duration, colour
@@ -269,8 +269,8 @@ def build():
     st += [Spacer(1, 26 * mm), P("Cardholder Rulebook Assistant", "title"),
            P("Production readiness and go-live plan", "subtitle"), Spacer(1, 5 * mm),
            P("What it takes to launch the assistant safely with a first bank, and then scale it to more banks and to "
-             "aggregators: the readiness verdict, every open issue by severity, a chronological plan with exit gates, "
-             "and the responsible-AI governance (fairness, explainability, accountability and privacy) that runs through "
+             "aggregators: the readiness verdict, the data products it is built on and sells, every open issue by severity, "
+             "a chronological plan with exit gates, and the responsible-AI governance (fairness, explainability, accountability and privacy) that runs through "
              "design, development and production."), Spacer(1, 8 * mm),
            table([["Document control", ""],
                   ["Version", "2.1: adds data products and data mesh (section 5). 2.0 consolidated the incremental v1 drafts"],
@@ -309,7 +309,8 @@ def build():
         "database and model server are reachable on the network (B-01 to B-03).",
         "<b>Privacy:</b> customer questions are stored unmasked, with no retention policy or impact assessment (B-04).",
         "<b>Data:</b> rules flow from PDF to production without quality gates or approval; card products are mixed; "
-        "Axis's fee tables and HDFC's titles are damaged (B-05 to B-07). This is the largest real-world risk found.",
+        "Axis's fee tables and HDFC's titles are damaged (B-05 to B-07). This is the largest real-world risk found. The fix "
+        "is to publish each bank's rules as data products under contracts, with quality and freshness objectives (section 5).",
         "<b>Platform, quality and operations:</b> no production GPU serving, no passed real-data exam, no monitoring or "
         "rollback drill (B-08, B-09, B-11).",
         "<b>Governance:</b> no model risk approval (B-10).",
@@ -340,6 +341,7 @@ def build():
                   ["Hosting", "In the bank's data centre", "Managed by us, in-country", "Managed by us or the aggregator"],
                   ["Tenancy", "Single tenant", "Multi-tenant", "Multi-tenant, cross-bank answers"],
                   ["New obligations", "Bank security, privacy and model risk approval", "Tenant isolation, per-tenant onboarding and SLAs (F-01 to F-03, F-06)", "Neutrality across banks, consent for personal data, disclosure of commercial relationships (F-04, F-05)"],
+                  ["Data product sold", "Cardholder Answers API", "Cardholder Answers API, per tenant", "Card Terms Comparison (section 5.2)"],
                   ["Sequence", "First: this plan", "After the first bank's full rollout", "After fleet 2 is stable"]],
                  [24 * mm, (W - 24 * mm) / 3, (W - 24 * mm) / 3, (W - 24 * mm) / 3], bold_first_col=True),
            P("Capability grows in phases alongside the fleets: <b>rulebook answers</b> (this plan), then <b>read-only "
@@ -360,6 +362,7 @@ def build():
                   ["5 Provenance (audit)", tag("Built, needs privacy work", AMBER), "Every answer logged with rule ID, scores, violations, model and timing; questions stored unmasked (B-04)"],
                   ["Rulebook data", tag("Defects found", RED), "Active rules: Axis 80, HDFC 694, CITI 266; 29 quarantined; Axis tables and HDFC titles damaged (B-07)"],
                   ["Security", tag("Not production-ready", RED), "No authentication; client-supplied tier; open ports (B-01 to B-03)"],
+                  ["Data products", tag("Not started", RED), "Rules are table rows read directly; no contracts, registry, owner records or freshness objectives (M-16, M-17)"],
                   ["Platform and operations", tag("Development only", RED), "macOS GPU path; manual migrations and backups; no CI, monitoring or alerting"],
                   ["Governance", tag("Not started", RED), "Training report exists; no model card, validation, DPIA or approvals"]],
                  [36 * mm, 30 * mm, W - 66 * mm], bold_first_col=True)]
@@ -391,7 +394,8 @@ def build():
                   ["AD-4", "DuckDB is not used for serving", "DuckDB 2.0 docs: vss “experimental”, crash can corrupt the index, not recommended for production; no roles or replication", "vss production-ready with crash recovery; Quack gains roles and replication"],
                   ["AD-5", "No LangChain on the core path", "Safety controls (schema, guardrail, audit) are custom; a framework adds churn and audit surface", "Phase 3: evaluate an explicit workflow engine (e.g. LangGraph) for tool flows"],
                   ["AD-6", "Two models behind a router: 3B for rulebook answers, 8B-class for tool use (phase 3)", "Keep the fast, proven model; add capability only where needed", "Each model change passes the same exams"],
-                  ["AD-7", "vLLM on Linux GPUs; Kubernetes from general availability", "Batching for concurrency; Kubernetes on the bank's platform when HA and multiple GPU nodes are needed", "Pilot and canary run on single servers with a standby"]],
+                  ["AD-7", "vLLM on Linux GPUs; Kubernetes from general availability", "Batching for concurrency; Kubernetes on the bank's platform when HA and multiple GPU nodes are needed", "Pilot and canary run on single servers with a standby"],
+                  ["AD-8", "Data is managed as data products under contracts: banks own them, the platform runs the registry and policies (hybrid mesh)", "Clear accountability per bank; cross-bank products need shared contracts; no central-team bottleneck as banks are added", "Products or consumers outgrow a PostgreSQL registry: adopt an open catalogue"]],
                  [11 * mm, 46 * mm, W - 103 * mm, 46 * mm])]
     st += [P("4.2 Where rules are stored", "h2"),
            table([["Layer", "Stored in", "What a rule is at this point"],
@@ -512,7 +516,7 @@ def build():
                   ["Bank, product and tier", "Deflection, escalation recall and misquotes per bank and product", "Measured for Axis and HDFC in the smoke test only", "Per-bank real-data exam (B-09); same gates per bank"],
                   ["Language", "Coverage and quality per language", "English only for retrieval; Hindi partly supported (M-05)", "Unsupported languages always escalate, never get a degraded answer"],
                   ["Access to a human", "Escalation recall per segment", "98.4% overall", "95% or more in every segment"],
-                  ["Neutrality across banks (fleet 3)", "No steering in comparisons; disclosure", "Not applicable until fleet 3", "Neutrality review and monitoring (F-04)"]],
+                  ["Neutrality across banks (fleet 3)", "No steering in Card Terms Comparison; disclosure", "Not applicable until fleet 3", "Neutrality review and monitoring (F-04); every bank's products held to the same contract (F-08)"]],
                  [33 * mm, 40 * mm, W - 121 * mm, 48 * mm], bold_first_col=True),
            P("Training data is synthetic and balanced by design (markets, tiers and example kinds are sampled to fixed "
              "proportions). The INR gap shows that balance in training does not guarantee parity in results, which is why "
@@ -524,7 +528,7 @@ def build():
            table([["Audience", "What they see", "Status"],
                   ["Customer", "Disclosure that an AI assistant is answering; a plain-language answer; the source (“Your card agreement, clause …”); a route to a person", tag("To build (M-06)", AMBER)],
                   ["Bank agent", "The answer, the verbatim clause, its source page, retrieval scores, guardrail results and the reason for any escalation", tag("To build (M-06)", AMBER)],
-                  ["Compliance and auditors", "Full lineage: answer → Gold rule version → Silver record and approval → Bronze page → original document checksum; model card; exam evidence", tag("Partly built", AMBER)],
+                  ["Compliance and auditors", "Full lineage: answer → Bank Rulebook version and Gold rule version → Silver record and approval → Bronze page → original document checksum; data contracts; model card; exam evidence", tag("Partly built", AMBER)],
                   ["Model risk", "Model card, training data description, exam reports, fairness results, known limitations", tag("To build (B-10)", RED)]],
                  [30 * mm, W - 60 * mm, 30 * mm], bold_first_col=True)]
     st += [P("6.4 Accountable AI", "h2")] + bullets([
@@ -532,7 +536,7 @@ def build():
         "can always reach a person; the guardrail turns any unverified answer into a handoff.",
         "<b>Every decision is recorded:</b> the audit trail holds the question (masked), the rules retrieved and their "
         "scores, the cited rule and version, guardrail results, model and contract versions, and timing.",
-        "<b>Every change is versioned and gated:</b> model, contract, guardrail and data changes pass the same exams and "
+        "<b>Every change is versioned and gated:</b> model, answer-contract, guardrail and data product changes pass the same exams and "
         "are approved before release; any of them can be rolled back.",
         "<b>Incidents are owned:</b> a named owner, a kill switch that routes all traffic to agents, and a regulator "
         "notification path where the law requires one.",
@@ -541,7 +545,7 @@ def build():
            table([["Stage", "Controls"],
                   ["Design", "Data protection impact assessment; purpose specification; data minimisation (the model receives only what an answer needs); privacy-by-design review of every new data source"],
                   ["Develop", "Models trained only on synthetic data with randomised values, so no customer data can be memorised; no production data in development or test; real-data testing only on approved, masked samples; secrets never in code"],
-                  ["Deploy and run", "PII masked before anything is logged or cached; encryption in transit and at rest; per-tenant keys (fleet 2+); retention and erasure jobs; access logging and periodic access review"],
+                  ["Deploy and run", "PII masked before anything is logged or cached; encryption in transit and at rest; per-tenant keys (fleet 2+); retention and erasure jobs; access logging and periodic access review; time-limited, approved and audited access to data products holding personal data (5.3)"],
                   ["Model privacy and integrity", "Adapters and fused models in an access-controlled registry, signed and hash-verified at load; base-model checksums verified; prompt-injection defences (questions are data, not instructions); output checks for personal data"],
                   ["Personalisation (phase 3+)", "Customer data fetched live for the authenticated customer only, with consent and purpose recorded; never stored in the rulebook or used for training"]],
                  [32 * mm, W - 32 * mm], bold_first_col=True)]
@@ -562,7 +566,7 @@ def build():
              "of prompts, tool calls and outputs; evaluation before promotion; pinned model versions.", "small")]
     st += [P("Context engineering: what may enter the model's context", "h2"),
            table([["Allowed", "Never allowed"],
-                  ["Versioned system instructions; the customer's question with PII masked; the top rules from the tenant's own Gold layer, filtered to the customer's product, each tagged with rule ID and version; (phase 3) the minimum customer fields a read-only tool returns for this question, tagged with the tool call",
+                  ["Versioned system instructions; the customer's question with PII masked; the top rules from the tenant's own Bank Rulebook data product (Gold), filtered to the customer's product, each tagged with rule ID and version; (phase 3) the minimum customer fields a read-only tool returns for this question, tagged with the tool call",
                    "Other tenants' or other customers' data; unapproved Silver rules; raw identifiers (card numbers, PAN, Aadhaar, account numbers); credentials; free text from documents or customers treated as instructions"]],
                  [W / 2, W / 2])]
     st += [P("6.7 Regulatory alignment", "h2"),
@@ -596,7 +600,7 @@ def build():
                 rows.append([f"<b>{rid}</b>", f"<b>{title}</b><br/><font color='{INK2}'>{area}</font>", ev, fix, phase, owner])
         st += [P(f"7.{('Blocker', 'Major', 'Minor').index(severity) + 1} {severity} issues ({counts[severity]})", "h2"),
                table(rows, [11 * mm, 38 * mm, (W - 101 * mm) / 2, (W - 101 * mm) / 2, 14 * mm, 38 * mm])]
-    st += [P(f"6.4 Resolved ({len(RESOLVED)})", "h2"),
+    st += [P(f"7.4 Resolved ({len(RESOLVED)})", "h2"),
            table([["ID", "Resolved item"]] + [[f"<b>{i}</b>", t] for i, t in RESOLVED], [12 * mm, W - 12 * mm])]
     st += [P("7.5 Additional requirements for fleets 2 and 3", "h2"),
            P("Not needed for the first bank; required before a managed multi-bank service or an aggregator goes live."),
@@ -620,7 +624,7 @@ def build():
         ("P2  Trusted data products", "Weeks 1-4", "D-03, D-05, D-06 decided",
          "Medallion data plane (B-05); product registry, contracts, freshness and quality objectives (M-16, M-17); Card Product Catalogue and product-filtered search (B-06, M-11); Axis re-extraction, HDFC title fix, contradiction and fragment checks (B-07, M-12, m-02, m-03); data-owner approval of the first bank's Gold layer",
          "First bank's Bank Rulebook and Card Product Catalogue published under signed contracts; every Gold rule traces to its source page"),
-        ("P3  Model assurance", "Weeks 3-5", "P2 Gold available; P1 platform available",
+        ("P3  Model assurance", "Weeks 3-5", "P2 data products published; P1 platform available",
          "Real-data end-to-end exam per bank (B-09); RETRIEVAL_K=4 and gate calibration (M-04); model v4 if needed for tier parity, action requests and near-misses (M-01, M-02, M-03); language policy (M-05); re-exam on production hardware (B-08); independent validation starts",
          "All acceptance criteria in section 9 met on real data and on production hardware"),
         ("P4  Operational readiness", "Weeks 4-6", "P1 platform available",
@@ -639,9 +643,9 @@ def build():
     st += [P("8.1 After the first bank", "h2"),
            table([["Step", "Scope", "Additional gates"],
                   ["Second and further banks", "Same fleet, new tenant onboarding (playbook 10.3)", "Per-bank data approval, real-data exam and shadow period"],
-                  ["Fleet 2: managed multi-bank", "Shared, managed platform for several issuers", "F-01 to F-03, F-06, F-07; Kubernetes on the target platform"],
+                  ["Fleet 2: managed multi-bank", "Shared, managed platform for several issuers", "F-01 to F-03, F-06, F-07; self-serve onboarding (5.5 stage 2); Kubernetes on the target platform"],
                   ["Personalisation, read-only", "Explain a customer's transactions and statements", "Tool layer with entitlements; consent (F-05); contract v2; 8B model and router; DPIA update"],
-                  ["Fleet 3: aggregator", "Cross-bank answers for many banks' cardholders", "Neutrality (F-04); consent; disclosure"],
+                  ["Fleet 3: aggregator", "Card Terms Comparison for many banks' cardholders", "Federated data governance (F-08); neutrality (F-04); consent; disclosure"],
                   ["Actions", "Block card, raise disputes", "Confirmation, step-up authentication, extended audit"]],
                  [42 * mm, 58 * mm, W - 100 * mm], bold_first_col=True),
            PageBreak()]
@@ -654,6 +658,7 @@ def build():
                   ["Model accuracy", "Model misquote rate below 0.1% (95% upper bound) on 3,000 cases, or as defined in D-04", "Release exam"],
                   ["Usefulness", "Real-data deflection 70% or more on answerable questions; production band 70-85%", "Real-data exam; api.kpi_daily"],
                   ["Access to a human", "Escalation recall 95% or more overall and in every segment", "Exams; production sampling"],
+                  ["Data products", "Bank Rulebook and Card Product Catalogue published under signed contracts; 100% of contract checks pass; registry entries complete; freshness objective agreed with the bank", "Contract checks in CI; registry; owner sign-off"],
                   ["Traceability", "Citation accuracy 99% or more; 100% of answers carry rule ID, version and source; 100% of escalations carry a reason", "Exams; audit log checks"],
                   ["Fairness", "Correct-handling gap of 1 point or less between currencies, banks, products and supported languages; unsupported languages always escalate", "Segmented exam results"],
                   ["Privacy", "0 unmasked PII in logs and caches; retention and erasure jobs verified; DPIA approved", "Automated scan; DPO sign-off"],
@@ -673,11 +678,11 @@ def build():
     st += [P("10. Operating model after go-live", "h1"),
            P("10.1 Continuous assurance", "h2"),
            table([["Cadence", "Activity", "Owner"],
-                  ["Continuous", "KPI, latency, guardrail-block and fairness dashboards with alerts; PII scanning of logs", "Operations"],
+                  ["Continuous", "KPI, latency, guardrail-block and fairness dashboards with alerts; data product freshness and quality objectives with alerts to each product owner; PII scanning of logs", "Operations"],
                   ["Weekly", "Review of blocked answers and escalations; new clause shapes become practice templates (values randomised)", "Engineering, Responsible AI lead"],
-                  ["Monthly", "Re-run the frozen exam and the real-data exam on the live configuration; drift and fairness report", "Engineering"],
+                  ["Monthly", "Re-run the frozen exam and the real-data exam on the live configuration; drift and fairness report; data product review with each owner (quality, freshness, consumer feedback)", "Engineering, Data product owners"],
                   ["Quarterly", "Independent revalidation; fairness audit; access review; DR drill", "Model risk, Security"],
-                  ["On every change", "Model, contract, guardrail, prompt or data changes pass the release gates in CI before deployment", "Engineering"]],
+                  ["On every change", "Model, answer-contract, guardrail, prompt or data contract changes pass the release gates in CI before deployment", "Engineering"]],
                  [26 * mm, W - 66 * mm, 40 * mm], bold_first_col=True)]
     st += [P("10.2 Change management", "h2")] + bullets([
         "Bank fee or term changes are <b>data product releases</b>: new document to Bronze, Silver checks, owner approval, "
@@ -745,10 +750,10 @@ def build():
            table([["Term", "Meaning"],
                   ["Answer contract", "The fixed answer format and rules shared by training, serving and evaluation"],
                   ["Bronze, Silver, Gold", "Raw, validated and approved-and-served layers of the data plane"],
+                  ["Data as a product", "The discipline of managing every dataset like a product: an owner, a contract, a stable address, versions, quality targets and known consumers"],
                   ["Data contract", "The published promise a data product makes: schema, meaning, quality, freshness, access and versioning"],
                   ["Data fabric", "A centrally run, metadata-driven layer that automates discovery, integration and policy enforcement"],
                   ["Data mesh", "An operating model in which domains own their data as products, on a shared self-serve platform, under federated governance"],
-                  ["Data as a product", "The discipline of managing every dataset like a product: an owner, a contract, a stable address, versions, quality targets and known consumers"],
                   ["Data product", "A deliverable that solves a specific business problem, packaging governed data and possibly models (e.g. the Cardholder Answers API)"],
                   ["Deflection", "Share of inquiries resolved without a human agent"],
                   ["Domain", "A business area that owns its data; here, each bank, plus the platform for audit and evaluation data"],
