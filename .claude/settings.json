@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "/Users/pro/GitRepo/pgvector-cardholder-rules-assistant/.git/info"
+    ],
+    "allow": [
+      "Bash(/private/tmp/claude-501/-Users-pro-GitRepo-pgvector-cardholder-rules-assistant/b593a41b-beaa-4a6b-abed-54b029b78e8b/scratchpad/pdfenv/bin/python docs/tools/build_application_explained.py)"
+    ]
+  }
+}
