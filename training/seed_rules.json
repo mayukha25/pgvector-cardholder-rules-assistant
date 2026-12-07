@@ -1,0 +1,268 @@
+{
+  "_format": "Slots in clause: {name:kind:lo-hi}, kind = pct | money | int (money is in the example's currency, lo-hi in USD-equivalent units). Market blanks filled per example: {CUR_NAME} {CUR_ADJ} {HOME} {TZ} {UNIT}. answer / per_tier answers refer to {name}. split = train (default) | valid | test: valid/test rules are never trained on.",
+  "rules": [
+    {
+      "category": "FX", "bian_domain": "Card Transaction Switch", "title": "Foreign Transaction Fee",
+      "clause": "Foreign Transaction Fee: {fx:pct:1-4} of each transaction in {CUR_NAME}, charged on purchases made outside {HOME} or processed by a foreign bank.",
+      "answer": "Yes, you can use your card abroad, but each purchase made outside {HOME} or processed by a foreign bank carries a foreign transaction fee of {fx} of the {CUR_ADJ} amount.",
+      "questions": ["Can I use my card to buy dinner in Tokyo, and is there any extra charge?", "do you charge a fee for purchases abroad", "What happens if I shop on a website based in the UK?", "Is there a foreign transaction fee on my card?", "I'm travelling to Paris next week, will I pay extra when I use my card there?"]
+    },
+    {
+      "category": "FX", "bian_domain": "Card Transaction Switch", "title": "Foreign Transaction Fee by Tier",
+      "clause": "Foreign Transaction / Cross-Border Currency Conversion Fee: {std:pct:2-4} of each transaction in {CUR_NAME} for Standard Credit cards; {pref:pct:1-2} for Preferred Rewards cards; {res:pct:0-0} for Reserve Infinite cards.",
+      "per_tier": {
+        "standard_credit": "Purchases in a foreign currency or outside {HOME} carry a foreign transaction fee of {std} of each transaction in {CUR_NAME} on your Standard Credit card.",
+        "preferred_rewards": "Purchases in a foreign currency or outside {HOME} carry a foreign transaction fee of {pref} of each transaction in {CUR_NAME} on your Preferred Rewards card.",
+        "reserve_infinite": "Your Reserve Infinite card has a foreign transaction fee of {res}, so purchases abroad cost no more than the converted {CUR_ADJ} amount."
+      },
+      "questions": ["How much is the fee if I pay in a foreign currency?", "Will I be charged for using my card in Mexico?", "what's the cross border fee on my card", "Do I pay a currency conversion fee?"]
+    },
+    {
+      "category": "FEE", "bian_domain": "Customer Agreement", "title": "Annual Membership Fee",
+      "clause": "Annual Membership Fee: {std:money:0-0} for Standard Credit tier; {pref:money:49-149} for Preferred Rewards tier; {res:money:395-695} for Reserve Infinite tier.",
+      "per_tier": {
+        "standard_credit": "The annual membership fee for your Standard Credit card is {std}.",
+        "preferred_rewards": "The annual membership fee for your Preferred Rewards card is {pref}.",
+        "reserve_infinite": "The annual membership fee for your Reserve Infinite card is {res}."
+      },
+      "questions": ["Is there an annual fee on my card?", "how much do i pay every year for this card", "What does my card cost per year?", "Do I have to pay a membership fee?"]
+    },
+    {
+      "category": "FEE", "bian_domain": "Payment Settlement", "title": "Late Payment Fee",
+      "clause": "Late Payment Fee: Up to {late:money:25-41} if the minimum payment is not received by {hr:int:5-8}:00 PM {TZ} on the payment due date.",
+      "answer": "If your minimum payment does not arrive by {hr}:00 PM {TZ} on the due date, you can be charged a late payment fee of up to {late}.",
+      "questions": ["What happens if I pay late?", "how much is the late fee", "My payment will be a day late, will I be charged?", "What time is the payment cutoff on my due date?"],
+      "split": "test"
+    },
+    {
+      "category": "FEE", "bian_domain": "Payment Settlement", "title": "Returned Payment Fee",
+      "clause": "Returned Payment Fee: Up to {ret:money:25-41} when any payment check or ACH debit is returned unpaid by your depository institution.",
+      "answer": "If a payment check or bank debit you send us is returned unpaid by your bank, you can be charged a returned payment fee of up to {ret}.",
+      "questions": ["What if my payment bounces?", "Is there a fee for a returned payment?", "my bank rejected my card payment, what will you charge"]
+    },
+    {
+      "category": "FEE", "bian_domain": "Credit Card", "title": "Balance Transfer Fee",
+      "clause": "Balance Transfer Fee: Either {min:money:5-10} or {pct:pct:3-5} of the amount of each transfer, whichever is greater.",
+      "answer": "Each balance transfer costs {pct} of the amount transferred, with a minimum fee of {min}; you pay whichever is greater.",
+      "questions": ["How much does it cost to transfer a balance?", "balance transfer fee?", "If I move my balance from another card, what's the charge?"]
+    },
+    {
+      "category": "FEE", "bian_domain": "Credit Card", "title": "Cash Advance Fee",
+      "clause": "Cash Advance Fee: Either {min:money:10-15} or {pct:pct:4-5} of the amount of each cash advance, whichever is greater.",
+      "answer": "Each cash advance costs {pct} of the amount, with a minimum fee of {min}; you pay whichever is greater.",
+      "questions": ["Can I withdraw cash at an ATM with my card and what does it cost?", "cash advance fee", "What is the charge for getting cash with my credit card?"],
+      "split": "valid"
+    },
+    {
+      "category": "FEE", "bian_domain": "Credit Card", "title": "Over-the-Credit-Limit Fee",
+      "clause": "Over-the-Credit-Limit Fee: {ovl:money:0-0}. We do not charge a fee for exceeding your credit limit, though transactions exceeding your available credit limit may be declined at the point of sale.",
+      "answer": "The over-limit fee is {ovl}: you are not charged for going over your credit limit, but a purchase above your available credit may be declined.",
+      "questions": ["Do you charge me if I go over my limit?", "what happens if i spend more than my credit limit", "Is there an over-limit fee?"]
+    },
+    {
+      "category": "APR", "bian_domain": "Credit Card", "title": "Purchase APR",
+      "clause": "Purchase Annual Percentage Rate (APR): {lo:pct:15-21} to {hi:pct:24-30} variable, based on your creditworthiness and the Prime Rate.",
+      "answer": "The interest rate on purchases is a variable APR between {lo} and {hi}, set by your creditworthiness and the Prime Rate.",
+      "questions": ["What is the interest rate on purchases?", "what apr do i pay", "How much interest will I be charged on my shopping?", "Is my purchase rate fixed or variable?"]
+    },
+    {
+      "category": "APR", "bian_domain": "Credit Card", "title": "Cash Advance APR",
+      "clause": "Cash Advance APR: {cap:pct:25-30} variable. Interest accrues immediately from the transaction posting date with no grace period.",
+      "answer": "Cash advances carry a variable APR of {cap}, and interest starts the day the transaction posts, with no grace period.",
+      "questions": ["What interest do I pay on a cash advance?", "Is there a grace period on cash withdrawals?", "cash advance interest rate"]
+    },
+    {
+      "category": "APR", "bian_domain": "Credit Card", "title": "Penalty APR",
+      "clause": "Penalty APR and When It Applies: {pen:pct:27-30} variable. This APR may be applied to your account if you make a late payment or make a payment that is returned unpaid. Once applied, the Penalty APR will remain in effect until you make {n:int:6-12} consecutive on-time minimum payments.",
+      "answer": "If you pay late or a payment is returned unpaid, a variable penalty APR of {pen} may apply, and it stays until you make {n} on-time minimum payments in a row.",
+      "questions": ["What is the penalty APR?", "If I miss a payment will my rate go up?", "how long does a penalty rate last"],
+      "split": "test"
+    },
+    {
+      "category": "APR", "bian_domain": "Credit Card", "title": "Introductory Balance Transfer APR",
+      "clause": "Balance Transfer APR: {intro:pct:0-0} introductory APR for the first {cyc:int:12-21} billing cycles for transfers made within {win:int:45-120} days of account opening. After that, a variable APR of {lo:pct:17-21} to {hi:pct:25-29} applies.",
+      "answer": "Balance transfers made within {win} days of opening your account get an introductory APR of {intro} for the first {cyc} billing cycles; after that a variable APR of {lo} to {hi} applies.",
+      "questions": ["Is there a 0% offer on balance transfers?", "how long is the intro rate on transfers", "What APR applies to my balance transfer after the promotion ends?"]
+    },
+    {
+      "category": "GRACE", "bian_domain": "Credit Card", "title": "Grace Period",
+      "clause": "Grace Period / Paying Interest: Your due date is at least {g:int:21-25} days after the close of each billing cycle. We will not charge you any interest on purchases if you pay your entire statement balance by the due date each month.",
+      "answer": "Your due date is at least {g} days after each billing cycle closes, and you pay no interest on purchases if you pay the full statement balance by that date.",
+      "questions": ["How can I avoid paying interest?", "what is the grace period", "How many days do I have to pay my bill?"]
+    },
+    {
+      "category": "PAYMENT", "bian_domain": "Payment Settlement", "title": "Minimum Payment Calculation",
+      "clause": "Minimum Payment Due: The greater of {floor:money:25-40} or {pct:pct:1-3} of the new balance plus interest and any late fee, or the full balance if it is less than {floor:money:25-40}.",
+      "answer": "Your minimum payment is the greater of {floor} or {pct} of the new balance plus interest and any late fee; if your balance is below {floor}, you pay the full balance.",
+      "questions": ["How is my minimum payment calculated?", "what's the least i can pay each month", "What is the minimum due on my statement?"]
+    },
+    {
+      "category": "PAYMENT", "bian_domain": "Payment Settlement", "title": "Payment Posting Cutoff",
+      "clause": "Payment Posting: Payments received through online banking by {hr:int:8-11}:59 PM {TZ} on a business day are credited the same day. Payments by mail can take up to {d:int:5-7} business days to arrive.",
+      "answer": "Online payments made by {hr}:59 PM {TZ} on a business day are credited the same day; mailed payments can take up to {d} business days to arrive.",
+      "questions": ["When will my payment be credited?", "if i pay online tonight does it count today", "How long does a mailed check take to post?"]
+    },
+    {
+      "category": "DISPUTE", "bian_domain": "Card Case", "title": "Billing Error Dispute Window",
+      "clause": "Billing Error Dispute Window: You must notify us in writing or via the secure dispute portal within {w:int:60-60} days after the first statement on which the suspected error or fraudulent charge appeared.",
+      "answer": "You need to tell us about a billing error in writing or through the secure dispute portal within {w} days after the first statement that showed the charge.",
+      "questions": ["How long do I have to dispute a charge?", "there's a wrong charge on my statement from last month, can i still dispute it", "What is the deadline to report a billing error?"]
+    },
+    {
+      "category": "DISPUTE", "bian_domain": "Card Case", "title": "Dispute Investigation Timeline",
+      "clause": "Provisional Credit & Investigation: Within {ack:int:10-30} days of receiving your dispute notice, we will acknowledge receipt. Within two complete billing cycles (and no more than {max:int:60-90} days), we will either issue a permanent credit or explain why the charge is valid.",
+      "answer": "We acknowledge your dispute within {ack} days, then within two complete billing cycles, and no more than {max} days, we either credit you permanently or explain why the charge stands.",
+      "questions": ["How long does a dispute investigation take?", "when will i hear back about my dispute", "When do I get my money back after disputing?"],
+      "split": "test"
+    },
+    {
+      "category": "LIABILITY", "bian_domain": "Fraud Evaluation", "title": "Zero Fraud Liability",
+      "clause": "Zero Fraud Liability Policy: You are not liable for unauthorized charges made with your credit card or account number if you report the loss, theft, or suspected unauthorized use promptly.",
+      "answer": "You are not responsible for unauthorized charges on your card or account number, as long as you report the loss, theft or suspected misuse promptly.",
+      "questions": ["Someone used my card without permission, do I have to pay?", "am i liable for fraud", "What if my card is stolen and used?"]
+    },
+    {
+      "category": "FRAUD", "bian_domain": "Fraud Evaluation", "title": "Lost or Stolen Card Reporting",
+      "clause": "Lost or Stolen Cards: Report a lost or stolen card immediately through the mobile app or by calling the number on our website, available {h:int:24-24} hours a day. A replacement card is mailed within {d:int:3-7} business days.",
+      "answer": "Report a lost or stolen card straight away in the mobile app or by phone, which is available {h} hours a day; a replacement card is mailed within {d} business days.",
+      "questions": ["I lost my card, what do I do?", "how fast can i get a replacement card", "My wallet was stolen, how do I report my card?"]
+    },
+    {
+      "category": "LIMIT", "bian_domain": "Credit Card", "title": "Credit Limit Review",
+      "clause": "Credit Limit Reviews: We review accounts for a credit limit increase no more often than once every {m:int:6-12} months. Requests can be made in the mobile app after the account has been open at least {open:int:3-6} months.",
+      "answer": "You can request a credit limit increase in the mobile app once your account has been open at least {open} months, and accounts are reviewed no more than once every {m} months.",
+      "questions": ["When can I ask for a higher credit limit?", "how often can my limit be increased", "Can I get a credit line increase?"],
+      "split": "valid"
+    },
+    {
+      "category": "REWARD", "bian_domain": "Reward Points Account", "title": "Reward Points Accrual by Tier",
+      "clause": "Reward Points Accrual: Standard Credit cardholders earn {std:int:1-1} point per {UNIT} spent on eligible net purchases; Preferred Rewards cardholders earn {pref:int:2-3} points per {UNIT}; Reserve Infinite cardholders earn {res:int:3-5} points per {UNIT}. Cash advances and balance transfers do not earn points.",
+      "per_tier": {
+        "standard_credit": "With your Standard Credit card you earn {std} point per {UNIT} spent on eligible purchases; cash advances and balance transfers do not earn points.",
+        "preferred_rewards": "With your Preferred Rewards card you earn {pref} points per {UNIT} spent on eligible purchases; cash advances and balance transfers do not earn points.",
+        "reserve_infinite": "With your Reserve Infinite card you earn {res} points per {UNIT} spent on eligible purchases; cash advances and balance transfers do not earn points."
+      },
+      "questions": ["How many points do I earn?", "do i get rewards on balance transfers", "What's my rewards rate per dollar?"]
+    },
+    {
+      "category": "REWARD", "bian_domain": "Reward Points Account", "title": "Reward Points Expiration",
+      "clause": "Reward Points Expiration: Points do not expire while the account remains open and in good standing. Unredeemed points are forfeited {d:int:30-90} days after the account is closed.",
+      "answer": "Your points do not expire while your account is open and in good standing; if you close the account, unredeemed points are forfeited {d} days later.",
+      "questions": ["Do my points expire?", "what happens to my points if i close my card", "Will I lose my rewards?"]
+    },
+    {
+      "category": "REWARD", "bian_domain": "Reward Points Account", "title": "Travel Cancellation Protection",
+      "clause": "Travel Cancellation & Interruption Protection: Reimburses up to {per:money:5000-10000} per covered person and {trip:money:15000-20000} per trip for non-refundable prepaid passenger fares when a trip is canceled due to severe weather, illness, or jury duty, provided the entire fare was charged to the eligible card.",
+      "answer": "If a trip is cancelled for severe weather, illness or jury duty, non-refundable prepaid fares are reimbursed up to {per} per covered person and {trip} per trip, as long as you paid the whole fare with this card.",
+      "questions": ["Am I covered if my flight is cancelled because I'm sick?", "trip cancellation insurance on my card?", "How much travel cancellation coverage do I have?"],
+      "split": "test"
+    },
+    {
+      "category": "SECURITY", "bian_domain": "Issued Device Administration", "title": "Card Lock",
+      "clause": "Card Lock: You can lock and unlock your card at any time in the mobile app. While locked, new purchases and cash advances are declined; recurring payments already set up continue to be approved.",
+      "answer": "You can lock or unlock your card any time in the mobile app; while it is locked, new purchases and cash advances are declined, but existing recurring payments still go through.",
+      "questions": ["Can I freeze my card?", "if i lock my card will my netflix subscription still be paid", "How do I temporarily block my card?"]
+    },
+    {
+      "category": "CARDMGMT", "bian_domain": "Issued Device Administration", "title": "Authorized Users",
+      "clause": "Authorized Users: You may add up to {n:int:3-5} authorized users to your account. Authorized user cards carry a {fee:money:0-0} fee on Standard Credit and Preferred Rewards accounts and {resfee:money:75-195} per user per year on Reserve Infinite accounts.",
+      "per_tier": {
+        "standard_credit": "You can add up to {n} authorized users to your Standard Credit account, and their cards carry a {fee} fee.",
+        "preferred_rewards": "You can add up to {n} authorized users to your Preferred Rewards account, and their cards carry a {fee} fee.",
+        "reserve_infinite": "You can add up to {n} authorized users to your Reserve Infinite account, at {resfee} per user per year."
+      },
+      "questions": ["Can I add my spouse to my card?", "how much does an additional card cost", "How many authorized users can I have?"],
+      "split": "test"
+    },
+    {
+      "category": "BILLING", "bian_domain": "Card Financial Settlement", "title": "Statement Cycle",
+      "clause": "Billing Cycle: Each billing cycle lasts between {lo:int:28-28} and {hi:int:31-33} days. Your statement is available in the mobile app on the day the cycle closes.",
+      "answer": "Each billing cycle runs between {lo} and {hi} days, and your statement is available in the mobile app on the day the cycle closes.",
+      "questions": ["How long is my billing cycle?", "when is my statement ready", "When does my statement come out?"]
+    },
+    {
+      "category": "PRIVACY", "bian_domain": "Customer Agreement", "title": "Marketing Opt-Out",
+      "clause": "Privacy Choices: You may opt out of sharing your information with non-affiliated third parties for marketing at any time. Your choice takes effect within {d:int:30-45} days of your request.",
+      "answer": "You can opt out of having your information shared with outside companies for marketing at any time, and the change takes effect within {d} days.",
+      "questions": ["Can I stop you sharing my data with marketers?", "how do i opt out of data sharing", "Do you sell my information?"]
+    },
+    {
+      "_structure": "semicolon list, tier named before the figure",
+      "category": "APR", "bian_domain": "Credit Card", "title": "Purchase APR by Tier",
+      "clause": "Purchase APR: For Standard Credit cards, {s:pct:22-28} variable; for Preferred Rewards cards, {p:pct:18-21} variable; for Reserve Infinite cards, {r:pct:15-17} variable.",
+      "per_tier": {
+        "standard_credit": "The purchase APR on your Standard Credit card is {s}, and it is variable.",
+        "preferred_rewards": "The purchase APR on your Preferred Rewards card is {p}, and it is variable.",
+        "reserve_infinite": "The purchase APR on your Reserve Infinite card is {r}, and it is variable."
+      },
+      "questions": ["What interest rate do I pay on purchases?", "what's my apr", "Is my purchase rate variable?", "How much interest is charged on my card?"]
+    },
+    {
+      "_structure": "tiers grouped, separate clauses per group",
+      "category": "FEE", "bian_domain": "Credit Card", "title": "Balance Transfer Fee by Tier",
+      "clause": "Balance Transfer Fee: Standard Credit and Preferred Rewards cardholders pay {sp:pct:3-5} of each transfer, with a minimum of {min:money:5-10}; Reserve Infinite cardholders pay {r:pct:0-2} of each transfer with no minimum.",
+      "per_tier": {
+        "standard_credit": "On your Standard Credit card, each balance transfer costs {sp} of the amount, with a minimum fee of {min}.",
+        "preferred_rewards": "On your Preferred Rewards card, each balance transfer costs {sp} of the amount, with a minimum fee of {min}.",
+        "reserve_infinite": "On your Reserve Infinite card, each balance transfer costs {r} of the amount, with no minimum fee."
+      },
+      "questions": ["How much does a balance transfer cost me?", "transfer fee for moving a balance?", "Is there a minimum fee on balance transfers?"]
+    },
+    {
+      "_structure": "one sentence, figure then tier, split by 'and' + figure",
+      "category": "REWARD", "bian_domain": "Reward Points Account", "title": "Airport Lounge Access",
+      "clause": "Airport Lounge Access: Complimentary lounge visits are {s:int:0-0} per year on Standard Credit cards and {p:int:2-4} per year on Preferred Rewards cards and {r:int:8-12} per year on Reserve Infinite cards. Additional visits cost {fee:money:27-35} each.",
+      "per_tier": {
+        "standard_credit": "Your Standard Credit card includes {s} complimentary lounge visits per year; each visit costs {fee}.",
+        "preferred_rewards": "Your Preferred Rewards card includes {p} complimentary lounge visits per year, and each additional visit costs {fee}.",
+        "reserve_infinite": "Your Reserve Infinite card includes {r} complimentary lounge visits per year, and each additional visit costs {fee}."
+      },
+      "questions": ["Do I get free airport lounge access?", "how many lounge visits do i get", "What does it cost to use the airport lounge?"]
+    },
+    {
+      "_structure": "one sentence per tier",
+      "category": "CARDMGMT", "bian_domain": "Issued Device Administration", "title": "Express Card Replacement",
+      "clause": "Express Card Replacement: Standard Credit cardholders pay {s:money:15-25} for express delivery of a replacement card. Preferred Rewards cardholders pay {p:money:5-10}. Reserve Infinite cardholders receive express delivery for {r:money:0-0}. Express cards arrive within {d:int:1-2} business days.",
+      "per_tier": {
+        "standard_credit": "Express delivery of a replacement Standard Credit card costs {s}, and it arrives within {d} business days.",
+        "preferred_rewards": "Express delivery of a replacement Preferred Rewards card costs {p}, and it arrives within {d} business days.",
+        "reserve_infinite": "Express delivery of a replacement Reserve Infinite card costs {r}, and it arrives within {d} business days."
+      },
+      "questions": ["How fast can I get a new card and what does it cost?", "express replacement card fee", "Can you rush my replacement card?"]
+    },
+    {
+      "_structure": "figure pairs, last two tiers grouped",
+      "category": "FX", "bian_domain": "Card Transaction Switch", "title": "ATM Withdrawals Abroad",
+      "clause": "ATM Withdrawals Abroad: {s:money:3-5} plus {sp:pct:2-3} of each withdrawal on Standard Credit cards and {p:money:0-0} plus {pp:pct:1-2} of each withdrawal on Preferred Rewards and Reserve Infinite cards.",
+      "per_tier": {
+        "standard_credit": "Each ATM withdrawal outside {HOME} on your Standard Credit card costs {s} plus {sp} of the amount.",
+        "preferred_rewards": "Each ATM withdrawal outside {HOME} on your Preferred Rewards card costs {p} plus {pp} of the amount.",
+        "reserve_infinite": "Each ATM withdrawal outside {HOME} on your Reserve Infinite card costs {p} plus {pp} of the amount."
+      },
+      "questions": ["What does it cost to take cash out of an ATM abroad?", "atm fees overseas?", "I need cash in Bangkok, will the ATM cost me?"]
+    },
+    {
+      "_structure": "comma list with 'a' before each figure",
+      "category": "REWARD", "bian_domain": "Reward Points Account", "title": "Travel Redemption Bonus",
+      "clause": "Travel Redemption Bonus: Points redeemed for travel through our portal receive a {s:pct:0-0} bonus on Standard Credit, a {p:pct:10-25} bonus on Preferred Rewards and a {r:pct:30-50} bonus on Reserve Infinite.",
+      "per_tier": {
+        "standard_credit": "Points you redeem for travel through the portal on your Standard Credit card get a {s} bonus.",
+        "preferred_rewards": "Points you redeem for travel through the portal on your Preferred Rewards card get a {p} bonus.",
+        "reserve_infinite": "Points you redeem for travel through the portal on your Reserve Infinite card get a {r} bonus."
+      },
+      "questions": ["Are my points worth more if I book travel?", "travel redemption bonus", "Do I get extra value using points for flights?"]
+    },
+    {
+      "_structure": "shared lead sentence, then 'Tier: figure' list",
+      "category": "GENERAL", "bian_domain": "Customer Agreement", "title": "Extended Warranty",
+      "clause": "Extended Warranty: Manufacturer warranties of {m:int:12-36} months or less are extended by an extra period that depends on your card. Standard Credit: {s:int:3-6} months; Preferred Rewards: {p:int:9-12} months; Reserve Infinite: {r:int:18-24} months.",
+      "per_tier": {
+        "standard_credit": "Manufacturer warranties of {m} months or less are extended by {s} months on your Standard Credit card.",
+        "preferred_rewards": "Manufacturer warranties of {m} months or less are extended by {p} months on your Preferred Rewards card.",
+        "reserve_infinite": "Manufacturer warranties of {m} months or less are extended by {r} months on your Reserve Infinite card."
+      },
+      "questions": ["Does my card extend product warranties?", "extended warranty on my purchases?", "How long is the extra warranty?"],
+      "split": "valid"
+    }
+  ]
+}

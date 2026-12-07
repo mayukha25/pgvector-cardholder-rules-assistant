@@ -1,0 +1,6 @@
+# Training-only environment (Apple Silicon). Kept apart from ../requirements.txt so the
+# services and tests never pull in MLX.
+#   /opt/homebrew/bin/python3.12 -m venv training/.venv
+#   training/.venv/bin/pip install -r training/requirements.txt
+mlx==0.32.5
+mlx-lm==0.32.2

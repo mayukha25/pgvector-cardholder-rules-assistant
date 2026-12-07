@@ -159,6 +159,8 @@ These are judgment calls rather than hard rules, so they are planned for the Dat
 │   ├── 05_embedding_scheme.sql # embedding_scheme column, job attempts/last_error
 │   ├── 06_rule_lifecycle.sql #   retired_at/retired_reason, active-only view + vector index (vendor snapshots)
 │   ├── 07_vector_search_settings.sql # hnsw.iterative_scan for the assistant (filtered HNSW keeps its top-k)
+│   ├── 08_answer_contract.sql #  audit columns and KPI view for structured answers
+│   ├── 09_bian_labels.sql    #   renames outdated BIAN domain labels on existing rules
 │   └── Test_client_api       #   ad-hoc audit-log queries; no .sql extension, so init skips it (keep it that way)
 ├── ingestion/
 │   └── parse_disclosure.py   # loads sample rules (runs on the host)
@@ -245,7 +247,7 @@ Think of it as a careful clerk with a stack of terms-and-conditions booklets. Th
 
 8. **Ask the AI for the rules** (`extract_rules_from_chunk`). The AI gets strict instructions: list every rule, keep every number exactly as written, don't invent anything, and return at most 10 rules. Its answer must fill in a fixed form (`RuleExtractionBatch` / `ExtractedClause`), and Ollama won't let it write anything outside that form:
    - **Category**: one of 16 fixed codes, such as `FEE`, `APR` or `DISPUTE` (`CATEGORY_CODES`).
-   - **BIAN domain**: one of 9 standard banking areas, such as "Payment Execution" (`BIAN_DOMAINS`).
+   - **BIAN domain**: one of 9 standard banking areas, such as "Payment Settlement" (`BIAN_DOMAINS`).
    - **Title**: up to 150 characters.
    - **Clause text**: the rule itself, up to 2,000 characters.
 
@@ -428,7 +430,7 @@ EOF
 docker compose up -d
 ```
 
-This starts only `postgres-ai` and `ollama`. The worker and orchestrator are in the `app` profile and start in Step 6. On the first run, Postgres runs `sql/01_roles.sh` through `07_vector_search_settings.sql` in order.
+This starts only `postgres-ai` and `ollama`. The worker and orchestrator are in the `app` profile and start in Step 6. On the first run, Postgres runs `sql/01_roles.sh` through `09_bian_labels.sql` in order.
 
 ✅ **Check that every init script ran:**
 
@@ -512,7 +514,7 @@ Output looks like this (rule IDs are hashes of the clause text, so yours will di
 
 ```
 [built_in_schumer_corpus #1/2] ✔️ 10 rules in 6.0s
-[built_in_schumer_corpus #1/2]    📄 [Payment Execution] CHASE-27861EF6C640 -> Late Payment Fee
+[built_in_schumer_corpus #1/2]    📄 [Payment Settlement] CHASE-27861EF6C640 -> Late Payment Fee
 ...
 🧹 CHASE/standard_credit: 15 active rule(s), retired 0 no longer in the vendor's documents
 ✅ Upserted 17 rules into core.bank_rulebook from 2 chunk(s) in 12s.
@@ -631,10 +633,10 @@ docker compose --profile app up -d --build embedding-worker   # or: orchestrator
 
 ### Changing the database schema
 
-Files in `sql/` only run on an **empty** volume. For an existing database, re-apply **03 through 07 together, in order**. They are idempotent as a set:
+Files in `sql/` only run on an **empty** volume. For an existing database, re-apply **03 through 09 together, in order**. They are idempotent as a set:
 
 ```zsh
-for f in 03_embeddings_api 04_rule_identity 05_embedding_scheme 06_rule_lifecycle 07_vector_search_settings; do
+for f in 03_embeddings_api 04_rule_identity 05_embedding_scheme 06_rule_lifecycle 07_vector_search_settings 08_answer_contract 09_bian_labels; do
   docker exec -i bank_postgres psql -q -v ON_ERROR_STOP=1 -U postgres -d bank_aidb < sql/$f.sql || break
 done
 docker compose --profile app up -d --force-recreate orchestrator
@@ -772,7 +774,7 @@ Stop the worker, insert a rule (its `NOTIFY` is missed), mark another rule as em
 
 ```zsh
 docker stop bank_embedding_worker
-docker exec bank_postgres psql -U postgres -d bank_aidb -c "INSERT INTO core.bank_rulebook (rule_id, bian_domain, card_tier, vendor_id, rule_title, clause_text, category_code, source_doc) VALUES ('ACME-MISSED-1', 'Payment Execution', 'standard_credit', 'ACME', 'Returned Payment Fee', 'A returned payment costs \$35.', 'FEE', 'manual');" -c "UPDATE core.bank_rulebook SET embedding_scheme = 'nomic-embed-text|legacy' WHERE vendor_id = 'CHASE' AND rule_title ILIKE '%late%';"
+docker exec bank_postgres psql -U postgres -d bank_aidb -c "INSERT INTO core.bank_rulebook (rule_id, bian_domain, card_tier, vendor_id, rule_title, clause_text, category_code, source_doc) VALUES ('ACME-MISSED-1', 'Payment Settlement', 'standard_credit', 'ACME', 'Returned Payment Fee', 'A returned payment costs \$35.', 'FEE', 'manual');" -c "UPDATE core.bank_rulebook SET embedding_scheme = 'nomic-embed-text|legacy' WHERE vendor_id = 'CHASE' AND rule_title ILIKE '%late%';"
 docker start bank_embedding_worker; sleep 8; docker logs --tail 5 bank_embedding_worker
 ```
 

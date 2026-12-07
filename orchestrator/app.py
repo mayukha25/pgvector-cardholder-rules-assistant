@@ -11,6 +11,9 @@ from psycopg2.extras import RealDictCursor
 from psycopg2.pool import ThreadedConnectionPool
 import ollama
 
+from answer_contract import (CONTRACT_VERSION, ACTION_ESCALATE, ESCALATION_TEXT, build_messages,
+                             escalation_answer, parse_answer, response_schema, verify_answer)
+
 # Required, no default: credentials never live in code. docker-compose.yml builds it from .env.
 DB_URI = os.getenv("DB_URI")
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
@@ -22,7 +25,15 @@ CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.70"))
 DB_POOL_MAX = int(os.getenv("DB_POOL_MAX", "10"))
 DB_POOL_MIN = int(os.getenv("DB_POOL_MIN", str(DB_POOL_MAX)))
 EMBED_MODEL = "nomic-embed-text"
-CHAT_MODEL = "llama3.2:3b"
+# The fine-tuned "rulebook-clerk" once trained (training/README.md); the base model until then.
+CHAT_MODEL = os.getenv("CHAT_MODEL", "llama3.2:3b")
+ANSWER_MAX_TOKENS = int(os.getenv("ANSWER_MAX_TOKENS", "320"))
+# How many closest rules the model sees. Real-data smoke test (HDFC, 696 rules): the right rule was in
+# the top 2 for 60% of questions and in the top 4 for 78%; rulebook-clerk-v3 cited it 34/60 times with
+# 2 rules vs 40/60 with 4. Default stays 2 until the KPI exam has been re-run with 4.
+RETRIEVAL_K = int(os.getenv("RETRIEVAL_K", "2"))
+# Keeping the model loaded between requests is what makes sub-250 ms time-to-first-token possible.
+CHAT_KEEP_ALIVE = os.getenv("CHAT_KEEP_ALIVE", "30m")
 # nomic-embed-text task prefix for questions; rules are embedded with "search_document: "
 # (workers/embedding_worker.py). The scheme is part of the cache key so vectors cached
 # under an older format are never reused.
@@ -105,17 +116,36 @@ def retrieve_rules(req: "ChatRequest"):
             FROM api.rulebook_vw
             WHERE card_tier = %s AND vendor_id = %s AND embedding IS NOT NULL
             ORDER BY embedding <=> %s::vector ASC
-            LIMIT 2;
-        """, (qvec, req.customer_tier, req.vendor_id, qvec))
+            LIMIT %s;
+        """, (qvec, req.customer_tier, req.vendor_id, qvec, RETRIEVAL_K))
         return cur.fetchall()
+
+
+def generate_answer(rows, req: "ChatRequest", t0: float):
+    """Stream one grammar-constrained answer. Returns (raw_json, ttft_ms)."""
+    ttft_ms, parts = None, []
+    stream = client.chat(
+        model=CHAT_MODEL,
+        messages=build_messages(rows, req.query, req.customer_tier),
+        format=response_schema(rows, req.customer_tier),
+        options={"temperature": 0, "num_predict": ANSWER_MAX_TOKENS},
+        keep_alive=CHAT_KEEP_ALIVE,
+        stream=True,
+    )
+    for chunk in stream:
+        piece = chunk["message"]["content"]
+        if piece and ttft_ms is None:
+            ttft_ms = int((time.time() - t0) * 1000)
+        parts.append(piece)
+    return "".join(parts), ttft_ms
 
 
 @app.post("/api/v1/chat")
 def handle_chat(req: ChatRequest):
     t0 = time.time()
     status = "SUCCESS"
-    matched_rules = []
-    scores = []
+    matched_rules, scores, violations = [], [], []
+    answer, ttft_ms = escalation_answer(req.customer_tier), None
 
     try:
         rows = retrieve_rules(req)  # connection is back in the pool before the LLM call
@@ -124,55 +154,48 @@ def handle_chat(req: ChatRequest):
             scores = [float(r["similarity_score"]) for r in rows]
 
         if not rows or scores[0] < CONFIDENCE_THRESHOLD:
-            status = "ABSTAINED"
-            final_text = "This inquiry falls outside the official credit card terms and conditions in our records. Please contact customer care for assistance."
+            status = "ABSTAINED"  # step 1, the gatekeeper: no LLM call at all
         else:
-            evidence_parts = []
-            for r in rows:
-                evidence_parts.append(
-                    f"• [{r['bian_domain']}] Rule {r['rule_id']} ({r['rule_title']}): {r['clause_text']}"
-                )
-            evidence = "\n\n".join(evidence_parts)
-
-            prompt = (
-                f"OFFICIAL RULES:\n{evidence}\n\n"
-                f"CUSTOMER INQUIRY: {req.query}\n\n"
-                "Explain the answer clearly and simply using ONLY the rules above. "
-                "End your answer with an 'Official Proof:' citing the BIAN Domain and Rule ID."
-            )
-            chat_res = client.chat(
-                model=CHAT_MODEL,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": "You are the bank's Rulebook Translator. You state facts strictly as written in the official rules without guessing or altering numbers."
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ]
-            )
-            final_text = chat_res["message"]["content"]
+            raw, ttft_ms = generate_answer(rows, req, t0)
+            parsed, violations = parse_answer(raw)
+            if parsed is not None:
+                violations = verify_answer(parsed, rows, req.customer_tier, req.query)
+            if violations:
+                status = "GUARDRAIL_BLOCKED"  # step 4: never show an unverified figure
+            elif parsed["action_required"] == ACTION_ESCALATE:
+                status = "ABSTAINED"
+            else:
+                answer = parsed
 
     except Exception as e:
         status = "ERROR"
-        final_text = f"Internal retrieval error: {str(e)}"
+        violations = [f"ERROR: {str(e)[:300]}"]
+
+    if status != "SUCCESS":
+        answer = escalation_answer(req.customer_tier)
+    final_text = answer["plain_english_explanation"]
+    if status == "ERROR":
+        final_text = "Internal retrieval error. " + ESCALATION_TEXT
 
     latency = int((time.time() - t0) * 1000)
-    # Every request is audited; if this insert fails the request fails, as before.
+    # Every request is audited (step 5); if this insert fails the request fails.
     with db_cursor() as cur:
         cur.execute("""
             INSERT INTO api.chat_audit_log (
                 session_id, customer_tier, user_query, matched_rule_ids,
-                similarity_scores, generated_response, execution_status, latency_ms
-            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-        """, (req.session_id, req.customer_tier, req.query, matched_rules, scores, final_text, status, latency))
+                similarity_scores, generated_response, execution_status, latency_ms,
+                ttft_ms, cited_rule_id, guardrail_violations, model_id, contract_version
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+        """, (req.session_id, req.customer_tier, req.query, matched_rules, scores, final_text,
+              status, latency, ttft_ms, answer["bian_rule_id"], violations, CHAT_MODEL,
+              CONTRACT_VERSION))
 
     return {
         "status": status,
         "matched_rules": matched_rules,
         "similarity_score": scores[0] if scores else None,
         "latency_ms": latency,
-        "response": final_text
+        "ttft_ms": ttft_ms,
+        "response": final_text,
+        "answer": answer,
     }

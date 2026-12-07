@@ -196,17 +196,18 @@ def _llm_metrics(res) -> dict:
         "done_reason": res.get("done_reason"),
     }
 
-# Official BIAN Service Domains for Credit Card & Retail Banking Disclosures
+# Our subset of the BIAN Service Landscape 14.0 service domains, for card disclosures. Check names
+# against that release before changing them; a rename also needs a migration (sql/09_bian_labels.sql).
 BIAN_DOMAINS = Literal[
     "Customer Agreement",
     "Credit Card",
     "Card Transaction Switch",
     "Issued Device Administration",
     "Card Case",
-    "Payment Execution",
+    "Payment Settlement",
     "Reward Points Account",
     "Fraud Evaluation",
-    "CreditCharge Card Financial Settlement",
+    "Card Financial Settlement",
 ]
 
 
