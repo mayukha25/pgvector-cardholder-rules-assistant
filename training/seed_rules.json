@@ -28,14 +28,14 @@
       "questions": ["Is there an annual fee on my card?", "how much do i pay every year for this card", "What does my card cost per year?", "Do I have to pay a membership fee?"]
     },
     {
-      "category": "FEE", "bian_domain": "Payment Execution", "title": "Late Payment Fee",
+      "category": "FEE", "bian_domain": "Payment Settlement", "title": "Late Payment Fee",
       "clause": "Late Payment Fee: Up to {late:money:25-41} if the minimum payment is not received by {hr:int:5-8}:00 PM {TZ} on the payment due date.",
       "answer": "If your minimum payment does not arrive by {hr}:00 PM {TZ} on the due date, you can be charged a late payment fee of up to {late}.",
       "questions": ["What happens if I pay late?", "how much is the late fee", "My payment will be a day late, will I be charged?", "What time is the payment cutoff on my due date?"],
       "split": "test"
     },
     {
-      "category": "FEE", "bian_domain": "Payment Execution", "title": "Returned Payment Fee",
+      "category": "FEE", "bian_domain": "Payment Settlement", "title": "Returned Payment Fee",
       "clause": "Returned Payment Fee: Up to {ret:money:25-41} when any payment check or ACH debit is returned unpaid by your depository institution.",
       "answer": "If a payment check or bank debit you send us is returned unpaid by your bank, you can be charged a returned payment fee of up to {ret}.",
       "questions": ["What if my payment bounces?", "Is there a fee for a returned payment?", "my bank rejected my card payment, what will you charge"]
@@ -91,13 +91,13 @@
       "questions": ["How can I avoid paying interest?", "what is the grace period", "How many days do I have to pay my bill?"]
     },
     {
-      "category": "PAYMENT", "bian_domain": "Payment Execution", "title": "Minimum Payment Calculation",
+      "category": "PAYMENT", "bian_domain": "Payment Settlement", "title": "Minimum Payment Calculation",
       "clause": "Minimum Payment Due: The greater of {floor:money:25-40} or {pct:pct:1-3} of the new balance plus interest and any late fee, or the full balance if it is less than {floor:money:25-40}.",
       "answer": "Your minimum payment is the greater of {floor} or {pct} of the new balance plus interest and any late fee; if your balance is below {floor}, you pay the full balance.",
       "questions": ["How is my minimum payment calculated?", "what's the least i can pay each month", "What is the minimum due on my statement?"]
     },
     {
-      "category": "PAYMENT", "bian_domain": "Payment Execution", "title": "Payment Posting Cutoff",
+      "category": "PAYMENT", "bian_domain": "Payment Settlement", "title": "Payment Posting Cutoff",
       "clause": "Payment Posting: Payments received through online banking by {hr:int:8-11}:59 PM {TZ} on a business day are credited the same day. Payments by mail can take up to {d:int:5-7} business days to arrive.",
       "answer": "Online payments made by {hr}:59 PM {TZ} on a business day are credited the same day; mailed payments can take up to {d} business days to arrive.",
       "questions": ["When will my payment be credited?", "if i pay online tonight does it count today", "How long does a mailed check take to post?"]
@@ -175,7 +175,7 @@
       "split": "test"
     },
     {
-      "category": "BILLING", "bian_domain": "CreditCharge Card Financial Settlement", "title": "Statement Cycle",
+      "category": "BILLING", "bian_domain": "Card Financial Settlement", "title": "Statement Cycle",
       "clause": "Billing Cycle: Each billing cycle lasts between {lo:int:28-28} and {hi:int:31-33} days. Your statement is available in the mobile app on the day the cycle closes.",
       "answer": "Each billing cycle runs between {lo} and {hi} days, and your statement is available in the mobile app on the day the cycle closes.",
       "questions": ["How long is my billing cycle?", "when is my statement ready", "When does my statement come out?"]

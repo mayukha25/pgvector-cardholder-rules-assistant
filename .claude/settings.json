@@ -1,10 +1,25 @@
 {
   "permissions": {
-    "additionalDirectories": [
-      "/Users/pro/GitRepo/pgvector-cardholder-rules-assistant/.git/info"
-    ],
     "allow": [
-      "Bash(/private/tmp/claude-501/-Users-pro-GitRepo-pgvector-cardholder-rules-assistant/b593a41b-beaa-4a6b-abed-54b029b78e8b/scratchpad/pdfenv/bin/python docs/tools/build_application_explained.py)"
+      "Bash(/private/tmp/claude-501/-Users-pro-GitRepo-pgvector-cardholder-rules-assistant/b593a41b-beaa-4a6b-abed-54b029b78e8b/scratchpad/pdfenv/bin/python docs/tools/build_application_explained.py)",
+      "Bash(python3 -)",
+      "Bash(sed -i '' 's/\"Not applicable: one structured submission\"/\"Each submitted unit checked against the product'\"'\"'s current Gold set: duplicates and disagreements reported to the bank \\(5.5\\)\"/' build_readiness_plan.py)",
+      "Bash(/private/tmp/claude-501/-Users-pro-GitRepo-pgvector-cardholder-rules-assistant/b593a41b-beaa-4a6b-abed-54b029b78e8b/scratchpad/pdfenv/bin/python build_readiness_plan.py)",
+      "WebSearch",
+      "Bash(cd /Users/pro/GitRepo/pgvector-cardholder-rules-assistant/docs/tools && sed -n '580p;673p;676p;678,681p;1166,1167p;1229p' build_readiness_plan.py; sed -n 1,8p build_readiness_plan.py; sed -n 391,398p build_readiness_plan.py; sed -n '/\"\\\\[\\\\\"\\\\\", \\\\\"Release 4/p' build_readiness_plan.py | head -2; grep -n \"Release 4: other banking\\\\|Release 3: customer-facing\" build_readiness_plan.py | cut -c1-120)",
+      "Bash(cd /private/tmp/claude-501/s/789493622844/scratchpad/g && grep -n -i \"memory\\\\|protocol\\\\|A2A\\\\|MCP\\\\|subagent\\\\|multi-agent\\\\|orchestrat\\\\|human\" page.txt | cut -c1-220 | head -30; echo ---; sed -n '/Google Cloud and Agentic AI/,$p' page.txt | head -40 | cut -c1-200)",
+      "Bash(grep -n \"def agent_intake_flow\\\\|^def build\\\\|    return d$\" build_readiness_plan.py)",
+      "Bash(curl -s -m 25 https://raw.githubusercontent.com/meta-llama/llama-models/refs/heads/main/models/llama3_2/LICENSE)",
+      "Bash(export S=/private/tmp/claude-501/s/789493622844/scratchpad)",
+      "Bash(grep -n -o -i '.\\\\{90\\\\}\\\\\\(bank-hosted\\\\|on-prem\\\\|D-01\\\\\\)[^\"]\\\\{0,70\\\\}' build_readiness_plan.py build_application_explained.py eng_tasks.py build_engineering_guide.py)",
+      "Bash(grep -n -i -o '.\\\\{80\\\\}\\\\\\(12 weeks\\\\|12-week\\\\|twelve weeks\\\\|weeks 7-12\\\\|week 12\\\\|6 weeks\\\\|six weeks\\\\\\)[^\"]\\\\{0,60\\\\}' build_readiness_plan.py build_application_explained.py build_engineering_guide.py)",
+      "Bash(cd /Users/pro/GitRepo/pgvector-cardholder-rules-assistant *)",
+      "Read(//opt/homebrew/opt/**)",
+      "Bash(venv/bin/python -m pytest tests -q)"
+    ],
+    "additionalDirectories": [
+      "/Users/pro/GitRepo/pgvector-cardholder-rules-assistant/.git/info",
+      "/Users/pro/GitRepo/pgvector-cardholder-rules-assistant"
     ]
   }
 }

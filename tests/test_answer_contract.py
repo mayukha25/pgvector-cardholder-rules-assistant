@@ -148,7 +148,7 @@ def test_words_that_look_like_rupee_abbreviations_are_not(text):
     assert "INR" not in ac.currencies(text)
 
 
-HDFC_LATE = {"rule_id": "HDFC-1", "bian_domain": "Payment Execution", "rule_title": "Late Payment Charges",
+HDFC_LATE = {"rule_id": "HDFC-1", "bian_domain": "Payment Settlement", "rule_title": "Late Payment Charges",
              "clause_text": "Late payment charges of Rs. 500 apply if the minimum amount due is not paid by the due date."}
 
 
@@ -160,7 +160,7 @@ HDFC_LATE = {"rule_id": "HDFC-1", "bian_domain": "Payment Execution", "rule_titl
     ("A late payment charge of Rs. 750 applies.", False),  # wrong amount
 ])
 def test_rupee_notations_are_interchangeable_but_other_currencies_are_not(text, ok):
-    a = answer(text, "HDFC-1", "Payment Execution", tier="international_credit")
+    a = answer(text, "HDFC-1", "Payment Settlement", tier="international_credit")
     assert (ac.verify_answer(a, [HDFC_LATE], "international_credit") == []) is ok
 
 
