@@ -134,3 +134,19 @@ Not yet market-aware, and needed before the first market of each kind:
   restrained phrasing, not a brand voice.
 - **TTFT** is measured on a warm model on this machine (M5 Pro). The p95 target assumes the
   model stays loaded (`CHAT_KEEP_ALIVE=30m`). The first request after an unload pays a cold start.
+
+## Coverage exam (real bank questions)
+
+`coverage_exam.py` runs the questions in `coverage/axis_hdfc.jsonl` against a `pg_dump` of
+`core.bank_rulebook`, with Ollama running and no database needed:
+
+```zsh
+venv/bin/python training/coverage_exam.py --rules-dump logs/<backup>.sql                   # search and model
+venv/bin/python training/coverage_exam.py --rules-dump logs/<backup>.sql --retrieval-only  # search only, seconds
+```
+
+It reports how often an accepted rule is retrieved, what the model does when a correct rule is always
+supplied (its own errors), and whether unanswerable questions and requests to act are handed over.
+It exits 1 if a staff-pilot gate is missed. Before relying on it: the accepted rules were not reviewed
+by the banks, search is exact rather than through the HNSW index, and only the HDFC cardmember
+agreement and the Axis schedule of charges are covered.
