@@ -5714,7 +5714,12 @@ training/.venv/
 training/adapters/
 training/fused/
 __pycache__/
-training/logs/
+!training/logs/
+training/logs/*
+# the training and release-run logs the model training report is built from
+!training/logs/train*.log
+!training/logs/release-3000.log
+docs/tools/report_assets/
 training/adapters-*/
 training/reports/*
 !training/reports/frozen/
