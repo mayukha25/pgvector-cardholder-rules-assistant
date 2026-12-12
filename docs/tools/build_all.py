@@ -23,7 +23,7 @@ ex_mod, ex_story = harvest.story_of("build_application_explained")
 PLAN, _ = harvest.sections(plan_story)
 EXPL, _ = harvest.sections(ex_story)
 
-from build_readiness_plan import INK2, NAVY, REGISTER, RESOLVED, S, P, bullets, table, tag  # noqa: E402
+from build_readiness_plan import INK2, NAVY, REGISTER, RESOLVED, S, P, bullets, figure, table, tag  # noqa: E402
 import eng_tasks  # noqa: E402
 from reportlab.lib import colors  # noqa: E402
 
@@ -31,10 +31,10 @@ ROOT = plan_mod.ROOT
 W = A4[0] - 36 * mm
 TODAY = date.today().strftime("%d %B %Y")
 DOCS = {
-    "A": dict(name="Architecture", title="Solution Architecture", version="1.0", file="Solution-Architecture.pdf"),
-    "R": dict(name="Decision records", title="Architecture Decision Records", version="1.0", file="Architecture-Decision-Records.pdf"),
-    "P": dict(name="Plan", title="Production Readiness and Go-Live Plan", version="4.0", file="Production-Readiness-Plan.pdf"),
-    "O": dict(name="Overview", title="Product Overview", version="2.0", file="CreditHelpdeskApplication-Explained.pdf"),
+    "A": dict(name="Architecture", title="Solution Architecture", version="1.4", file="Solution-Architecture.pdf"),
+    "R": dict(name="Decision records", title="Architecture Decision Records", version="1.4", file="Architecture-Decision-Records.pdf"),
+    "P": dict(name="Plan", title="Production Readiness and Go-Live Plan", version="4.4", file="Production-Readiness-Plan.pdf"),
+    "O": dict(name="Overview", title="Product Overview", version="2.4", file="CreditHelpdeskApplication-Explained.pdf"),
     "G": dict(name="Engineering guide", title="Engineering Implementation Guide", file="Engineering-Implementation-Guide.pdf"),
 }
 
@@ -52,11 +52,11 @@ ARCH = [
     ("Constraints", [], [
         ("Regulatory alignment", [("P", "7.7")]),
         ("Regulatory controls in the architecture", [("P", "7.10")])]),
-    ("Context and scope", [("P", "5")], [
-        ("Where the help desk sits", [("P", "5.1")]),
+    ("Context and scope", [("P", "5"), "NEW:fig_01"], [
+        ("Where the help desk sits", [("P", "5.1"), "NEW:fig_07"]),
         ("How it connects to the bank", [("P", "4.11", "How it connects to the bank")]),
         ("Downstream consumers", [("P", "6.1", "Downstream consumers")]),
-        ("Integration interfaces: REST API and MCP", [("E", "6")]),
+        ("Integration interfaces: REST API and MCP", [("E", "6"), "NEW:fig_06"]),
         ("What the MCP server would offer", [("E", "6.1")]),
         ("Benefits of MCP", [("E", "6.2")]),
         ("Controls for the MCP interface", [("E", "6.3")])]),
@@ -65,25 +65,26 @@ ARCH = [
         ("TOGAF: method and principles", [("P", "14.2", "-", ["Transition architectures"])]),
         ("The agentic shift: what changes and why it pays here", [("P", "4.4")]),
         ("How rules are defined (D-35)", [("P", "14.9")])]),
-    ("Building blocks", [("P", "4")], [
+    ("Building blocks", [("P", "4"), "NEW:fig_02"], [
         ("Agentic architecture: the component split", [("P", "4.5")]),
         ("Technology stack: what stays, what adapts, what is added", [("P", "4.6")]),
-        ("Where rules are stored", [("P", "4.2")]),
+        ("Where rules are stored", [("P", "4.2"), "NEW:fig_09", "NEW:fig_10"]),
         ("Relationships between clauses: unit_link", [("P", "4.9")]),
         ("Intake: two modes, the bank decides per document type", [("P", "5.2")]),
         ("How a submission is identified, checked and routed", [("P", "5.3")]),
         ("Delivery and processing rules", [("P", "5.4")]),
         ("Deliberately excluded from intake", [("P", "5.6")]),
-        ("Data products: portfolio", [("P", "6"), ("P", "6.1", "-", ["Downstream consumers"])]),
+        ("Knowledge bases: portfolio", [("P", "6"), ("P", "6.1", "-", ["Downstream consumers"]), "NEW:fig_04"]),
         ("Data mesh principles, applied in stages", [("P", "6.2")]),
-        ("Published contract: Bank Rulebook v1", [("P", "6.3")]),
+        ("Published contract: Bank Rulebook v1", [("P", "6.3"), "NEW:fig_08"]),
         ("Operating model: mesh for ownership, fabric for platform services", [("P", "6.4")])]),
     ("Runtime", [], [
         ("Change handling: process the delta, not the document", [("P", "5.5")]),
         ("Agentic AI Platform: multi-agent back office with human in the loop", [("P", "7.6")]),
-        ("Conversation history, voice and spend summary", [("P", "4.12")])]),
+        ("Conversation history, voice and spend summary", [("P", "4.12")]),
+        ("How an answer is produced", ["NEW:fig_05", "NEW:fig_12"])]),
     ("Deployment", [], [
-        ("Deployment profiles and sovereign hosting", [("P", "4.11", "-", ["How it connects to the bank"])]),
+        ("Deployment profiles and sovereign hosting", [("P", "4.11", "-", ["How it connects to the bank"]), "NEW:fig_03"]),
         ("The agentic environment", [("P", "4.10")]),
         ("Capacity, scaling and regions", [("P", "4.3")]),
         ("Pre-production beside the pilot (D-36)", [("P", "9.3")])]),
@@ -98,7 +99,8 @@ ARCH = [
         ("DAMA-DMBOK: coverage of data management", [("P", "14.4")]),
         ("Reference and master data", [("P", "14.5")]),
         ("Metadata, classification and retention", [("P", "14.6")]),
-        ("Data quality and data risk", [("P", "14.7")])]),
+        ("Data quality and data risk", [("P", "14.7")]),
+        ("Security architecture", ["NEW:fig_11"])]),
     ("Architecture decisions", [], [
         ("Key architecture decisions (AD-1 to AD-16)", [("P", "4.1")]),
         ("Decision records", ["NEW:adr_pointer"])]),
@@ -123,7 +125,7 @@ PLAN_NEW = [
         ("The first release: a staff-assist pilot (D-26)", [("P", "9.2")]),
         ("After the first bank", [("P", "9.1")]),
         ("Growth path", [("P", "2.4")])]),
-    ("Acceptance criteria", [("P", "10")], [
+    ("Acceptance criteria", [("P", "10"), "NEW:fig_13"], [
         ("Go-live criteria (first bank)", [("P", "10.1")]),
         ("Launch step gates", [("P", "10.2")]),
         ("Answer agent launch gates (after go-live)", [("P", "10.3")])]),
@@ -328,11 +330,13 @@ def pull(source, dest):
 # ---------------------------------------------------------------------------------------------------------------
 def new(name, dest):
     r = lambda t: rewrite(t, "P", dest)
+    if name.startswith("fig_"):
+        return figure(name)
     if name == "stakeholders":
         rows = [["Stakeholder", "Main concerns", "Where addressed"],
                 ["Cardholders", "Correct, plain answers about their own card; privacy; a person when needed", r("(7.8, 7.5, 10.4)")],
                 ["Contact-centre staff", "The source of each answer; speed; clean handover", r("(4.11, 7.3, 9.2)")],
-                ["Bank card product team and data product owner", "Control of what is said; approval; changes reaching answers", r("(5.2, 5.5, 6.1)")],
+                ["Bank card product team and knowledge base owner", "Control of what is said; approval; changes reaching answers", r("(5.2, 5.5, 6.1)")],
                 ["Compliance and Legal", "Regulation, evidence, retention", r("(7.7, 7.10, 14.6)")],
                 ["Model risk and Responsible AI", "Validation, fairness, testing, oversight", r("(4.7, 7.2, 7.4, 7.9)")],
                 ["Security and privacy", "Identity, residency, masking, threats", r("(4.11, 7.5, 7.8)")],
@@ -384,6 +388,7 @@ def front(doc, subtitle, purpose, change, standard, contents):
             table([["Document control", ""],
                    ["Version", f"{d['version']}: {change}"],
                    ["Structure", standard],
+                   ["Code basis", "Code as of commit e193a94 on branch feature/model-training-kpis (origin/main b1f2959 has the same code), checked 12 Dec 2026. Built = in the code and tested; Partial = in the code with a named gap; Designed = decided, not in the code; Planned = after go-live or later"],
                    ["Status", "Issued for review. Effort and timing are indicative"],
                    ["Date", TODAY],
                    ["Owner", "AI product owner (to be named, decision D-05)"],
@@ -437,6 +442,9 @@ def _tasks_for(did):
     return [t[0] for w in eng_tasks.WORK_PACKAGES for t in w["tasks"] if any(rx.search(x) for x in t[1:] if isinstance(x, str))]
 
 
+RECORD_FIGURES = {"D-39": ["fig_08"], "D-40": ["fig_07"]}  # figures placed after these records
+
+
 def decision_records():
     r = lambda t: rewrite(t, "P", "R")
     dec = _cells("12", "#")
@@ -445,7 +453,7 @@ def decision_records():
     st = front("R", "Architecture decision records",
                "One record per decision for the help desk and its platform: what was decided or is still open, the options, "
                "the reasoning where it was recorded, when to revisit it and the engineering tasks that carry it out.",
-               "first issue, generated from the decision register and the architecture decisions in the readiness plan v3.22; "
+               "12 Dec 2026: adds Figures 7 and 8 at D-40 and D-39; D-40 tier D marked not used (D-37); adds the code basis and status labels; D-37 to D-46 added from the KFS discussion; D-12 superseded by D-37; D-06 terminology updated (decision unchanged). First issue generated from the decision register and the architecture decisions in the readiness plan v3.22; "
                "the IDs are unchanged", "One record per decision: status, options, decision, rationale, revisit trigger, tasks",
                "1 How to read and change a record · 2 Index · 3 Programme decisions (D-) · 4 Architecture decisions (AD-)")
     st += [P("1. How to read and change a record", "h1")] + bullets([
@@ -473,6 +481,7 @@ def decision_records():
                                        ["Rationale", "Not recorded in the decision register beyond the decision text and the sections it cites"],
                                        ["Tasks", ", ".join(tasks) if tasks else "None yet"]],
                                       [34 * mm, W - 34 * mm], bold_first_col=True)]))
+        st += [f for key in RECORD_FIGURES.get(did, []) for f in figure(key)]
     st += [CondPageBreak(70 * mm), P("4. Architecture decisions (AD-)", "h1")]
     for row in ad:
         did, decision, rationale, revisit = row
@@ -499,22 +508,22 @@ def main():
                  "strategy, the building blocks, how it runs and where it is deployed, the concepts that cut across it, the "
                  "decisions, the quality requirements and the risks. The help desk is the first domain pack on the programme's "
                  "Agentic AI Platform.",
-                 "first issue. Moved here from the readiness plan v3.22 (sections 2.1 to 2.3, 4, 5, 6, 7.2 to 7.11, 9.3, 10.4, 14 and "
-                 "the glossary) and the application explainer v1.19 (section 6.1 to 6.3); content unchanged except references",
+                 "12 Dec 2026: adds Figures 1 to 12 (diagrams) in place of four hand-drawn figures; adds the code basis and status labels; intake is contract data only (PDF path retired, D-37); knowledge pipeline and stage names aligned; statuses corrected. First issue moved here from the readiness plan v3.22 (sections 2.1 to 2.3, 4, 5, 6, 7.2 to 7.11, 9.3, 10.4, 14 and "
+                 "the glossary) and the application explainer v1.19 (section 6.1 to 6.3); later edits are listed above",
                  "arc42 (twelve sections), with stakeholders and concerns as in ISO/IEC/IEEE 42010; TOGAF used for method and governance",
                  contents(ARCH)) + assemble("A", ARCH)
     plan = front("P", "Production readiness and go-live plan",
                  "What it takes to launch the help desk with a first bank: the readiness verdict, the current state, every open "
                  "issue by severity, the releases and roadmap, acceptance criteria, governance, the operating model and the risks.",
                  "restructured. The architecture moved to the Solution Architecture and the decisions to the Architecture Decision "
-                 "Records; content otherwise unchanged. Earlier history: v3.22 in git",
+                 "Records. 12 Dec 2026: adds Figure 13 (go-live gates); names release 1 as the staff-assist pilot (D-26) in the release table; adds the code basis and status labels; intake reworded as contract data only (D-37); real-data results shown beside generated results; status tags corrected. Earlier history: v3.22 in git",
                  "Go-live plan: verdict, register, roadmap, acceptance, governance, operations, risks",
                  contents(PLAN_NEW)) + assemble("P", PLAN_NEW)
     over = front("O", "Product overview: the application explained",
                  "What the help desk is for, what it covers, who it serves, how it is used, what it must do, what it brings and "
                  "how ready it is, for business readers.",
                  "restructured as stakeholder requirements. The MCP interface detail and the standards list moved to the Solution "
-                 "Architecture; content otherwise unchanged. Earlier history: v1.19 in git",
+                 "Architecture. 12 Dec 2026: Figure 3 (deployment) replaces the hand-drawn figure; adds the code basis and status labels; FR-32 and FR-34 corrected to Partial; generated-case results marked; intake reworded as contract data only (D-37); FR-14 and FR-24 status corrected; NFR-05 shows the real-data result. Earlier history: v1.19 in git",
                  "Stakeholder requirements, after ISO/IEC/IEEE 29148: purpose, context, stakeholders, operating concept, "
                  "requirements, constraints, business case, readiness",
                  contents(OVERVIEW)) + assemble("O", OVERVIEW)

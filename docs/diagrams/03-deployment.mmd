@@ -1,0 +1,20 @@
+flowchart LR
+  PKG["One versioned package<br/>container images, one Helm chart,<br/>pinned model files, database migrations"]
+  subgraph A["Profile A: managed by us"]
+    A1["Isolated environment per bank<br/>in an Indian region<br/>no hardware for the bank to buy"]
+  end
+  subgraph B["Profile B: bank's cloud account"]
+    B1["Bank owns the account<br/>we install and support<br/>cloud GPU quota in India"]
+  end
+  subgraph C["Profile C: bank's data centre"]
+    C1["Bank's GPU servers<br/>offline bundle and install runbook<br/>for sites with no outside access"]
+  end
+  PKG --> A1
+  PKG --> B1
+  PKG --> C1
+  REV["Bank reviews apply in every profile<br/>data in India, outsourcing due diligence, audit"]
+  A1 --- REV
+  B1 --- REV
+  C1 --- REV
+  OPEN["Open decisions<br/>D-01 hosting profile per bank<br/>D-08 platform: Kubernetes or plain servers (designed)"]
+  OPEN -.- PKG

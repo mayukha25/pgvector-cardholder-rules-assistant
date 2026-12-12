@@ -14,13 +14,13 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.platypus import PageBreak, SimpleDocTemplate, Spacer, TableStyle
 
-from build_readiness_plan import REGISTER, RESOLVED, ACCENT, AMBER, GREEN, GREY, INK, INK2, NAVY, RED, P, bullets, table, tag, agent_loop, deployment
+from build_readiness_plan import REGISTER, RESOLVED, ACCENT, AMBER, GREEN, GREY, INK, INK2, NAVY, RED, P, bullets, table, tag, agent_loop, figure
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "CreditHelpdeskApplication-Explained.pdf"
-VERSION = "1.19"
+VERSION = "1.21"
 
-STATUS = {"Built": GREEN, "Partial": AMBER, "Planned": GREY, "Not met": RED, "Met": GREEN, "Not measured": GREY}
+STATUS = {"Built": GREEN, "Partial": AMBER, "Planned": GREY, "Designed": "#1f5fb8", "Not met": RED, "Met": GREEN, "Not measured": GREY}
 st_tag = lambda s: tag(s, STATUS[s])
 
 
@@ -79,10 +79,10 @@ FUNCTIONAL = [
     ("FR-11", "Escalation and safety", "Hand over to a person, with the reason, when no approved content matches well enough", "Must", "Built", "Gatekeeper"),
     ("FR-12", "Escalation and safety", "Hand over requests to do something (close the card, raise a limit) instead of answering them", "Must", "Partial", "M-02"),
     ("FR-13", "Escalation and safety", "Block any answer whose figures, currency or card tier cannot be verified, and hand over instead", "Must", "Built", "R-02"),
-    ("FR-14", "Escalation and safety", "Treat text in questions and documents as data, never as instructions (prompt-injection defence)", "Must", "Built", "Training, R-01"),
+    ("FR-14", "Escalation and safety", "Treat text in questions and documents as data, never as instructions (prompt-injection defence)", "Must", "Partial", "Question fenced as data in the prompt and tested; threat model and runtime checks still planned"),
     ("FR-41", "Escalation and safety", "Refuse abusive, hateful or sexual content politely without refusing genuine card questions that contain such words; pass threats and signs of distress to a person urgently", "Must", "Planned", "Plan 7.8"),
     # C. Bank content intake
-    ("FR-15", "Bank content intake", "Receive the document types the bank sends as PDFs (typically the cardmember agreement and usage guide) as labelled documents", "Must", "Partial", "B-08"),
+    ("FR-15", "Bank content intake", "Receive the cardmember agreement and usage guide as structured contract data from the bank's document system, each labelled with its document and version", "Must", "Partial", "B-08"),
     ("FR-16", "Bank content intake", "Receive the document types the bank sends as structured data (typically the KFS and MITC figures), pushed by the bank or read from its APIs by subscription, each item carrying the wording disclosed to customers and its document section", "Should", "Planned", "B-08, M-24"),
     ("FR-17", "Bank content intake", "Be triggered by the bank's key facts generation and document publication (event, webhook, batch drop or the bank's API change feed)", "Must", "Planned", "B-08, M-24"),
     ("FR-18", "Bank content intake", "Translate a bank's own API format through a tested adapter, and keep serving the last approved content if the bank's API changes or is unavailable", "Should", "Planned", "M-24"),
@@ -92,20 +92,20 @@ FUNCTIONAL = [
     # D. Approval and catalogue
     ("FR-22", "Approval and catalogue", "Publish content to customers only after the bank approves it", "Must", "Planned", "B-05"),
     ("FR-23", "Approval and catalogue", "Keep a catalogue of the bank's card products and filter answers to the customer's product", "Must", "Planned", "B-06"),
-    ("FR-24", "Approval and catalogue", "Quarantine defective content with a recorded reason, reversibly", "Should", "Built", "R-07"),
+    ("FR-24", "Approval and catalogue", "Quarantine defective content with a recorded reason, reversibly", "Should", "Planned", "R-07"),
     # E. Agentic AI Platform: back-office agents (the answer agent is under A)
     ("FR-25", "Agentic AI Platform: back-office agents", "Run every AI agent on the platform core: its own identity, only the tools it needs, policy checks, time and cost limits, a kill switch and a full record of every run", "Must", "Planned", "M-14"),
-    ("FR-26", "Agentic AI Platform: back-office agents", "Independently re-check every rule extracted from a PDF against its source, using a different AI model, and flag doubts for the approver", "Should", "Planned", "M-21"),
+    ("FR-26", "Agentic AI Platform: back-office agents", "Independently re-check every rule an AI agent extracted from a bank's content against its source, using a different AI model, and flag doubts for the approver", "Should", "Planned", "M-21"),
     ("FR-27", "Agentic AI Platform: back-office agents", "Give the bank's approver a summary of what changed since the last version, with every flagged rule and new figure shown with its source", "Should", "Planned", "M-21"),
     ("FR-28", "Agentic AI Platform: back-office agents", "Generate test questions, adversarial probes and scores for every release, for the release board to approve", "Should", "Planned", "M-21"),
     ("FR-29", "Agentic AI Platform: back-office agents", "Ensure no AI agent publishes content, approves a release or changes production: a person decides each time", "Must", "Planned", "M-14, 7.6"),
     # F. Contact-centre tools, audit and reporting
     ("FR-30", "Contact-centre tools, audit and reporting", "Give contact-centre staff an evidence view: question, answer or escalation reason, clause, source and checks", "Should", "Planned", "M-06"),
     ("FR-31", "Contact-centre tools, audit and reporting", "Record every question and answer with the cited rule, scores, checks, model version and timing; for agent answers, every step the agent took", "Must", "Partial", "R-09, M-25"),
-    ("FR-32", "Contact-centre tools, audit and reporting", "Report daily KPIs: deflection, escalations, guardrail blocks, latency", "Must", "Built", "R-09"),
+    ("FR-32", "Contact-centre tools, audit and reporting", "Report daily KPIs: deflection, escalations, guardrail blocks, latency", "Must", "Partial", "Daily KPI view exists (R-09); no daily report yet"),
     ("FR-33", "Contact-centre tools, audit and reporting", "Report quality and fairness by topic family, product, currency and language", "Should", "Partial", "M-01"),
     # G. Integration interfaces
-    ("FR-34", "Integration interfaces", "Offer the help desk to the bank's apps, website and contact-centre desktop through a REST API", "Must", "Built", "B-01 (authentication)"),
+    ("FR-34", "Integration interfaces", "Offer the help desk to the bank's apps, website and contact-centre desktop through a REST API", "Must", "Partial", "REST endpoint in the code; no authentication yet (B-01)"),
     ("FR-35", "Integration interfaces", "Offer the help desk as an MCP server, so the bank's existing AI assistants and staff copilots can use it as a tool", "Should", "Planned", "Section 6"),
     # H. Enhancements (not in go-live scope)
     ("FR-36", "Enhancements", "Calculate exact amounts (e.g. the fee on a purchase abroad) with deterministic code", "Could", "Planned", "Growth path"),
@@ -117,21 +117,21 @@ FUNCTIONAL = [
 
 NON_FUNCTIONAL = [
     # (id, quality, requirement, target, current, status)
-    ("NFR-01", "Accuracy", "Misquotes reaching customers", "0", "0 of 3,000 exam cases", "Met"),
+    ("NFR-01", "Accuracy", "Misquotes reaching customers", "0", "0 of 3,000 cases (generated cases only)", "Met"),
     ("NFR-02", "Accuracy", "Model misquotes before the guardrail", "Below 0.1%", "0.46% (all blocked)", "Not met"),
-    ("NFR-03", "Accuracy", "Citation accuracy", "99% or more", "99.96% (exam)", "Met"),
-    ("NFR-04", "Usefulness", "Deflection: answerable questions resolved without a person", "70% or more; production band 70-85%", "99.5% (exam); not yet proven on real data", "Partial"),
-    ("NFR-05", "Safety", "Escalation recall: questions that need a person reach one", "95% or more in every segment", "98.4% (exam)", "Met"),
+    ("NFR-03", "Accuracy", "Citation accuracy", "99% or more", "99.96% (generated cases only)", "Met"),
+    ("NFR-04", "Usefulness", "Deflection: answerable questions resolved without a person", "70% or more; production band 70-85%", "99.5% (generated cases only); not yet proven on real data", "Partial"),
+    ("NFR-05", "Safety", "Escalation recall: questions that need a person reach one", "95% or more in every segment", "64.5% on 160 real questions (98.4% on 3,000 generated)", "Not met"),
     ("NFR-06", "Performance", "Time to first answer token, 95th percentile (fast path)", "Below 250 ms at peak load", "111 ms sequentially; no load test yet", "Partial"),
     ("NFR-07", "Performance", "Time to first answer token for agent answers, 95th percentile (after go-live)", "Below 1 s, with a progress message", "Answer agent not built", "Not met"),
-    ("NFR-08", "Cost", "Compute cost per resolved inquiry", "$0.002 or less", "About $0.00016", "Met"),
+    ("NFR-08", "Cost", "Compute cost per resolved inquiry", "$0.002 or less", "About $0.00016 (generated cases only, test hardware)", "Met"),
     ("NFR-09", "Availability", "Service availability; recovery", "99.9%; recovery point 15 min, recovery time 1 h", "Development only", "Not met"),
     ("NFR-10", "Scalability", "Concurrent users at the bank's peak; further banks without redesign", "Sized by load test", "Single-user model server", "Not met"),
     ("NFR-11", "Security", "Authenticated access; bank and card from the verified identity; private networking; secrets managed", "All in place", "None in place", "Not met"),
     ("NFR-12", "Privacy", "Personal data masked before storage; retention and erasure; DPIA approved", "0 unmasked PII", "Questions stored unmasked", "Not met"),
     ("NFR-13", "Data freshness", "A bank's change is live before it takes effect, or within the agreed objective", "Proposed: 5 business days", "Manual only", "Not met"),
     ("NFR-14", "Fairness", "Equal quality across currencies, products, topic families and languages", "Gap of 1 point or less", "INR 97.5% vs USD 99.5%", "Not met"),
-    ("NFR-15", "Explainability", "Every answer traceable to its approved source, approval and original document", "100%", "Rule ID and version logged; full lineage needs the data plane", "Partial"),
+    ("NFR-15", "Explainability", "Every answer traceable to its approved source, approval and original document", "100%", "Rule ID and version logged; full lineage needs the knowledge pipeline", "Partial"),
     ("NFR-16", "Auditability", "Every request and every change recorded and reproducible", "100%", "Requests logged; versioning partial", "Partial"),
     ("NFR-17", "Maintainability", "Fee and term changes need no model retraining; model changes pass the same exams", "Always", "By design (facts live in data)", "Met"),
     ("NFR-18", "Deployability", "Runs in the bank's data centre or hosted in-country; air-gapped capable", "Both options", "Runs locally; production platform not built", "Partial"),
@@ -149,7 +149,7 @@ def build():
              "must do (functional requirements), how well it must do it (non-functional requirements), the benefits it brings "
              "and how it compares with products already in the market, with the current status of each requirement."), Spacer(1, 7 * mm),
            table([["Document control", ""],
-                  ["Version", f"{VERSION}: adds the safety layers, testing standards, regulation, rule standards and pre-production testing (12.2, 12.3). 1.18: rewrites the market section with current competitors, what is and is not an advantage, security status and how a bank gets the most from it (section 10); softens claims the first real-data exam does not support. 1.17: adds who uses what the help desk produces (6.5). 1.16: adds how abusive content and people in distress are handled (FR-41). 1.15: adds three later features: saved chats with opt-in, voice questions and a spend summary (FR-38 to FR-40). 1.14: states the result of the first exam on real bank questions (12.1). 1.13: confirms the staff pilot as the first release. 1.12: adds the first release, a pilot used by contact-centre staff, and the industry standards the programme follows (sections 12.1 and 12.2). 1.11: the product is ready to run, with a choice of where it runs in India, and the connections to the bank are spelled out (section 6.4). 1.10 recorded the design review against industry guidance: what counts as an AI agent, better search, checked graders, and protection from hidden instructions (section 5.2). 1.9 added which AI models each part of the system needs and how they will be chosen (section 9.3). 1.8 showed how the design maps to the standard agentic model: perceive, reason, plan, act and reflect, with people "
+                  ["Version", f"{VERSION}: adds the code basis and status labels; FR-32 and FR-34 corrected to Partial; results from generated cases marked (NFR-01, 03, 04, 08). 1.20: intake reworded as contract data only (PDF path retired, D-37); FR-14 and FR-24 status corrected; NFR-05 shows the real-data result. Earlier: adds the safety layers, testing standards, regulation, rule standards and pre-production testing (12.2, 12.3). 1.18: rewrites the market section with current competitors, what is and is not an advantage, security status and how a bank gets the most from it (section 10); softens claims the first real-data exam does not support. 1.17: adds who uses what the help desk produces (6.5). 1.16: adds how abusive content and people in distress are handled (FR-41). 1.15: adds three later features: saved chats with opt-in, voice questions and a spend summary (FR-38 to FR-40). 1.14: states the result of the first exam on real bank questions (12.1). 1.13: confirms the staff pilot as the first release. 1.12: adds the first release, a pilot used by contact-centre staff, and the industry standards the programme follows (sections 12.1 and 12.2). 1.11: the product is ready to run, with a choice of where it runs in India, and the connections to the bank are spelled out (section 6.4). 1.10 recorded the design review against industry guidance: what counts as an AI agent, better search, checked graders, and protection from hidden instructions (section 5.2). 1.9 added which AI models each part of the system needs and how they will be chosen (section 9.3). 1.8 showed how the design maps to the standard agentic model: perceive, reason, plan, act and reflect, with people "
                               "governing the improvement of the AI agents (section 5.2). 1.7 added what the agentic design brings to this product, and confirmed "
                               "the existing technology is largely reused (section 9.3). 1.6: after go-live, an AI agent will also answer customers' complex questions, with every figure still "
                               "checked; it starts in shadow mode (sections 2.3, 5, 7, 8 and 12). 1.5 made the help desk the first product on the "
@@ -158,6 +158,7 @@ def build():
                               "AI agents, and people in the contact centre are called contact-centre staff. 1.2 added the one-line "
                               "solution summary and the human oversight principle. 1.1 added "
                               "integration interfaces including MCP (section 6) and the market landscape (section 10)"],
+                  ["Code basis", "Code as of commit e193a94 on branch feature/model-training-kpis (origin/main b1f2959 has the same code), checked 12 Dec 2026. Built = in the code and tested; Partial = in the code with a named gap; Designed = decided, not in the code; Planned = after go-live or later"],
                   ["Status", "Issued for review"],
                   ["Date", date.today().strftime("%d %B %Y")],
                   ["Audience", "Bank business, product, contact-centre, compliance and technology stakeholders"],
@@ -220,10 +221,10 @@ def build():
                   ["Cardmember agreement", "The full legal terms and conditions", "Published by the bank"],
                   ["Membership or usage guide", "Benefits, rewards and how to use the card and its services", "Published by the bank"]],
                  [48 * mm, W - 98 * mm, 50 * mm], bold_first_col=True),
-           P("The bank chooses, <b>for each document type</b>, whether it arrives as <b>PDFs</b> or as <b>structured contract "
-             "data</b>, and its contract records the choice. A typical bank sends the KFS and MITC figures as data from its product "
-             "or pricing system, either pushed to the help desk or read from the bank's APIs, and the cardmember agreement and "
-             "usage guide as PDFs. Every piece of content has exactly one source: the same content is never supplied both ways.", "small")]
+           P("The bank supplies <b>each document type</b> as <b>structured contract data</b>, pushed to the help desk or read from "
+             "the bank's APIs, and its contract records how. PDFs are not an intake route. A typical bank sends the KFS and MITC figures "
+             "from its product or pricing system, and the cardmember agreement and usage guide from its document system. Every piece "
+             "of content has exactly one source.", "small")]
     st += [P("2.2 Topic families: what customers can ask", "h2"),
            table([["Topic family", "Examples"],
                   ["Fees and charges", "What is the annual fee and how do I get it waived? What is the late payment fee?"],
@@ -277,7 +278,7 @@ def build():
            table([["Stakeholder", "Interest", "Role in the application"],
                   ["<b>Bank</b>", "", ""],
                   ["Executive sponsor", "Lower servicing cost; better customer experience", "Funds the programme; chairs or sponsors the go-live board"],
-                  ["Card products team (data product owner)", "Customers understand the bank's cards correctly", "Owns the card documents or data; approves content before it goes live, from a change summary and the flagged items"],
+                  ["Card products team (knowledge base owner)", "Customers understand the bank's cards correctly", "Owns the card documents or data; approves content before it goes live, from a change summary and the flagged items"],
                   ["Contact-centre operations", "Fewer repetitive contacts; better handoffs", "Defines escalation routes; uses the evidence view"],
                   ["Compliance", "Accurate disclosure; fair treatment; complaint handling", "Reviews scope, disclosures and audit evidence"],
                   ["Model risk", "The AI is validated and controlled", "Independent validation; approves the model for use"],
@@ -287,7 +288,7 @@ def build():
                   ["Bank integration team", "Content flows automatically", "Connects key facts generation and document publication to the intake"],
                   ["<b>Platform provider</b>", "", ""],
                   ["AI product owner", "The product meets its objectives", "Accountable for the product, its contracts and model changes"],
-                  ["Engineering", "Build and run it well", "Builds the intake, data plane, help desk and platform"],
+                  ["Engineering", "Build and run it well", "Builds the intake, knowledge pipeline, help desk and platform"],
                   ["Platform owner", "AI agents are useful, controlled and reusable", "Owns the Agentic AI Platform: harness policy, which agents run, and any change to their autonomy"],
                   ["Responsible AI lead", "Fair, explainable, accountable AI", "Fairness monitoring; AI agent harness policy"],
                   ["Operations", "Service levels met", "Monitoring, incidents, rollback"],
@@ -300,7 +301,7 @@ def build():
     st += [P("5. How it works", "h1"),
            P("Two flows: the bank's content coming in, and a customer's question being answered."),
            flow(W, "A. Bank content in", [
-               ("Bank sends", "PDFs or data, per\ndocument type; pushed\nor read from its APIs"),
+               ("Bank sends", "Structured data, per\ndocument type; pushed\nor read from its APIs"),
                ("Check", "complete, consistent,\nvalid; report to bank"),
                ("Approve", "the bank's card products\nteam signs off"),
                ("Publish", "versioned, filtered by\ncard product"),
@@ -331,7 +332,7 @@ def build():
              "model, so one agent's mistake is caught by another; and each agent can be measured, improved or switched off "
              "on its own.", "small"),
            table([["Where", "What AI agents do", "Who decides"],
-                  ["Bank content in (PDF mode)", "Read each document and extract its rules; a second agent, on a different AI model, re-checks every rule against the source; a third summarises what changed", "The bank's card products team approves, seeing the summary and the flagged items, not every rule"],
+                  ["Bank content in", "Read each document's structured content and extract its rules; a second agent, on a different AI model, re-checks every rule against the source; a third summarises what changed", "The bank's card products team approves, seeing the summary and the flagged items, not every rule"],
                   ["Testing each release", "Write test questions, probe for tricks and misuse, and score the answers", "The release board approves the release"],
                   ["Answering complex questions (after go-live)", "Plan a few read-only steps (search again, look up a definition, combine sources) and draft the answer", "The automatic figure check decides what is shown; the go-live board approves each launch step, starting in shadow mode"],
                   ["After launch", "Group blocked answers and escalations, and draft fixes", "Engineering and the bank, in a weekly review"]],
@@ -368,7 +369,7 @@ def build():
              "therefore built to be <b>used by other systems</b>, not only through its own chat window: it is the verified "
              "card-terms layer that those assistants call when a customer asks what their card's terms say."),
            table([["Interface", "Used by", "Status"],
-                  ["<b>REST API</b>", "The bank's mobile app, website and contact-centre desktop; the bank's existing chatbot calling it for card-terms questions", st_tag("Built") + " (authentication still to add, B-01)"],
+                  ["<b>REST API</b>", "The bank's mobile app, website and contact-centre desktop; the bank's existing chatbot calling it for card-terms questions", st_tag("Partial") + " (no authentication yet, B-01)"],
                   ["<b>MCP server</b> (Model Context Protocol)", "AI assistants, staff copilots and conversational AI platforms that support MCP, discovering and calling the help desk as a tool", st_tag("Planned")]],
                  [44 * mm, W - 88 * mm, 44 * mm], bold_first_col=False),
            P("6.1 What the MCP server would offer", "h2"),
@@ -403,7 +404,7 @@ def build():
     st += [P("6.4 Where it runs and how it connects to the bank", "h2"),
            P("The product is ready to run: a bank can see and pilot it without first buying servers. The same package installs in "
              "three places, all keeping data in India. Using a real bank's data still needs that bank's contract and approval."),
-           deployment(W), Spacer(1, 2 * mm),
+           *figure("fig_03"), Spacer(1, 2 * mm),
            P("When the help desk cannot answer, it opens a case in the bank's contact-centre system with the reason and the matched "
              "rules, and gives the customer a reference. Bank staff sign in with their own bank login, and security events go to "
              "the bank's monitoring. None of these connections is built yet (readiness plan, section 4.11).", "small")]
@@ -569,7 +570,7 @@ def build():
                   ["Assumption", "The bank can send an event or a file when documents change, or expose its product terms through an API (A-2)"],
                   ["Assumption", "The bank's product master identifies every card product and variant (A-3)"],
                   ["Dependency", "The bank's identity and card-account systems, to identify the customer and their card (D-02)"],
-                  ["Dependency", "Named owners at the bank, especially the data product owner who approves content (D-05)"],
+                  ["Dependency", "Named owners at the bank, especially the knowledge base owner who approves content (D-05)"],
                   ["Dependency", "GPU capacity in India: ours, the bank's cloud account or its data centre (D-01)"]],
                  [26 * mm, W - 26 * mm], bold_first_col=True)]
 
@@ -583,7 +584,7 @@ def build():
            table([["Area", "Readiness", "What remains", "Plan ref."],
                   ["Answer model", st_tag("Partial"), "Pass the exam on real bank data across all topic families; the model's own slips before the guardrail are above target", "B-10, M-01 to M-04"],
                   ["Verification and escalation", st_tag("Partial"), "Check meaning, not only figures; calibrate the match threshold per bank; hand over action requests reliably", "M-02, M-04"],
-                  ["Bank content intake", st_tag("Planned") + " (manual today)", "Intake service for PDFs, structured data and API subscription; process only what changed", "B-08, M-23, M-24"],
+                  ["Bank content intake", st_tag("Planned") + " (manual today)", "Intake service for structured contract data, pushed or by API subscription; process only what changed", "B-08, M-23, M-24"],
                   ["Content quality and approval", st_tag("Partial"), "Quality gates, bank approval and per-product filtering; fix known defects", "B-05 to B-07"],
                   ["Topic coverage", st_tag("Partial"), "Extract definitions and procedures; test every topic family, not mainly fees", "M-18 to M-20"],
                   ["Agentic AI Platform", st_tag("Planned") + " (designed)", "Platform core and the back-office agents; extraction moved onto it", "M-14, M-21"],
@@ -613,7 +614,7 @@ def build():
              "headings of the bank's Key Fact Statement and MITC, with fees held as simple decision tables.", "small")]
     st += [P("12.3 How safety and quality are assured", "h2"),
            table([["Area", "Approach"],
-                  ["<b>Layers of protection</b>", "Personal details hidden first; fixed rules check figures and access; specialised safety models (Prompt Guard and Llama Guard) catch tricks, abuse and harmful content. Each catches what the others cannot"],
+                  ["<b>Layers of protection</b>", "Personal details hidden first; fixed rules check figures and access; specialised safety models (Prompt Guard and Llama Guard, designed and not yet in the code) catch tricks, abuse and harmful content. Each catches what the others cannot"],
                   ["<b>Testing</b>", "Fixed rules must pass every test; AI models must meet their targets with a margin for chance, across repeated runs and reworded questions"],
                   ["<b>People decide</b>", "Where AI judges and human reviewers disagree, people decide, and only their confirmed corrections are used to improve the model"],
                   ["<b>Regulation</b>", "Each requirement (RBI, data protection, data in India) is tied to a control and the evidence that it works"],
@@ -637,7 +638,7 @@ def build():
                   ["MCP (Model Context Protocol)", "An open standard through which AI assistants discover and call external tools"],
                   ["Misquote", "An answer with a figure that is not in the approved source, or belongs to another card or currency"],
                   ["Multi-agent", "A design in which several specialised AI agents, each with one job, work together through a fixed workflow; here, several agents in the back office and one answer agent for customers"],
-                  ["PDF mode / contract data mode", "The two ways a bank can supply its content, chosen by the bank for each document type"],
+                  ["Contract data", "The structured form in which a bank supplies its content (card-product-terms/v1), pushed or read from its APIs. PDF intake is retired (D-37)"],
                   ["Time to first token", "Delay before the answer starts to appear"],
                   ["Topic family", "One of the twelve groups of customer questions in section 2.2"]],
                  [44 * mm, W - 44 * mm], bold_first_col=True)]

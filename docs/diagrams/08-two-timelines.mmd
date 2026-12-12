@@ -1,0 +1,11 @@
+flowchart TD
+  subgraph TM["Terms master: what is in force now"]
+    V1["Version 1<br/>effective date set by the bank"] --> V2["Version 2<br/>effective date set by the bank"] --> V3["Version 3: in force today"]
+  end
+  subgraph IR["Issued record: what each customer was given, and when"]
+    I1["Exact bytes delivered to the customer<br/>SHA-256 computed by the bank (D-38)"] --> I2["Stored with the content:<br/>we keep the hash, we do not recompute it"]
+  end
+  Q["Disputed answer"] --> D{"Which timeline governs?"}
+  D --> PR["Bank's legal precedence rule (D-39)<br/>open: a bank legal decision"]
+  V3 -.-> D
+  I2 -.-> D

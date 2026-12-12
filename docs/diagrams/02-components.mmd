@@ -1,0 +1,19 @@
+flowchart TD
+  CH["Customer app and website<br/>Contact-centre desktop"]
+  GW["Bank API gateway<br/>mTLS or OAuth 2.0, rate limits"]
+  subgraph HD["Help desk services (one container package)"]
+    FP["Fast path<br/>gate, retrieve, generate, check figures, audit"]
+    AG["Answer agent (designed, after go-live)"]
+    IN["Intake service (designed)<br/>checks, change sensor, set-level step"]
+    AP["Approver console (designed)"]
+    PB["Publishing function (designed)"]
+  end
+  MS["Model serving on Linux GPUs<br/>fine-tuned 3B model, embedding model,<br/>8B-class tool model (designed)"]
+  DB[("PostgreSQL 18 with pgvector<br/>source, candidate, approved (designed)<br/>api views and audit")]
+  BK["Bank systems<br/>card-account, contact centre, documents"]
+  CH --> GW --> FP
+  FP --> MS
+  FP --> DB
+  FP -.-> AG
+  BK -->|contract data| IN
+  IN --> AP --> PB --> DB

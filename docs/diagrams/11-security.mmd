@@ -1,0 +1,30 @@
+flowchart TD
+  CU["Cardholder device and app<br/>customer zone, not trusted"]
+  GW["Bank API gateway<br/>bank edge<br/>mTLS or OAuth 2.0"]
+  subgraph PRIV["Help desk private network (no public ports)"]
+    direction TB
+    HD["Help desk services<br/>personal details masked first"]
+    DB[("PostgreSQL<br/>one role per<br/>service and agent")]
+    MS["Model servers<br/>no outside AI service"]
+    AU["Audit log and traces"]
+    SK["Secrets store (designed)"]
+    DB ~~~ MS ~~~ AU ~~~ SK
+  end
+  subgraph BANK["Bank systems"]
+    direction TB
+    IDP["Bank identity provider<br/>staff sign-on"]
+    CAS["Card-account system<br/>read-only lookup"]
+    CCS["Contact-centre system<br/>handover"]
+    MON["Bank monitoring<br/>no personal data"]
+    IDP ~~~ CAS ~~~ CCS ~~~ MON
+  end
+  CU -->|TLS| GW
+  GW -->|authenticated request| HD
+  HD --- DB
+  HD --- MS
+  HD --- AU
+  HD -.- SK
+  IDP -->|sign-in and roles| HD
+  HD -->|lookup| CAS
+  HD -->|handover| CCS
+  HD -->|security events| MON

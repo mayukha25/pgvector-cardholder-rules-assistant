@@ -1,0 +1,17 @@
+flowchart TD
+  subgraph Users["Consumers (read-only)"]
+    direction TB
+    HD["Help desk and back-office agents"]
+    CMP["Compliance and product staff"]
+  end
+  CAT["Catalogue-scoped read path (designed)<br/>every item labelled with its scope<br/>go-live blocker (D-43)"]
+  CAN[("Canonical governance model (designed)<br/>ID and version, title, owner role,<br/>status (draft, approved, in force,<br/>superseded, withdrawn), dates,<br/>superseded-by, audience, sensitivity")]
+  AD["One adapter per bank (designed)<br/>bank 1, bank 2"]
+  SRC["Each bank's governance systems<br/>policies, compliance frameworks,<br/>process documents, internal tools"]
+  ACC["Catalogue access (D-42)<br/>L1 live API (target); L2 scheduled export;<br/>L3 pilot only; L4 not workable"]
+  MCP["MCP: premature as a built item (D-41)"]
+  HD --> CAT
+  CMP --> CAT
+  CAT --> CAN --> AD --> SRC
+  ACC -.-> CAT
+  MCP -.- CAT

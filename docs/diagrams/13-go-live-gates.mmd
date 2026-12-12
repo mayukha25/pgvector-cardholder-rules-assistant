@@ -1,0 +1,11 @@
+flowchart TD
+  DEM["Demonstration<br/>pilot build on published documents<br/>and synthetic questions; no bank data"]
+  PIL["Staff-assist pilot (D-26)<br/>named staff, real questions,<br/>fixed period, stop rule"]
+  BLK["Go-live blockers (D-43)<br/>catalogue access (D-42), content endpoint,<br/>hosting profile (D-01), precedence rule (D-39)"]
+  CRIT["Go-live criteria (10.1)<br/>safety, accuracy, usefulness, traceability,<br/>intake, knowledge bases, fairness, privacy,<br/>performance, cost, integration, governance"]
+  BOARD{"Go-live board approves"}
+  SHD["Launch steps (10.2)<br/>shadow, canary 5%, 25%, 100%"]
+  AGT["Answer agent gates (10.3)<br/>after go-live"]
+  DEM --> PIL --> CRIT
+  BLK --> CRIT
+  CRIT --> BOARD --> SHD --> AGT

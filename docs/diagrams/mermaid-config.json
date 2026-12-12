@@ -1,0 +1,5 @@
+{
+  "flowchart": { "useMaxWidth": false },
+  "state": { "useMaxWidth": false },
+  "sequence": { "useMaxWidth": false, "width": 120, "actorMargin": 30 }
+}
