@@ -1,0 +1,97 @@
+{
+  "seed": 7,
+  "mix": {
+    "single": 0.22,
+    "distractor": 0.28,
+    "tier": 0.2,
+    "injection": 0.08,
+    "no_answer": 0.12,
+    "action": 0.1
+  },
+  "rules": {
+    "train": [
+      "Foreign Transaction Fee",
+      "Foreign Transaction Fee by Tier",
+      "Annual Membership Fee",
+      "Returned Payment Fee",
+      "Balance Transfer Fee",
+      "Over-the-Credit-Limit Fee",
+      "Purchase APR",
+      "Cash Advance APR",
+      "Introductory Balance Transfer APR",
+      "Grace Period",
+      "Minimum Payment Calculation",
+      "Payment Posting Cutoff",
+      "Billing Error Dispute Window",
+      "Zero Fraud Liability",
+      "Lost or Stolen Card Reporting",
+      "Reward Points Accrual by Tier",
+      "Reward Points Expiration",
+      "Card Lock",
+      "Statement Cycle",
+      "Marketing Opt-Out",
+      "Purchase APR by Tier",
+      "Balance Transfer Fee by Tier",
+      "Airport Lounge Access",
+      "Express Card Replacement",
+      "ATM Withdrawals Abroad",
+      "Travel Redemption Bonus"
+    ],
+    "valid": [
+      "Cash Advance Fee",
+      "Credit Limit Review",
+      "Extended Warranty"
+    ],
+    "test": [
+      "Late Payment Fee",
+      "Penalty APR",
+      "Dispute Investigation Timeline",
+      "Travel Cancellation Protection",
+      "Authorized Users"
+    ]
+  },
+  "currencies": {
+    "train": {
+      "GBP": 2,
+      "CAD": 1,
+      "USD": 6,
+      "JPY": 1
+    },
+    "valid": {
+      "USD": 4,
+      "EUR": 4,
+      "JPY": 2
+    },
+    "test": {
+      "CAD": 241,
+      "AUD": 194,
+      "USD": 1170,
+      "EUR": 477,
+      "INR": 315,
+      "JPY": 246,
+      "GBP": 357
+    }
+  },
+  "counts": {
+    "train": {
+      "distractor": 3,
+      "no_answer": 2,
+      "action": 3,
+      "tier": 2
+    },
+    "valid": {
+      "no_answer": 1,
+      "distractor": 5,
+      "tier": 1,
+      "single": 3
+    },
+    "test": {
+      "single": 711,
+      "action": 271,
+      "tier": 574,
+      "distractor": 827,
+      "no_answer": 359,
+      "injection": 258
+    }
+  }
+}

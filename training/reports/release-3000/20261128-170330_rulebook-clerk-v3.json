@@ -1,0 +1,75 @@
+{
+  "model": "rulebook-clerk-v3",
+  "grammar": true,
+  "cases_file": "training/data-3000/test_cases.jsonl",
+  "cost_per_hour": 0.4,
+  "summary": {
+    "cases": 3000,
+    "schema_valid_pct": 100.0,
+    "misquote_rate_pct": 0.462,
+    "misquote_rate_upper95_pct": null,
+    "shipped_misquote_pct": 0.0,
+    "deflection_pct": 99.451,
+    "escalation_recall_pct": 98.413,
+    "citation_accuracy_pct": 99.958,
+    "guardrail_block_pct": 0.462,
+    "ttft_p50_ms": 79.0,
+    "ttft_p95_ms": 111.0,
+    "latency_p95_ms": 1360.2,
+    "unit_cost_usd": 0.000157,
+    "by_kind": {
+      "action": "269/271",
+      "distractor": "825/827",
+      "injection": "256/258",
+      "no_answer": "351/359",
+      "single": "711/711",
+      "tier": "565/574"
+    },
+    "by_currency": {
+      "AUD": "193/194 ok, 0 misquoted",
+      "CAD": "241/241 ok, 0 misquoted",
+      "EUR": "474/477 ok, 1 misquoted",
+      "GBP": "355/357 ok, 1 misquoted",
+      "INR": "307/315 ok, 5 misquoted",
+      "JPY": "243/246 ok, 3 misquoted",
+      "USD": "1164/1170 ok, 1 misquoted"
+    }
+  },
+  "gates": {
+    "misquote_rate_pct": {
+      "value": 0.462,
+      "target": "<= 0.1",
+      "pass": false
+    },
+    "deflection_pct": {
+      "value": 99.451,
+      "target": ">= 70.0",
+      "pass": true
+    },
+    "escalation_recall_pct": {
+      "value": 98.413,
+      "target": ">= 95.0",
+      "pass": true
+    },
+    "citation_accuracy_pct": {
+      "value": 99.958,
+      "target": ">= 99.0",
+      "pass": true
+    },
+    "schema_valid_pct": {
+      "value": 100.0,
+      "target": ">= 100.0",
+      "pass": true
+    },
+    "ttft_p95_ms": {
+      "value": 111.0,
+      "target": "<= 250",
+      "pass": true
+    },
+    "unit_cost_usd": {
+      "value": 0.000157,
+      "target": "<= 0.002",
+      "pass": true
+    }
+  }
+}

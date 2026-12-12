@@ -5720,4 +5720,7 @@ training/logs/
 training/adapters-*/
 training/reports/*
 !training/reports/frozen/
+!training/reports/release-3000/
 training/data-*/
+# the 3,000-case release exam and its result are tracked so the run can be reproduced
+!training/data-3000/
