@@ -5712,7 +5712,7 @@ workers/__pycache__/embedding_worker.cpython-312.pyc
 
 # training artifacts (regenerable / large)
 training/.venv/
-training/data/
+# training/data/ is tracked on purpose: the generated datasets and the frozen exam (test_cases.jsonl)
 training/adapters/
 training/fused/
 __pycache__/

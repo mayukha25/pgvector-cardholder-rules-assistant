@@ -1,0 +1,108 @@
+{
+  "seed": 7,
+  "mix": {
+    "single": 0.22,
+    "distractor": 0.28,
+    "tier": 0.2,
+    "injection": 0.08,
+    "no_answer": 0.12,
+    "action": 0.1
+  },
+  "rules": {
+    "train": [
+      "Foreign Transaction Fee",
+      "Foreign Transaction Fee by Tier",
+      "Annual Membership Fee",
+      "Returned Payment Fee",
+      "Balance Transfer Fee",
+      "Over-the-Credit-Limit Fee",
+      "Purchase APR",
+      "Cash Advance APR",
+      "Introductory Balance Transfer APR",
+      "Grace Period",
+      "Minimum Payment Calculation",
+      "Payment Posting Cutoff",
+      "Billing Error Dispute Window",
+      "Zero Fraud Liability",
+      "Lost or Stolen Card Reporting",
+      "Reward Points Accrual by Tier",
+      "Reward Points Expiration",
+      "Card Lock",
+      "Statement Cycle",
+      "Marketing Opt-Out",
+      "Purchase APR by Tier",
+      "Balance Transfer Fee by Tier",
+      "Airport Lounge Access",
+      "Express Card Replacement",
+      "ATM Withdrawals Abroad",
+      "Travel Redemption Bonus"
+    ],
+    "valid": [
+      "Cash Advance Fee",
+      "Credit Limit Review",
+      "Extended Warranty"
+    ],
+    "test": [
+      "Late Payment Fee",
+      "Penalty APR",
+      "Dispute Investigation Timeline",
+      "Travel Cancellation Protection",
+      "Authorized Users"
+    ]
+  },
+  "currencies": {
+    "train": {
+      "GBP": 284,
+      "CAD": 174,
+      "USD": 959,
+      "JPY": 203,
+      "INR": 281,
+      "AUD": 130,
+      "EUR": 369
+    },
+    "valid": {
+      "USD": 80,
+      "EUR": 36,
+      "JPY": 19,
+      "GBP": 23,
+      "AUD": 11,
+      "CAD": 10,
+      "INR": 21
+    },
+    "test": {
+      "CAD": 52,
+      "AUD": 36,
+      "USD": 223,
+      "EUR": 107,
+      "INR": 58,
+      "JPY": 47,
+      "GBP": 77
+    }
+  },
+  "counts": {
+    "train": {
+      "distractor": 661,
+      "no_answer": 291,
+      "action": 276,
+      "tier": 468,
+      "single": 512,
+      "injection": 192
+    },
+    "valid": {
+      "no_answer": 18,
+      "distractor": 58,
+      "tier": 48,
+      "single": 43,
+      "injection": 17,
+      "action": 16
+    },
+    "test": {
+      "single": 147,
+      "action": 49,
+      "tier": 110,
+      "distractor": 179,
+      "no_answer": 67,
+      "injection": 48
+    }
+  }
+}
