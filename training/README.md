@@ -135,6 +135,22 @@ Not yet market-aware, and needed before the first market of each kind:
 - **TTFT** is measured on a warm model on this machine (M5 Pro). The p95 target assumes the
   model stays loaded (`CHAT_KEEP_ALIVE=30m`). The first request after an unload pays a cold start.
 
+## Re-scoring a saved run after a guardrail change
+
+`evaluate.py` saves the raw answer of every case that did not resolve. If the guardrail changes, re-check
+those without running the model:
+
+```zsh
+venv/bin/python training/rescore.py --report training/reports/frozen/<run>.json \
+    --failures training/reports/frozen/<run>_failures.jsonl      # writes <run>_rescored.json
+```
+
+It refuses to run if the failures file does not account for the original deflection and escalation counts. The
+re-scored frozen exams are tracked beside the originals: v3 deflection 91.7% to 99.6% (38 cases that were blocked
+for naming a tier the clause groups with the customer's), v1 81.0% to 96.7%, v2 72.5% to 73.3%; misquote rates
+are unchanged. Limit: the raw answers of cases that already passed were not saved, so "they still pass" rests
+on the change only relaxing a rule, not on a replay.
+
 ## Coverage exam (real bank questions)
 
 `coverage_exam.py` runs the questions in `coverage/axis_hdfc.jsonl` against a `pg_dump` of
