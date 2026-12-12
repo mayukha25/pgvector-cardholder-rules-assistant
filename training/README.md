@@ -141,9 +141,23 @@ Not yet market-aware, and needed before the first market of each kind:
 `core.bank_rulebook`, with Ollama running and no database needed:
 
 ```zsh
-venv/bin/python training/coverage_exam.py --rules-dump logs/<backup>.sql                   # search and model
-venv/bin/python training/coverage_exam.py --rules-dump logs/<backup>.sql --retrieval-only  # search only, seconds
+venv/bin/python training/coverage_exam.py --rules-dump training/coverage/rules-20261128-bank_rulebook.sql                   # search and model
+venv/bin/python training/coverage_exam.py --rules-dump training/coverage/rules-20261128-bank_rulebook.sql --retrieval-only  # search only, seconds
 ```
+
+Everything the recorded run used is in `training/coverage/`: the questions (`axis_hdfc.jsonl`), the rules and
+their embeddings as exported on 28 Nov 2026 (`rules-20261128-bank_rulebook.sql`, rules only: no customer data),
+and the outputs in `results/`:
+
+| File | What it is |
+|---|---|
+| `20261208-rulebook-clerk-v3-k4.json` | Full run, 160 questions, k=4: accepted rule in the top 4 82.9%, handover recall 64.5% |
+| `20261208-retrieval-only.json` | The same run, search only |
+| `20261128-smoke-116-live-service.jsonl` | The earlier 116-question smoke test against the live service (HDFC right rule in the top 2 for 60%, top 4 for 78%) |
+
+To repeat a run you still need Ollama with `nomic-embed-text` (the questions are embedded live) and, for the
+full run, the model `rulebook-clerk-v3` (its adapters are not in the repository). Search is exact cosine,
+so no database is needed; the dump replaces it.
 
 It reports how often an accepted rule is retrieved, what the model does when a correct rule is always
 supplied (its own errors), and whether unanswerable questions and requests to act are handed over.
