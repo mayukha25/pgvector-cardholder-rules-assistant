@@ -1,0 +1,10 @@
+flowchart TD
+  S["schema source: as received (designed)<br/>document, intake_run, contract_message"]
+  C["schema candidate: awaiting approval (designed)<br/>unit, unit_link, unit_history, approval_batch"]
+  A["schema approved: customer-facing (designed)<br/>bank_rulebook, unit_link, fee_fact, card_product"]
+  P["schema api: read views and logs<br/>rulebook_vw, unit_link_vw, chat_audit_log, kpi_daily"]
+  S -->|intake| C
+  C -->|approval, then publishing| A
+  A -->|read views| P
+  NOTE["Today the code has core and api schemas;<br/>source, candidate and approved are targets"]
+  NOTE -.- A

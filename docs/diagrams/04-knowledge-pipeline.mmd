@@ -1,0 +1,14 @@
+flowchart TD
+  SC["Source corpus<br/>bank contract data as received,<br/>with source event and checksum"]
+  IC["Intake checks<br/>declared, verified, routed"]
+  SL["Set-level step<br/>merge duplicates, link references,<br/>report disagreements"]
+  CS["Candidate store<br/>extracted, checked units with embeddings;<br/>awaiting approval"]
+  QR["Quarantine<br/>defect and reason recorded; reversible"]
+  AI["Approved index<br/>Bank Rulebook: rules in force,<br/>published by the publishing function"]
+  ANS["Customer answer<br/>with its source clause"]
+  SC --> IC --> SL --> CS
+  IC -->|defect found| QR
+  CS -->|defect found| QR
+  CS -->|bank approves| AI
+  AI -->|retrieval for every answer| ANS
+  QR -.->|fixed and released| SC

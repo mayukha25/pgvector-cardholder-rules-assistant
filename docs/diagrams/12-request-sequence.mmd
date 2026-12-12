@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  participant C as Cardholder
+  participant G as Gateway
+  participant H as Help desk
+  participant CA as Card account
+  participant M as Model and check
+  participant A as Audit
+  C->>G: Question with customer token
+  G->>H: Forward with verified identity
+  H->>H: Mask personal details, then gatekeeper (0.70)
+  alt Match below 0.70, or lookup fails
+    H-->>C: Handover with a reference
+  else Match found and card known
+    H->>CA: Bank and card product
+    CA-->>H: Product (cached briefly)
+    H->>M: Retrieve rules and draft answer
+    M->>M: Figure check in code
+    M-->>H: Checked answer with source
+    H-->>C: Answer and its source
+  end
+  H->>A: Question, rules, versions, checks

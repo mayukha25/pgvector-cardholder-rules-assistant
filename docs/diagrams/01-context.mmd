@@ -1,0 +1,11 @@
+flowchart TD
+  CH["Cardholder<br/>asks about their own card"]
+  ST["Contact-centre staff<br/>staff-assist pilot"]
+  HD["Credit Card Help Desk<br/>answers only from approved content"]
+  BK["Bank systems<br/>API gateway, card-account system,<br/>contact-centre system, identity provider,<br/>key facts generation, approver"]
+  GOV["Governance material (designed)<br/>policies, compliance, process<br/>read-only, catalogue-scoped"]
+  CH -->|question| HD
+  ST -->|question| HD
+  HD -->|answer with its source, or handover| CH
+  HD <-->|"sign-in, contract data, lookup, handover"| BK
+  GOV -.->|read-only| HD

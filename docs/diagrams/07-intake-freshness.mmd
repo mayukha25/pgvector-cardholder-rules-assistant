@@ -1,0 +1,27 @@
+flowchart TD
+  KF["Bank: key facts generation<br/>and document publication"]
+  subgraph T["Freshness tier, chosen by the bank per document type (D-40)"]
+    direction TB
+    TA["A: events with replay<br/>and a current-state read"]
+    TB["B: events with a current-state read"]
+    TC["C: scheduled full extract"]
+    TD["D: not used<br/>(documents only was retired with PDF intake, D-37)"]
+  end
+  CS["Change sensor<br/>unit diff by content hash"]
+  IC["Intake checks (designed)<br/>declared, verified, routed"]
+  RP["Validation report and status<br/>sent back to the bank"]
+  SL["Set-level step<br/>merge duplicates, report disagreements"]
+  CN[("Candidate store")]
+  FB["If the bank's feed fails, the last approved<br/>content keeps serving (FR-18)"]
+  KF --> TA
+  KF --> TB
+  KF --> TC
+  KF --> TD
+  TA --> CS
+  TB --> CS
+  TC --> CS
+  TD --> CS
+  CS --> IC
+  IC --> RP
+  IC --> SL --> CN
+  CN -.- FB

@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> candidate
+  candidate --> checked: intake checks pass
+  checked --> pending_approval: set-level step done
+  pending_approval --> approved: bank approves
+  approved --> published: publishing function
+  published --> retired: superseded or withdrawn (kept, hidden, never deleted)
+  candidate --> quarantined: defect, reason recorded
+  checked --> quarantined: defect, reason recorded
+  quarantined --> candidate: fixed and released
+  retired --> [*]

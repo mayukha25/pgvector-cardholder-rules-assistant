@@ -16,14 +16,15 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import CondPageBreak, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import CondPageBreak, Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 ROOT = Path(__file__).resolve().parents[2]  # repo root
 OUT = ROOT / "docs" / "Production-Readiness-Plan.pdf"
-VERSION = "3.22"
+VERSION = "3.24"
 
 FD = "/System/Library/Fonts/Supplemental/"
 pdfmetrics.registerFont(TTFont("Arial", FD + "Arial.ttf"))
@@ -103,18 +104,18 @@ REGISTER = [
      "docker-compose.yml; the model server has no authentication", "Private network only; service-to-service authentication; secrets manager; TLS everywhere", "P1", "Engineering, Infrastructure"),
     ("B-04", "Blocker", "Privacy", "Customer questions stored unmasked, with no retention policy or privacy impact assessment",
      "api.chat_audit_log.user_query and api.query_embedding_cache.raw_query hold raw text; customers type card numbers and names", "Mask PII before any write; retention and deletion jobs; DPIA under the DPDP Act", "P1, P5", "Engineering, DPO"),
-    ("B-05", "Blocker", "Data", "No governed data plane: extracted rules go straight to the live rulebook",
-     "PDF → model extraction → core.bank_rulebook; no raw copy, quality gates or approval", "Medallion data plane in PostgreSQL: Bronze (originals), Silver (validated), approval, Gold (served), published as the Bank Rulebook data product under its contract (6.3)", "P2", "Engineering, Data product owner"),
+    ("B-05", "Blocker", "Data", "No governed knowledge pipeline: extracted rules go straight to the live rulebook",
+     "Prototype only, retired for production (D-37): PDF → model extraction → core.bank_rulebook; no raw copy, quality gates or approval", "Knowledge pipeline in PostgreSQL: source corpus (originals), candidate store (validated), approval, approved index (served), published as the Bank Rulebook knowledge base under its contract (6.3)", "P2", "Engineering, Knowledge base owner"),
     ("B-06", "Blocker", "Data", "Card products are not separated within a bank",
-     "One tier label per bank; Axis clauses name 5+ products; search returns every product's rules", "Card Product Catalogue (ontology slice 1) from the bank's product master; rules tagged with their products; search filtered by the customer's product", "P2", "Engineering, Data product owner"),
+     "One tier label per bank; Axis clauses name 5+ products; search returns every product's rules", "Card Product Catalogue (ontology slice 1) from the bank's product master; rules tagged with their products; search filtered by the customer's product", "P2", "Engineering, Knowledge base owner"),
     ("B-07", "Blocker", "Data", "Known content defects in the live rulebooks",
-     "Axis fee tables flattened into context-free numbers (26 rules quarantined); 17 HDFC rules carry titles that do not match their text", "Table-aware re-extraction for Axis; regenerate and verify HDFC titles; approval by the data product owner", "P2", "Engineering, Data product owner"),
+     "Axis fee tables flattened into context-free numbers (26 rules quarantined); 17 HDFC rules carry titles that do not match their text", "Table-aware re-extraction for Axis; regenerate and verify HDFC titles; approval by the knowledge base owner", "P2", "Engineering, Knowledge base owner"),
     ("B-08", "Blocker", "Data", "No intake from the bank's key facts process, so fee changes can go stale",
-     "Ingestion is an operator command: bank and tier typed by hand; each run replaces a whole tier; the URL downloader fetches any address", "Intake service (section 5): inbound contract card-product-terms/v1; PDF document set or contract data; issuance and document-publication triggers; event, webhook or batch drop; reconciliation by supersedes; fetches only from the bank's document store", "P2", "Engineering, Bank integration team"),
+     "Ingestion is an operator command: bank and tier typed by hand; each run replaces a whole tier; the URL downloader fetches any address", "Intake service (section 5): inbound contract card-product-terms/v1 (structured contract data only, no PDF, D-37); issuance and document-publication triggers; event, webhook or batch drop; reconciliation by supersedes; fetches only from the bank's document store", "P2", "Engineering, Bank integration team"),
     ("B-09", "Blocker", "Platform & operations", "No production serving platform",
      "GPU inference only through the native macOS app; Docker on a Mac is CPU-only; Ollama is a single-user server", "Linux NVIDIA GPU servers; vLLM (or equivalent) with batching; model re-quantised and re-examined on that hardware", "P1, P3", "Engineering, Infrastructure"),
     ("B-10", "Blocker", "Model & quality", "No end-to-end exam on real bank data has been passed",
-     "First coverage exam (160 questions, 8 Dec 2026): an accepted rule in the top 4 for 82.9% (target 85%); 20 of 31 questions that should hand over did (64.5%, target 95%). Questions and accepted rules are not yet reviewed by the bank; no KFS, MITC or usage guide is loaded", "Coverage-based real-data exam per bank: every topic family (2.1) from every document type, answered where the documents cover it and escalated where they do not; RETRIEVAL_K=4; gate calibration", "P3", "Engineering, Data product owner"),
+     "First coverage exam (160 questions, 8 Dec 2026): an accepted rule in the top 4 for 82.9% (target 85%); 20 of 31 questions that should hand over did (64.5%, target 95%). Questions and accepted rules are not yet reviewed by the bank; no KFS, MITC or usage guide is loaded", "Coverage-based real-data exam per bank: every topic family (2.1) from every document type, answered where the documents cover it and escalated where they do not; RETRIEVAL_K=4; gate calibration", "P3", "Engineering, Knowledge base owner"),
     ("B-11", "Blocker", "Governance & legal", "No model risk approval",
      "No model card, independent validation, model inventory entry or go-live board decision", "Model risk tiering, independent validation, model card, approval by the go-live board", "P5", "Model risk, AI product owner"),
     ("B-12", "Blocker", "Platform & operations", "No monitoring, incident response or tested rollback",
@@ -143,7 +144,7 @@ REGISTER = [
      "Connection pooler (PgBouncer, transaction mode); monthly audit-log partitions with retention; streaming standby with automatic failover on the bank's standard; read replica for reporting; database tuning sized by the load test (4.3)", "P1, P4", "Engineering, Infrastructure"),
     ("M-23", "Major", "Data", "Every change re-extracts the whole document set",
      "Each ingestion run re-reads all of a bank and tier's documents with the LLM and retires what it no longer finds; only embeddings are incremental (the trigger re-embeds changed text only). One added rule costs a full extraction pass",
-     "Delta processing (5.5): unit-level deltas in contract data mode; section diff, extraction of changed sections only and carry-forward in PDF mode; removals shown to the approver; fallback to full extraction; scheduled full reconciliation", "P2", "Engineering"),
+     "Delta processing (5.5): unit-level deltas from the bank's contract data; only changed units are re-verified and re-approved; removals shown to the approver; fallback to full extraction where a bank's units have no stable IDs; scheduled full reconciliation", "P2", "Engineering"),
     ("M-24", "Major", "Data", "No API subscription client or bank adapter",
      "Ingestion reads files and URLs only; there is no change-feed client, cursor store, sequence or gap handling, or adapter from a bank's own API schema",
      "Subscription client (snapshot, change feed, cursor, ordering, gap detection, retries) and per-bank adapter with contract tests; scheduled snapshot reconciliation; disclosed wording and document reference mandatory in the inbound contract (5.2, 5.4)", "P2", "Engineering, Bank integration team"),
@@ -153,9 +154,9 @@ REGISTER = [
     ("M-26", "Major", "Model & quality", "No exam or launch gates for agent answers",
      "Exams score only final answers; nothing measures tool choice, step count, budget overruns or agent-specific fairness and latency",
      "Path-level exam (right tools, right steps, handover when stuck) alongside the answer exam; fairness for both paths; launch gates for shadow, canary and full rollout (10.3)", "After go-live", "Engineering, Responsible AI lead"),
-    ("M-27", "Major", "Data", "Perception is not a separate, testable service",
+    ("M-27", "Major", "Data", "Intake checks are not a separate, testable service",
      "PDFs are read as plain text with pypdf and cut into character chunks, so fee tables lose their rows, columns and headers (26 Axis rules quarantined, B-07); nothing senses what changed in a bank's documents or API, and questions are not prepared (masked, product identified, intent) before they reach the model",
-     "Document perception service: layout- and table-aware reading into sections, tables with their headers, and lists, with page and cell references, tested per bank on its fee schedules; change sensor (events, API feed, section diff); input understanding (masking, language, product, intent) (4.5)", "P2", "Engineering"),
+     "Intake checks: table fidelity confirmed per bank on its contract data, with row and header references; change sensor (events, API feed, unit diff by content hash); input understanding (masking, language, product, intent) (4.5)", "P2", "Engineering"),
     ("M-28", "Major", "Agentic AI", "No conversation memory design",
      "Every question stands alone; follow-ups such as “and what if I pay it late?” lose their context, and nothing limits what earlier text could carry into the model",
      "Session memory for follow-ups, then saved history for customers who opt in, with expiry and deletion, after a DPIA update; neither is a source of facts; evidence view shows what was carried (4.12, D-20)", "After go-live", "Engineering, Responsible AI lead"),
@@ -169,7 +170,7 @@ REGISTER = [
      "The grader and verification agents are measured by agreement with people on a sample; each exam case runs once, so inconsistent answers between runs are invisible",
      "Calibrate every model judge against labelled human decisions with an agreement statistic (Cohen's kappa) and a threshold before it can gate anything; run each case several times and report repeated-run consistency (pass^k) in the path-level exam (4.8); human reviewers decide disagreements (7.11)", "P3, after go-live", "Engineering, Responsible AI lead"),
     ("M-32", "Major", "Security", "No threat model for hidden instructions in untrusted text",
-     "Bank PDFs and customers' questions are untrusted text that models read; the extraction agent can write to Silver and the answer agent can call tools, but nothing records where that text is separated from instructions or what happens if a model follows it",
+     "Bank content and customers' questions are untrusted text that models read; the extraction agent can write to the candidate store and the answer agent can call tools, but nothing records where that text is separated from instructions or what happens if a model follows it",
      "Written threat model; untrusted text marked and kept apart from instructions; extraction output accepted only in the schema; no outbound network for agent runtimes; typed read-only tools only; injection probes in the red-team set (4.8)", "P1, P2", "Engineering, Security"),
     ("M-33", "Major", "Platform & operations", "No contact-centre handover",
      "An escalation returns a message to the customer; nothing creates a case or passes the question, the matched rules or the reason to a person",
@@ -185,25 +186,25 @@ REGISTER = [
      "One versioned container package with infrastructure-as-code, install and upgrade runbooks and an offline bundle; a managed environment of ours in an Indian region for demonstrations and pilots; vendor assurance pack (4.11, D-25)", "P4, P5", "Engineering, Platform owner"),
     ("M-37", "Major", "Data", "Relationships between clauses are not modelled",
      "References such as “as per the Schedule of Charges”, definitions, superseded versions and the products a clause applies to are not held as links, so approvers cannot see what a change affects and an answer cannot follow a reference",
-     "Typed, approved link table unit_link in Silver and Gold, filled by the set-level step and contract data; impact view for approvers; one read-only follow-link tool for the answer agent (4.9, D-24)", "P2", "Engineering"),
+     "Typed, approved link table unit_link in the candidate store and approved index, filled by the set-level step and contract data; impact view for approvers; one read-only follow-link tool for the answer agent (4.9, D-24)", "P2", "Engineering"),
     ("M-38", "Major", "Data", "BIAN service-domain labels are hard-coded and assigned by a model",
      "ingestion/parse_disclosure.py holds a fixed list of domains that a model assigns to each rule, and the label appears in the answer contract. Two wrong names are corrected in the code (14.3); existing databases still need sql/09_bian_labels.sql, and the model's assignments are unchecked",
-     "Domains held as versioned reference data; existing rules remapped; classification sampled by a person (14.3)", "P2", "Engineering, Data product owner"),
+     "Domains held as versioned reference data; existing rules remapped; classification sampled by a person (14.3)", "P2", "Engineering, Knowledge base owner"),
     ("M-39", "Major", "Data", "No reference and master data management",
      "Card products, fee types, topic families, document types and domains have no named owner, system of record or change process; some are lists inside code",
-     "Governed reference and master data with owner, system of record, effective dates and approval; code reads it (14.5)", "P2", "Data product owner, Engineering"),
+     "Governed reference and master data with owner, system of record, effective dates and approval; code reads it (14.5)", "P2", "Knowledge base owner, Engineering"),
     ("M-40", "Major", "Data", "No metadata catalogue, data classification or retention schedule",
-     "Columns and data products have no business definitions, classification or retention period, so handling rules cannot be enforced or audited",
-     "Metadata catalogue in the registry; classification with handling rules; retention schedule agreed with the bank; lineage from source page to answer (14.6)", "P2", "Data product owner, DPO"),
+     "Columns and knowledge bases have no business definitions, classification or retention period, so handling rules cannot be enforced or audited",
+     "Metadata catalogue in the registry; classification with handling rules; retention schedule agreed with the bank; lineage from source page to answer (14.6)", "P2", "Knowledge base owner, DPO"),
     ("M-41", "Major", "Data", "No data quality rules or data risk register",
      "Checks are scattered in code with no dimensions, thresholds, scorecard or owner; data risks are mixed into the programme risks",
-     "Quality rules per dimension with thresholds and a scorecard; a data risk register with owners and controls (14.7)", "P2", "Data product owner"),
+     "Quality rules per dimension with thresholds and a scorecard; a data risk register with owners and controls (14.7)", "P2", "Knowledge base owner"),
     ("M-42", "Major", "Governance & legal", "No architecture governance process",
      "Decisions are recorded, but there is no board, compliance review or dispensation process to keep what is built to what was decided",
      "Architecture principles, board, compliance review at each phase exit and written dispensations (14.2)", "P0", "Platform owner"),
     ("M-43", "Major", "Model & quality", "Answers can be wrong although every figure is in the cited rule",
      "Coverage exam: “18% of ₹8.88” given as the explanation of GST, and a joining fee read from an unlabelled table row, both passed the guardrail, which checks figures and currencies but not meaning",
-     "Fragments without context rejected at intake (table-aware reading, B-07); a check that the cited rule answers the question; staff judge meaning in the pilot", "P3", "Engineering, Data product owner"),
+     "Fragments without context rejected at intake (table-aware reading, B-07); a check that the cited rule answers the question; staff judge meaning in the pilot", "P3", "Engineering, Knowledge base owner"),
     ("M-44", "Major", "Platform & operations", "A database connection is held while the question is embedded",
      "orchestrator/app.py calls the embedding model inside the retrieval transaction on a cache miss, so slow embedding would use up the connection pool",
      "Embed first, then borrow a connection for the search", "P1", "Engineering"),
@@ -224,7 +225,7 @@ REGISTER = [
     ("M-11", "Major", "Model & quality", "Guardrail tier names are hard-coded",
      "TIER_NAMES lists three synthetic tiers; real banks name products, so cross-product leaks are not caught", "Guardrail reads product names from the Card Product Catalogue and figures from Fee Facts", "P2", "Engineering"),
     ("M-12", "Major", "Data", "A live HDFC clause contradicts itself",
-     "“minimum of Rs. 550/- (Rupees Five Hundred only)”", "Data product owner checks the source document; the intake's text-versus-figure check rejects such clauses (5.3)", "P2", "HDFC data product owner"),
+     "“minimum of Rs. 550/- (Rupees Five Hundred only)”", "Knowledge base owner checks the source document; the intake's text-versus-figure check rejects such clauses (5.3)", "P2", "HDFC knowledge base owner"),
     ("M-13", "Major", "Governance & legal", "Licence and regulatory reviews outstanding",
      "Llama 3.2 Community License (obligations in 4.7); DPDP Act; RBI credit card, outsourcing, data-localisation and AI expectations not yet reviewed", "Legal review and recorded opinions, including Meta's licences for the safety models (7.8) and the current status of the RBI items (7.10), before the pilot approval; confirmed at the go-live board", "P3, P5", "Legal, Compliance"),
     ("M-14", "Major", "Agentic AI", "No agent platform core or harness policy",
@@ -233,13 +234,13 @@ REGISTER = [
     ("M-15", "Major", "Privacy", "No PII scanning or deletion process",
      "No automated detection of personal data in logs; no process for erasure requests", "PII scanner on logs and caches; erasure workflow; access logging", "P1", "Engineering, DPO"),
     ("M-16", "Major", "Data", "Data is managed as tables, not as products",
-     "The assistant, exams and reports read core.bank_rulebook directly, with no contract, registry entry, owner record or version", "Product registry in PostgreSQL; a published contract per data product (6.3); contract checks in CI; consumers read only contract views", "P2", "Engineering, AI product owner"),
+     "The assistant, exams and reports read core.bank_rulebook directly, with no contract, registry entry, owner record or version", "Product registry in PostgreSQL; a published contract per knowledge base (6.3); contract checks in CI; consumers read only contract views", "P2", "Engineering, AI product owner"),
     ("M-17", "Major", "Data", "No freshness or quality objectives",
-     "Nothing records when the bank changed its key facts versus when Gold was updated", "Freshness objective agreed with the bank (proposed: live within 5 business days of the key facts change, before it takes effect where possible); quality objectives; breach alerts", "P2, P4", "Engineering, Data product owner"),
+     "Nothing records when the bank changed its key facts versus when the approved index was updated", "Freshness objective agreed with the bank (proposed: live within 5 business days of the key facts change, before it takes effect where possible); quality objectives; breach alerts", "P2, P4", "Engineering, Knowledge base owner"),
     ("M-18", "Major", "Data", "Extraction misses definitions and procedures and records no document type",
      "The extraction prompt skips definitions; it targets policy rules, fees and obligations, so usage-guide procedures are likely dropped; it uses US terms (APR, dollar) and its “billing cycle condition” example is the likely cause of the 17 mistitled HDFC rules; usage guides may fail the relevance check", "Extraction schema with document type and topic family; definitions and procedures (as ordered steps) extracted; market-neutral prompt without title examples; relevance check that accepts usage guides", "P2", "Engineering"),
     ("M-19", "Major", "Data", "Documents of a set are processed independently",
-     "The same fee in the KFS and the MITC becomes two rules; references such as “as per the Schedule of Charges” lose their figures; disagreements between documents go unnoticed", "Set-level step in PDF mode (5.3): merge duplicates citing both sources; report disagreements to the bank; link references; collect definitions into a glossary; retire per document", "P2", "Engineering"),
+     "The same fee in the KFS and the MITC becomes two rules; references such as “as per the Schedule of Charges” lose their figures; disagreements between documents go unnoticed", "Set-level step (5.3): merge duplicates citing both sources; report disagreements to the bank; link references; collect definitions into a glossary; retire per document", "P2", "Engineering"),
     ("M-20", "Major", "Model & quality", "Training data and tests are weighted towards fees",
      "20 of 34 training templates cover fees, interest, rewards and currency conversion; none covers procedures, definitions, grievance redressal, add-on cards, EMI or closure; no KFS or usage guide has been ingested or tested", "Measure first with the coverage exam (B-10); add templates for the families it shows weak in model v4; ingest a KFS and a usage guide for the first bank", "P3", "Engineering, Responsible AI lead"),
     ("M-21", "Major", "Agentic AI", "Back-office agents and their human checkpoints are not built",
@@ -249,7 +250,7 @@ REGISTER = [
     ("m-01", "Minor", "Model & quality", "Guardrail reads only some number words",
      "“two” to “twelve”, “thirty”, “sixty”, “ninety”", "Extend the number-word parser (e.g. “five hundred”)", "P3", "Engineering"),
     ("m-02", "Minor", "Data", "Some Citi paragraphs split into one-sentence rules",
-     "e.g. “We do this for each day in the Billing Period.”", "Silver gate: merge sentences that lack a subject", "P2", "Engineering"),
+     "e.g. “We do this for each day in the Billing Period.”", "candidate gate: merge sentences that lack a subject", "P2", "Engineering"),
     ("m-03", "Minor", "Data", "One remaining junk fragment",
      "HDFC-BCDE940E381B: “amounts due on Credit Card”", "Quarantine", "P2", "Engineering"),
     ("m-04", "Minor", "Security", "Request model defaults to a bank and tier",
@@ -275,7 +276,7 @@ RESOLVED = [
 # Required before the hosted multi-bank deployment (2.2); not needed for the first bank-hosted go-live.
 MULTIBANK_ITEMS = [
     ("H-01", "Tenant isolation", "Row-level security per bank; per-bank encryption keys; bank-scoped caches, logs, model context and backups"),
-    ("H-02", "Tenant configuration", "Products, integration mode per document type (PDF or contract data), transport (push or API subscription) and adapter, thresholds, languages, branding and escalation channels per bank"),
+    ("H-02", "Tenant configuration", "Products, transport (push or API subscription) and adapter for each document type, thresholds, languages, branding and escalation channels per bank"),
     ("H-03", "Bank onboarding gate", "Per-bank initial load, approval, real-data exam and shadow period before go-live (playbook 11.3)"),
     ("H-04", "Contractual accountability", "Bank owns the accuracy of its key facts; the platform owns faithful processing; data processing agreements and SLAs per bank"),
     ("H-05", "Data residency", "Bank data held in its jurisdiction (India for Indian card data); separate deployments where required"),
@@ -321,93 +322,17 @@ def _wrap(text, limit):
     return lines + [cur]
 
 
-def architecture(width):
-    bands = [  # label, contents, fill, stroke
-        ("Channels", "Bank mobile app and web · contact-centre desktop", "#eef2f7", "#c7d0db"),
-        ("Edge and identity", "Bank API gateway · authentication · bank and card product resolved from the card-account system · rate limits · AI disclosure", "#eef2f7", "#c7d0db"),
-        ("Help desk pipeline", "Router · fast path: gate → retrieve → generate → verify every figure → audit · agent path (after go-live): bounded answer agent with read-only tools → same verify → audit", "#e6f2ff", "#257de0"),
-        ("Model serving", "vLLM on Linux GPUs · fine-tuned 3B model (fast path) · 8B-class tool-using model (answer agent, after go-live) · signed artifacts from the model registry", "#e6f2ff", "#257de0"),
-        ("Data products", "PostgreSQL: Bank Rulebook, Card Product Catalogue, Fee Facts (Bronze → Silver → approval → Gold) · registry and contracts · Answer Audit and KPI", "#e8f7f1", "#00b894"),
-        ("Agentic AI Platform", "Harness · tool registry · policy checks · approvals · traces · evaluation gate · back-office agents · answer agent's runtime (after go-live)", "#f1ecff", "#6a4ce2"),
-        ("Bank intake and perception", "Change sensor (event, webhook, batch drop, API feed) · document perception (table-aware) · contract card-product-terms/v1 · PDF or data per document type · validation report", "#fff4e0", "#a15c00"),
-        ("Bank sources", "Card issuance: key facts generation (KFS, MITC) · document publication (cardmember agreement, usage guide) · product master", "#eef2f7", "#c7d0db"),
-    ]
-    bh, gap = 14.5 * mm, 3.2 * mm
-    H = len(bands) * (bh + gap)
-    d = Drawing(width, H)
-    side = 30 * mm
-    mid_w = width - 2 * side - 6 * mm
-    x0 = side + 3 * mm
-    for i, (label, body, fill, stroke) in enumerate(bands):
-        y = H - (i + 1) * (bh + gap) + gap
-        d.add(Rect(x0, y, mid_w, bh, rx=3, ry=3, fillColor=colors.HexColor(fill), strokeColor=colors.HexColor(stroke), strokeWidth=0.9))
-        d.add(String(x0 + 4, y + bh - 9, label, fontName="Arial-Bold", fontSize=8.2, fillColor=NAVY))
-        for j, ln in enumerate(_wrap(body, 92)[:2]):
-            d.add(String(x0 + 4, y + bh - 18 - j * 8.6, ln, fontName="Arial", fontSize=6.9, fillColor=colors.HexColor(INK)))
-        if i < len(bands) - 1:
-            ax = x0 + mid_w / 2
-            d.add(Line(ax, y, ax, y - gap + 0.8, strokeColor=colors.HexColor("#8a97a8"), strokeWidth=0.9))
-    for k, (label, items, col) in enumerate([
-        ("Governance plane", ["Model inventory", "Model registry", "Data product registry", "Data contracts", "Exams and gates", "Fairness monitors", "Model cards", "Approvals"], "#6a4ce2"),
-        ("Security and privacy", ["Identity and keys", "Secrets manager", "PII masking", "Bank isolation", "Retention jobs", "Access logs", "Audit trail"], "#ec4647"),
-    ]):
-        x = 0 if k == 0 else width - side
-        d.add(Rect(x, 0, side, H, rx=3, ry=3, fillColor=colors.white, strokeColor=colors.HexColor(col), strokeWidth=1.1))
-        d.add(String(x + side / 2, H - 9, label, fontName="Arial-Bold", fontSize=7.6, fillColor=colors.HexColor(col), textAnchor="middle"))
-        for j, it in enumerate(items):
-            d.add(String(x + side / 2, H - 24 - j * 13.2 * mm, it, fontName="Arial", fontSize=6.9,
-                         fillColor=colors.HexColor(INK), textAnchor="middle"))
-    return d
-
-
-def issuance_flow(width):
-    """The bank's card issuance process with the help desk intake attached to key facts generation."""
-    steps = ["Application", "Underwriting", "Approval", "Key facts\ngenerated", "Customer\naccepts", "Card issued"]
-    H = 44 * mm
-    d = Drawing(width, H)
-    n, gap = len(steps), 4 * mm
-    bw = (width - (n - 1) * gap) / n
-    top_y = H - 15 * mm
-    d.add(String(0, H - 4 * mm, "Bank's credit card issuance process", fontName="Arial-Bold", fontSize=7.8, fillColor=colors.HexColor(INK2)))
-    for i, s in enumerate(steps):
-        x = i * (bw + gap)
-        hot = i == 3
-        d.add(Rect(x, top_y, bw, 10 * mm, rx=2.5, ry=2.5, fillColor=colors.HexColor("#fff4e0" if hot else "#eef2f7"),
-                   strokeColor=colors.HexColor("#a15c00" if hot else "#c7d0db"), strokeWidth=1.1 if hot else 0.8))
-        lines = s.split("\n")
-        for j, ln in enumerate(lines):
-            d.add(String(x + bw / 2, top_y + 10 * mm / 2 + (len(lines) - 1) * 4.2 - j * 8.4 - 2.6, ln, fontName="Arial-Bold" if hot else "Arial",
-                         fontSize=7.4, fillColor=colors.HexColor(INK), textAnchor="middle"))
-        if i < n - 1:
-            ax = x + bw
-            d.add(Line(ax + 0.6, top_y + 5 * mm, ax + gap - 1.2, top_y + 5 * mm, strokeColor=colors.HexColor("#8a97a8"), strokeWidth=0.9))
-            d.add(Polygon([ax + gap - 1.2, top_y + 5 * mm, ax + gap - 3.4, top_y + 5 * mm + 1.6, ax + gap - 3.4, top_y + 5 * mm - 1.6],
-                          fillColor=colors.HexColor("#8a97a8"), strokeColor=None))
-    hx = 3 * (bw + gap) + bw / 2
-    d.add(Line(hx, top_y - 0.6, hx, 13.4 * mm, strokeColor=colors.HexColor("#a15c00"), strokeWidth=1.1))
-    d.add(Polygon([hx, 12.4 * mm, hx - 1.8, 15 * mm, hx + 1.8, 15 * mm], fillColor=colors.HexColor("#a15c00"), strokeColor=None))
-    d.add(String(hx + 3, top_y - 7 * mm, "event: product key facts published (asynchronous; never blocks issuance)",
-                 fontName="Arial-Italic", fontSize=7, fillColor=colors.HexColor("#a15c00")))
-    bx, bwid = 0, width
-    d.add(Rect(bx, 0, bwid, 12 * mm, rx=3, ry=3, fillColor=colors.HexColor("#e6f2ff"), strokeColor=ACCENT, strokeWidth=0.9))
-    d.add(String(bx + 5, 7.4 * mm, "Credit card help desk: intake → validate → bank approves → Gold → cardholders get plain-language answers",
-                 fontName="Arial-Bold", fontSize=7.6, fillColor=NAVY))
-    d.add(String(bx + 5, 3 * mm, "PDFs or contract data per document type, as the bank decides · also fed by document publication (cardmember agreement, usage guide)",
-                 fontName="Arial", fontSize=7, fillColor=colors.HexColor(INK)))
-    return d
-
-
 def agent_intake_flow(width):
     """PDF-mode intake as a multi-agent workflow: agents propose, code merges, people decide."""
     KIND = {"agent": ("#e6f2ff", "#257de0"), "code": ("#eef2f7", "#8a97a8"),
-            "human": ("#fff4e0", "#a15c00"), "io": ("#f7f9fb", "#c7d0db"), "gold": ("#e8f5e9", "#0b7a24")}
-    steps = [("io", "Bank document\nset (Bronze)"),
+            "human": ("#fff4e0", "#a15c00"), "io": ("#f7f9fb", "#c7d0db"), "approved": ("#e8f5e9", "#0b7a24")}
+    steps = [("io", "Bank document\nset (source\ncorpus)"),
              ("agent", "Extraction\nagents, one per\ndocument"),
              ("code", "Set-level step\n(plain code)"),
              ("agent", "Verification\nagent (other\nmodel)"),
              ("agent", "Change-summary\nagent"),
-             ("human", "Data product\nowner\nAPPROVES"),
-             ("gold", "Gold → help\ndesk")]
+             ("human", "Knowledge base\nowner\nAPPROVES"),
+             ("approved", "Approved\nindex →\nhelp desk")]
     H = 34 * mm
     d = Drawing(width, H)
     n, gap = len(steps), 3.2 * mm
@@ -429,7 +354,7 @@ def agent_intake_flow(width):
             d.add(Polygon([ax + gap - 1, ay, ax + gap - 3, ay + 1.5, ax + gap - 3, ay - 1.5],
                           fillColor=colors.HexColor("#8a97a8"), strokeColor=None))
     # what the approver sees
-    d.add(String(0, H - 3.5 * mm, "PDF mode (contract data skips the agents: schema checks, then the same approval)",
+    d.add(String(0, H - 3.5 * mm, "Structured units skip the extraction agents (schema checks, then the same approval); free text goes through them",
                  fontName="Arial-Bold", fontSize=7.6, fillColor=colors.HexColor(INK2)))
     ax = 5 * (bw + gap)
     d.add(String(ax + bw / 2, by - 4 * mm, "sees summary + flagged items", fontName="Arial-Italic", fontSize=6.6,
@@ -437,7 +362,7 @@ def agent_intake_flow(width):
     # legend
     lx = 0
     for kind, text in [("agent", "Agent: proposes, never publishes"), ("code", "Deterministic code"),
-                       ("human", "Person: decides"), ("gold", "Live content")]:
+                       ("human", "Person: decides"), ("approved", "Live content")]:
         fill, stroke = KIND[kind]
         d.add(Rect(lx, 0.6 * mm, 4 * mm, 3 * mm, fillColor=colors.HexColor(fill), strokeColor=colors.HexColor(stroke), strokeWidth=0.8))
         d.add(String(lx + 5.5 * mm, 1.2 * mm, text, fontName="Arial", fontSize=7, fillColor=colors.HexColor(INK)))
@@ -472,14 +397,14 @@ def _text(d, x, y, s, size=6.8, bold=False, italic=False, col=INK, anchor="start
 
 
 def agentic_layers(width):
-    """The three tiers (engines, agents, agentic system) with perception, data, and the two cross-cutting planes."""
+    """The three tiers (engines, agents, agentic system) with document parsing, data, and the two cross-cutting planes."""
     bands = [
         ("Interfaces", "Customer channels · contact-centre desktop · approver console · the bank's own assistants (REST today, MCP planned)", "#eef2f7", "#c7d0db"),
-        ("AGENTIC SYSTEM: coordinates the agents", "Router · workflow over Silver states · agent and tool registries · policy checks · approvals · evaluation gate", "#f1ecff", "#6a4ce2"),
+        ("AGENTIC SYSTEM: coordinates the agents", "Router · workflow over candidate states · agent and tool registries · policy checks · approvals · evaluation gate", "#f1ecff", "#6a4ce2"),
         ("AI AGENTS: building blocks, one job each", "Answer agent · extraction · verification · change summary · question-writer · red-team · grader · triage · engineering assistant", "#e6f2ff", "#257de0"),
         ("ENGINES: the language models", "3B fast-path model · 8B tool-using model · verification model (a different model) · embedding model · vLLM on Linux GPUs", "#e6f2ff", "#257de0"),
-        ("PERCEPTION SERVICES", "Document perception (layout- and table-aware) · change sensor (events, API feed, section diff) · input understanding (PII masking, language, intent)", "#fff4e0", "#a15c00"),
-        ("Knowledge and records", "PostgreSQL: Bronze → Silver → Gold with pgvector · data product registry and contracts · audit log and run traces", "#e8f7f1", "#00b894"),
+        ("INTAKE CHECKS", "Table fidelity per bank · change sensor (events, API feed, unit diff by content hash) · input understanding (PII masking, language, intent)", "#fff4e0", "#a15c00"),
+        ("Knowledge and records", "PostgreSQL: source corpus → candidate store → approved index with pgvector · knowledge base registry and contracts · audit log and run traces", "#e8f7f1", "#00b894"),
     ]
     bh, gap = 14.5 * mm, 3.2 * mm
     H = len(bands) * (bh + gap)
@@ -544,39 +469,6 @@ def agent_loop(width):
     return d
 
 
-def answer_paths_flow(width):
-    """How a customer question travels: perceive, route, fast path or answer agent, guardrail, outcome."""
-    H = 46 * mm
-    d = Drawing(width, H)
-    gap = 9
-    ws = [55, 75, 55, 120, 75, 68]
-    f = (width - 5 * gap) / sum(ws)
-    ws = [w * f for w in ws]
-    xs, x = [], 0
-    for w in ws:
-        xs.append(x)
-        x += w + gap
-    cy, fy, ay = 22 * mm, 32 * mm, 12 * mm
-    _text(d, 0, H - 3.5 * mm, "How a customer question travels", size=7.8, bold=True, col=INK2)
-    _box(d, xs[0], cy - 7 * mm, ws[0], 14 * mm, ["Customer", "question"], "#eef2f7", "#c7d0db", size=6.8)
-    _box(d, xs[1], cy - 7 * mm, ws[1], 14 * mm, ["Perceive", "mask PII, identify", "the card"], "#fff4e0", "#a15c00", bold=True, size=6.8)
-    _box(d, xs[2], cy - 7 * mm, ws[2], 14 * mm, ["Router", "(code)"], "#f1ecff", "#6a4ce2", bold=True, size=6.8)
-    _box(d, xs[3], fy - 7 * mm, ws[3], 14 * mm, ["Fast path (3B model)", "gate → retrieve → answer"], "#e6f2ff", "#257de0", bold=True, size=6.8)
-    _box(d, xs[3], ay - 7 * mm, ws[3], 14 * mm, ["Answer agent (8B), after go-live", "plan → read-only tools → draft"], "#e6f2ff", "#257de0", bold=True, size=6.8)
-    _box(d, xs[4], 5 * mm, ws[4], 34 * mm, ["Guardrail", "(code, not a model)", "every figure", "checked"], "#e8f5e9", "#0b7a24", bold=True, size=6.8)
-    _box(d, xs[5], 5 * mm, ws[5], 34 * mm, ["Show the answer", "with its source,", "or hand over", "to a person"], "#eef2f7", "#c7d0db", bold=True, size=6.8)
-    _arrow(d, xs[0] + ws[0] + 0.6, cy, xs[1] - 0.6, cy)
-    _arrow(d, xs[1] + ws[1] + 0.6, cy, xs[2] - 0.6, cy)
-    for ty in (fy, ay):
-        _arrow(d, xs[2] + ws[2] + 0.6, cy, xs[3] - 0.6, ty)
-        _arrow(d, xs[3] + ws[3] + 0.6, ty, xs[4] - 0.6, ty)
-    _arrow(d, xs[4] + ws[4] + 0.6, cy, xs[5] - 0.6, cy)
-    _text(d, xs[3], fy + 8.2 * mm, "single, clear questions (most traffic)", size=6.3, italic=True, col=INK2)
-    _text(d, xs[3], ay + 8.2 * mm, "multi-part, complex, or a weak first match", size=6.3, italic=True, col=INK2)
-    _text(d, 0, 0.8 * mm, "Every request is recorded in the audit log; the agent path also records every step in the run trace.", size=6.5, italic=True, col=INK2)
-    return d
-
-
 def reflection_loop(width):
     """Reflection in three tiers; orange boxes are people deciding."""
     rows = [
@@ -619,50 +511,6 @@ def reflection_loop(width):
 
 
 
-def deployment(width):
-    """The product package and its connections to the bank's systems; the same in every profile."""
-    left = [("Channels and API gateway", "questions + login token", True),
-            ("Card-account system", "which card the customer holds", True),
-            ("Key facts and document systems", "documents and changes", True),
-            ("Card products team (approver)", "approves content", True),
-            ("Identity provider", "staff sign-in (OIDC / SAML)", True),
-            ("Contact centre / case system", "handover case", False),
-            ("Security monitoring (SIEM)", "security events", False)]
-    rh, gap, foot = 9 * mm, 2.4 * mm, 17 * mm
-    body = len(left) * (rh + gap)
-    H = body + foot + 6 * mm
-    d = Drawing(width, H)
-    lw, px = 47 * mm, 86 * mm
-    _text(d, lw / 2, H - 8, "THE BANK'S SYSTEMS", size=7, bold=True, col="#102a43", anchor="middle")
-    d.add(Rect(px, foot, width - px, body + gap, rx=4, ry=4, fillColor=colors.HexColor("#f3f8ff"), strokeColor=colors.HexColor("#257de0"), strokeWidth=1.2))
-    _text(d, (px + width) / 2, H - 8, "HELP DESK PACKAGE (one container package)", size=7, bold=True, col="#102a43", anchor="middle")
-    for i, (name, label, inbound) in enumerate(left):
-        y = foot + body - (i + 1) * (rh + gap) + gap
-        _box(d, 0, y, lw, rh, [name], "#eef2f7", "#8a97a8", size=6.6)
-        mid = y + rh / 2
-        if inbound:
-            _arrow(d, lw + 1, mid, px - 1, mid, col="#257de0")
-        else:
-            _arrow(d, px - 1, mid, lw + 1, mid, col="#a15c00")
-        _text(d, (lw + px) / 2, mid + 2.5, label, size=6, italic=True, col=INK2, anchor="middle")
-    parts = [("Chat API", "authentication, guardrail, audit"), ("Intake and perception", "events, files, API feed"),
-             ("Consoles", "approver, evidence, operations"), ("Agents and workers", "platform core (agentcore)"),
-             ("Model serving", "vLLM on GPUs, open-weight"), ("PostgreSQL + object store", "rules, links, audit, originals")]
-    iw = (width - px - 3 * 2.5 * mm) / 2
-    ih = (body + gap - 4 * 2.5 * mm) / 3
-    for k, (t, sub) in enumerate(parts):
-        x = px + 2.5 * mm + (k % 2) * (iw + 2.5 * mm)
-        y = foot + body + gap - (k // 2 + 1) * (ih + 2.5 * mm)
-        _box(d, x, y, iw, ih, [t] + _wrap(sub, 28), "#ffffff", "#257de0", bold=True, size=6.7)
-    prof = [("A. Managed by us", "Indian region, one environment per bank"), ("B. Bank's cloud account", "installed and supported by us"),
-            ("C. Bank's data centre", "offline bundle; can be air-gapped")]
-    pw = (width - 2 * 3 * mm) / 3
-    _text(d, 0, foot - 9, "The same package runs in any of:", size=6.8, bold=True, col="#102a43")
-    for k, (t, sub) in enumerate(prof):
-        _box(d, k * (pw + 3 * mm), 0, pw, 10 * mm, [t, sub], "#e8f7f1", "#00b894", bold=True, size=6.5)
-    return d
-
-
 def _weeks(person_days, engineers):
     return round(person_days / (engineers * 5 * 0.7))
 
@@ -683,7 +531,7 @@ def pilot_section(W):
           P("Scope", "h2"),
           table([["In the pilot", "Left out until later"],
                  ["Private network, authenticated staff sign-on, secrets, personal-data masking, threat model", "Customer sign-in, card-account lookup, rate limits for the public"],
-                 ["Bronze, Silver, approval and Gold; reference data; data quality rules", "Intake service, API subscription, delta processing, formal data contracts"],
+                 ["source corpus, candidate store, approval and approved index; reference data; data quality rules", "Intake service, API subscription, delta processing, formal knowledge contracts"],
                  ["Table-aware reading of the bank's fee schedules; product catalogue and product-scoped search", "Set-level merging, typed Fee Facts, clause links"],
                  ["The fast path with the existing 3B model on vLLM; guardrail; retrieval improvements and exam", "Retraining (v4), the answer agent, session memory, MCP"],
                  ["Source line and evidence view; basic dashboards; runbooks; installable package", "Platform core and back-office agents (extraction runs as a controlled batch with a person approving every rule)"],
@@ -716,6 +564,40 @@ def pilot_section(W):
     return st
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Figures from the Mermaid sources in docs/diagrams (rendered by render.sh). Each caption states the design status.
+# ---------------------------------------------------------------------------------------------------------------
+FIG_DIR = ROOT / "docs" / "diagrams"
+FIGURES = {
+    "fig_01": ("01-context.png", "Figure 1. Context. Cardholders and contact-centre staff ask questions; the help desk answers only from approved content and hands over the rest. Its link to governance material is designed, not built."),
+    "fig_02": ("02-components.png", "Figure 2. Components. The fast path (gate, retrieve, generate, check, audit) is built and tested. Items marked designed are not in the code today."),
+    "fig_03": ("03-deployment.png", "Figure 3. Deployment profiles. One package runs in three places. The choice of profile for a bank is open (D-01, D-08)."),
+    "fig_04": ("04-knowledge-pipeline.png", "Figure 4. Knowledge pipeline. Bank content moves from the source corpus through checks to a candidate store, bank approval and the approved index. The candidate and approved stages are designed."),
+    "fig_05": ("05-answer-flow.png", "Figure 5. Answer flow for one question. The 0.70 match gate, retrieval, the figure check and the audit record are built. The meaning check (M-43) and the answer agent are designed."),
+    "fig_06": ("06-governance-read-path.png", "Figure 6. Governance read path. Designed, and a go-live blocker (D-43). The access ladder is recorded in D-42; MCP is not a built item (D-41)."),
+    "fig_07": ("07-intake-freshness.png", "Figure 7. Intake and freshness. Each bank picks a tier per document type (D-40). Tier D is not used, because PDF intake is retired (D-37). Intake checks are designed."),
+    "fig_08": ("08-two-timelines.png", "Figure 8. Two timelines. The terms master shows what is in force now; the issued record shows what each customer was given. The SHA-256 fingerprint (D-38) is proposed; the precedence rule (D-39) is the bank's legal decision."),
+    "fig_09": ("09-rule-lifecycle.png", "Figure 9. Rule lifecycle. The states a rule passes through from candidate to published, with quarantine and retirement as side states. Target design."),
+    "fig_10": ("10-data-model.png", "Figure 10. Data model. The source, candidate and approved schemas are designed. The code has core and api schemas today."),
+    "fig_11": ("11-security.png", "Figure 11. Security architecture. Two blockers are open: no authentication on the chat API (B-01) and database and model ports on the host network (B-03)."),
+    "fig_12": ("12-request-sequence.png", "Figure 12. Request sequence for one question, from the cardholder through the gateway and gatekeeper to the audit record. The gateway's authentication is a go-live blocker (B-01)."),
+    "fig_13": ("13-go-live-gates.png", "Figure 13. Go-live gates. The staff-assist pilot comes first (D-26). Go-live needs the criteria in 10.1 met, the blockers in D-43 closed and the go-live board's approval."),
+}
+W_FULL = A4[0] - 36 * mm
+FIG_MAX_H = 236 * mm
+
+
+def figure(key):
+    """One diagram with its caption, scaled to the page width or to the page height, whichever is smaller."""
+    name, caption = FIGURES[key]
+    path = FIG_DIR / name
+    iw, ih = ImageReader(str(path)).getSize()
+    width = min(W_FULL, FIG_MAX_H * iw / ih)
+    img = Image(str(path), width=width, height=width * ih / iw)
+    img.hAlign = "CENTER"
+    return [KeepTogether([img, Spacer(1, 2 * mm), P(caption, "small")]), Spacer(1, 3 * mm)]
+
+
 def build():
     W = A4[0] - 36 * mm
     counts = Counter(r[1] for r in REGISTER)
@@ -726,13 +608,13 @@ def build():
            P("Production readiness and go-live plan", "subtitle"), Spacer(1, 5 * mm),
            P("What it takes to launch, with a first bank, an AI help desk that explains each cardholder's card terms in plain "
              "language, accurately and with a citation, from the bank's Key Fact Statement, MITC, cardmember agreement and usage "
-             "guide: the readiness verdict, how the help desk receives those documents or their data, the data products it is built on, every open issue by severity, a chronological plan with exit gates, "
+             "guide: the readiness verdict, how the help desk receives those documents or their data, the knowledge bases it is built on, every open issue by severity, a chronological plan with exit gates, "
              "and the responsible-AI governance that runs through design, development and production. The help desk is the first "
              "domain pack on the programme's <b>Agentic AI Platform</b>, whose first release runs the back-office agents."), Spacer(1, 7 * mm),
            table([["Document control", ""],
-                  ["Version", f"{VERSION}: names the starting safety models, checked on the publishers' pages on 10 Dec 2026 (7.8); brings the legal and regulatory opinions forward to before the pilot approval (M-13). 3.21 layers the safety design with Prompt Guard and Llama Guard on top of masking and code checks (7.8, D-31); sets testing standards for code and for models (7.9, D-32); maps regulation to architectural controls (7.10); sets how judges and human reviewers feed training (7.11, D-33); fixes the conversation context budget (4.12, D-34); chooses how rules are defined (14.9, D-35); adds a pre-production environment beside the pilot (9.3, D-36); M-46 to M-48. 3.20 withdraws the description of the answer model as a release candidate, since it does not pass on real bank data, and corrects related claims (sections 1 and 3); records that large banks build this themselves (13). 3.19 lists the downstream consumers of the answers, the approved content and the records (section 6). 3.18 adds a content policy for abusive, hateful and sexual content, threats and distress, with checks on questions, answers, documents and training data (7.8, M-45, D-30). 3.17 keeps customers' chats across sessions with opt-in (D-20), and adds conversation history, voice input and an opt-in spend summary as later enhancements (4.12). 3.16 records the first coverage exam on real bank questions, which fails both pilot gates it measures, and the wrong answers the guardrail cannot catch (M-43, Appendix A); adds simulations, the single-region position, PostgreSQL limits (4.3, D-28), evaluation gates (10.4), the extraction analysis and Llama 3.1 8B as a candidate (4.7). 3.15 confirms the staff-assist pilot as the first release (D-26) and records the correction of the two wrong BIAN labels in the code, with every domain name used here checked against the 14.0 API files (14.3). 3.14 defines the first release as a staff-assist pilot with a rough estimate (9.2, D-26), which shows the earlier 12-week timeline is not credible; aligns the plan with TOGAF, BIAN and DAMA-DMBOK (section 14, D-27), including master data, metadata, data quality and data risk (M-38 to M-42). 3.13 made the product ready to run instead of waiting for a bank's servers: one package and three sovereign deployment profiles (4.11, D-25); specifies contact-centre handover, staff single sign-on and security-event forwarding (M-33 to M-35); fixes the agentic environment (4.10, D-22); models clause relationships in PostgreSQL, with no graph database or rule engine (4.9, D-24). 3.12 reviewed the design against industry guidance (4.8): a role is called an agent only if it chooses its own next step (D-22); hybrid search and a reranker are tested before the embedding model changes (M-30); graders are calibrated against people and repeated-run reliability is measured (M-31); a threat model covers hidden instructions in documents and questions (M-32); a managed-model option is recorded (D-23). 3.11 added the models section (4.7): the model each role needs, selection criteria, candidates with licences checked against the publishers' pages, the licence obligations of the current Llama model, and a bake-off to choose (M-29, D-21). 3.10 structured the design by the standard agentic model: three tiers, a five-step loop for each agent, "
+                  ["Version", f"{VERSION}: adds the code basis and status labels (Built, Partial, Designed, Planned); corrects the code baseline to commit e193a94; states the default retrieval depth (top 2) beside the top-4 result; marks generated-case results. 3.23: intake is contract data only (PDF path retired, D-37); decisions D-37 to D-46 added; real-data results shown beside generated results; status tags corrected. Names the starting safety models, checked on the publishers' pages on 10 Dec 2026 (7.8); brings the legal and regulatory opinions forward to before the pilot approval (M-13). 3.21 layers the safety design with Prompt Guard and Llama Guard on top of masking and code checks (7.8, D-31); sets testing standards for code and for models (7.9, D-32); maps regulation to architectural controls (7.10); sets how judges and human reviewers feed training (7.11, D-33); fixes the conversation context budget (4.12, D-34); chooses how rules are defined (14.9, D-35); adds a pre-production environment beside the pilot (9.3, D-36); M-46 to M-48. 3.20 withdraws the description of the answer model as a release candidate, since it does not pass on real bank data, and corrects related claims (sections 1 and 3); records that large banks build this themselves (13). 3.19 lists the downstream consumers of the answers, the approved content and the records (section 6). 3.18 adds a content policy for abusive, hateful and sexual content, threats and distress, with checks on questions, answers, documents and training data (7.8, M-45, D-30). 3.17 keeps customers' chats across sessions with opt-in (D-20), and adds conversation history, voice input and an opt-in spend summary as later enhancements (4.12). 3.16 records the first coverage exam on real bank questions, which fails both pilot gates it measures, and the wrong answers the guardrail cannot catch (M-43, Appendix A); adds simulations, the single-region position, PostgreSQL limits (4.3, D-28), evaluation gates (10.4), the extraction analysis and Llama 3.1 8B as a candidate (4.7). 3.15 confirms the staff-assist pilot as the first release (D-26) and records the correction of the two wrong BIAN labels in the code, with every domain name used here checked against the 14.0 API files (14.3). 3.14 defines the first release as a staff-assist pilot with a rough estimate (9.2, D-26), which shows the earlier 12-week timeline is not credible; aligns the plan with TOGAF, BIAN and DAMA-DMBOK (section 14, D-27), including master data, metadata, data quality and data risk (M-38 to M-42). 3.13 made the product ready to run instead of waiting for a bank's servers: one package and three sovereign deployment profiles (4.11, D-25); specifies contact-centre handover, staff single sign-on and security-event forwarding (M-33 to M-35); fixes the agentic environment (4.10, D-22); models clause relationships in PostgreSQL, with no graph database or rule engine (4.9, D-24). 3.12 reviewed the design against industry guidance (4.8): a role is called an agent only if it chooses its own next step (D-22); hybrid search and a reranker are tested before the embedding model changes (M-30); graders are calibrated against people and repeated-run reliability is measured (M-31); a threat model covers hidden instructions in documents and questions (M-32); a managed-model option is recorded (D-23). 3.11 added the models section (4.7): the model each role needs, selection criteria, candidates with licences checked against the publishers' pages, the licence obligations of the current Llama model, and a bake-off to choose (M-29, D-21). 3.10 structured the design by the standard agentic model: three tiers, a five-step loop for each agent, "
                               "reflection in three tiers, autonomy levels, memory and seven considerations, with four new diagrams (4.5, M-27, M-28, D-20); "
-                              "perception is now named as its own services. 3.9 recorded the agent framework decision: our own thin agent runtime, no LangChain "
+                              "document parsing is now named as its own services. 3.9 recorded the agent framework decision: our own thin agent runtime, no LangChain "
                               "or LangGraph on the core path, with a watch item for NVIDIA Auto Ontology (4.6, AD-5, D-19). 3.8 added why the agentic "
                               "architecture fits this product and what it means for the existing technology (sections 4.4 and 4.6). 3.7: customers' answers will also use an AI agent. A bounded answer agent, with read-only tools and the same "
                               "figure check, handles complex questions; it starts in shadow mode after a deterministic go-live, so go-live "
@@ -746,13 +628,13 @@ def build():
                   ["Date", date.today().strftime("%d %B %Y")],
                   ["Owner", "AI product owner (to be named, decision D-05)"],
                   ["Model candidate", "rulebook-clerk-v3: Llama 3.2 3B with a LoRA adapter; answer contract rulebook-answer-v1"],
-                  ["Code baseline", "Branch feature/model-training-kpis; code as of commit 50fef2e (later commits change documents only)"],
+                  ["Code basis", "Code as of commit e193a94 on branch feature/model-training-kpis (origin/main b1f2959 has the same code), checked 12 Dec 2026. Built = in the code and tested; Partial = in the code with a named gap; Designed = decided, not in the code; Planned = after go-live or later"],
                   ["Evidence base", "3,000-case release exam (28 Nov 2026); real-data smoke test on Axis and HDFC (28-29 Nov 2026); coverage exam (8 Dec 2026); code and database review"],
                   ["Companions", "docs/Model-Training-Report.pdf (training and evaluation detail) · docs/CreditHelpdeskApplication-Explained.pdf (the application for business readers) · Agentic AI Platform design (to follow)"]],
                  [36 * mm, W - 36 * mm], bold_first_col=True),
            Spacer(1, 6 * mm),
            P("<b>Contents.</b> 1 Executive summary · 2 The product · 3 Current state · 4 Target architecture · "
-             "5 Bank integration: document and data intake · 6 Data products · 7 Responsible AI and governance · 8 Readiness register · "
+             "5 Bank integration: document and data intake · 6 Knowledge bases · 7 Responsible AI and governance · 8 Readiness register · "
              "9 Go-live roadmap and pilot release · 10 Acceptance criteria · 11 Operating model · 12 Decisions · 13 Risks and assumptions · 14 Enterprise standards (TOGAF, BIAN, DAMA) · Appendices", "small"),
            PageBreak()]
 
@@ -807,8 +689,8 @@ def build():
     st += [P("How the bank's information reaches the help desk", "h2"),
            P("The help desk is a downstream consumer of the bank's own processes: <b>key facts generation</b> in card issuance "
              "(KFS and MITC) and <b>document publication</b> (cardmember agreement and usage guide). When any of them is "
-             "published or changed, it arrives either as PDFs or as structured contract data, pushed by the bank or read from its "
-             "APIs, as the bank decides for each document type and "
+             "published or changed, it arrives as structured contract data from the bank's own systems, never as a PDF, pushed by the bank or read from its "
+             "APIs, as the bank decides and "
              "its contract with us records; the help desk validates them, the bank approves, and they go "
              "live (section 5). The model is never retrained for a bank or a fee change. Behind the scenes, AI agents do "
              "the heavy reading, checking and testing; the customer path stays one disciplined pipeline; and people approve "
@@ -880,7 +762,7 @@ def build():
                   ["", "Voice input", "Speak a question instead of typing it (4.12)", "Self-hosted speech recognition; accuracy exam; languages (M-05)"],
                   ["", "Spend summary", "Opted-in customers get totals and highlights each statement cycle (4.12)", "Personalisation (step 2); consent; DPIA update"],
                   ["", "3. Actions", "Block a card, raise a dispute", "Confirmation, step-up authentication, extended audit"],
-                  ["Platform: agentic", "Release 1: back-office agents", "Agent runtime and harness running the intake, assurance and triage agents (7.6)", "Go-live; M-14, M-21"],
+                  ["Platform: agentic", "Release 1: staff-assist pilot (D-26), running the back-office agents", "Agent runtime and harness running the intake, assurance and triage agents (7.6)", "Pilot first; go-live only after its exit review (M-14, M-21)"],
                   ["", "Release 2: bounded answer agent", "Complex and multi-part questions answered by an agent with read-only tools; shadow, then canary, after go-live", "Platform core in production; agent model and exams (M-25, M-26); D-18"],
                   ["", "Release 3: customer-facing actions", "The answer agent extended to the customer's own data, then to actions with confirmation and a guardrail for actions (every action checked by code before it runs)", "Steps 2 and 3 above; D-17; model-risk revalidation"],
                   ["", "Release 4: other banking domains", "Domain packs beyond cards (loans, deposits) and builder tools for the bank's teams", "D-17; the bank's demand"],
@@ -892,27 +774,28 @@ def build():
            P("The playbook's five-step answer design is implemented; the data around it is not yet production-grade.")]
     st += [table([["Component", "State", "Evidence"],
                   ["1 Gatekeeper", tag("Built", GREEN), "Rejects questions whose best rule match is below 0.70 similarity; not yet calibrated per bank (M-04)"],
-                  ["2 Knowledge (retrieval)", tag("Built, needs work", AMBER), "PostgreSQL 18 + pgvector; coverage exam: accepted rule in the top 4 for 82.9% of answerable questions (target 85%)"],
-                  ["3 Translation (model)", tag("Not yet passed", AMBER), "rulebook-clerk-v3; 3,000 generated cases: 6 of 7 gates passed; real-data coverage exam failed (B-10); trained only on synthetic data"],
-                  ["4 Verification (guardrail)", tag("Built, figures only", AMBER), "Figures, currencies and tier attribution checked by code; meaning is not (M-43)"],
+                  ["2 Knowledge (retrieval)", tag("Partial", AMBER), "PostgreSQL 18 + pgvector. Coverage exam on 160 real questions: accepted rule in the top 4 for 82.9% of answerable questions (target 85%). Code default is top 2 (RETRIEVAL_K=2); top 4 is measured, not yet the default"],
+                  ["3 Translation (model)", tag("Partial", AMBER), "rulebook-clerk-v3; 3,000 generated cases: 6 of 7 gates passed; real-data coverage exam failed (B-10); trained only on synthetic data"],
+                  ["4 Verification (guardrail)", tag("Partial", AMBER), "Figures, currencies and tier attribution checked by code; meaning is not (M-43)"],
                   ["5 Provenance (audit)", tag("Built, needs privacy work", AMBER), "Every answer logged with rule ID, scores, violations, model and timing; questions stored unmasked (B-04)"],
                   ["Bank intake", tag("Manual only", RED), "Operator command (PDF, text or URL; a folder of files per run); bank and tier typed by hand; whole-tier replacement; unrestricted URL fetch (B-08)"],
-                  ["Perception", tag("Text only", RED), "PDF text read with pypdf and cut into character chunks; tables flattened (B-07); no change sensor; questions not masked (M-27, B-04)"],
+                  ["Document parsing (prototype)", tag("Text only", RED), "PDF text read with pypdf and cut into character chunks; tables flattened (B-07); no change sensor; questions not masked (M-27, B-04)"],
                   ["Scope coverage", tag("Fee-weighted", AMBER), "Extraction skips definitions and likely procedures and records no document type (M-18); documents of a set processed independently (M-19); training and tests weighted to fees; no KFS or usage guide ingested (M-20)"],
                   ["Rulebook data", tag("Defects found", RED), "Active rules: Axis 80, HDFC 694, CITI 266; 29 quarantined; Axis tables and HDFC titles damaged (B-07)"],
-                  ["Data products", tag("Not started", RED), "Rules are table rows read directly; no contracts, registry, owners or freshness objectives (M-16, M-17)"],
+                  ["Knowledge bases", tag("Not started", RED), "Rules are table rows read directly; no contracts, registry, owners or freshness objectives (M-16, M-17)"],
                   ["Security", tag("Not production-ready", RED), "No authentication; client-supplied bank and tier; open ports (B-01 to B-03)"],
                   ["Platform and operations", tag("Development only", RED), "macOS GPU path; manual migrations and backups; no CI, monitoring or alerting"],
                   ["Governance", tag("Not started", RED), "Training report exists; no model card, validation, DPIA or approvals"]],
                  [36 * mm, 30 * mm, W - 66 * mm], bold_first_col=True)]
     st += [P("Release exam results (rulebook-clerk-v3, 3,000 held-out cases, seven currencies)", "h2"),
            table([["Measure", "Result", "Target", "Status"],
-                  ["Deflection (answerable cases resolved)", "99.5%", "70% or more", tag("Pass", GREEN)],
-                  ["Escalation recall", "98.4%", "95% or more", tag("Pass", GREEN)],
-                  ["Citation accuracy", "99.96%", "99% or more", tag("Pass", GREEN)],
+                  ["Deflection (answerable cases resolved)", "99.5% on generated cases; not yet measured end to end on real questions", "70% or more", tag("Pass on generated cases", AMBER)],
+                  ["Escalation recall, generated cases", "98.4%", "95% or more", tag("Pass on generated cases", AMBER)],
+                  ["Escalation recall, 160 real questions", "64.5%", "95% or more", tag("Fail", RED)],
+                  ["Citation accuracy, generated cases", "99.96%", "99% or more", tag("Pass on generated cases", AMBER)],
                   ["Schema validity", "100%", "100%", tag("Pass", GREEN)],
                   ["Time to first token, 95th percentile", "111 ms", "below 250 ms", tag("Pass", GREEN)],
-                  ["Compute cost per resolved answer", "$0.00016", "$0.002 or less", tag("Pass", GREEN)],
+                  ["Compute cost per resolved answer", "$0.00016 (generated cases only)", "$0.002 or less", tag("Pass", GREEN)],
                   ["Model misquotes before the guardrail", "0.46% (11 of 2,379 answered)", "below 0.1%", tag("Fail", RED)],
                   ["Misquotes reaching a customer", "0", "0", tag("Pass", GREEN)]],
                  [70 * mm, 32 * mm, 32 * mm, W - 134 * mm], bold_first_col=True),
@@ -924,21 +807,21 @@ def build():
            P("Layers from the bank's key facts at the bottom to the cardholder at the top, with governance and security "
              "planes across all of them. Facts live only in approved data; the model explains them; every answer traces back "
              "to an approved rule and its source."),
-           architecture(W), Spacer(1, 3 * mm)]
+           Spacer(1, 3 * mm)]
     st += [P("4.1 Architecture decisions", "h2"),
            table([["#", "Decision", "Rationale", "Revisit when"],
                   ["AD-1", "Facts live in governed data; the model learns only behaviour", "Prevents “number bleed”; fee changes need no retraining; a new bank is data onboarding", "Never: core principle"],
                   ["AD-2", "Customer path: a deterministic fast path, plus one bounded answer agent for complex questions (after go-live); not several cooperating agents. The guardrail is the final gate on both paths", "Simple questions keep one model call, low latency and determinism; complex and multi-part questions, and failed first searches, get an agent that can search again and combine sources; one agent is far easier to test and audit than several", "Exams show a question type that one bounded agent cannot handle"],
                   ["AD-3", "PostgreSQL is the single database server", "Roles, high availability, crash-safe vector index, LISTEN/NOTIFY; one system to secure and operate; the workload is operational and its database share is small even at many-bank scale (4.3)", "Analytics outgrows a read replica: add DuckLake (DuckDB over Parquet with a PostgreSQL catalog)"],
                   ["AD-4", "DuckDB is not used for serving", "DuckDB 2.0 docs: vss “experimental”, crash can corrupt the index; no roles or replication", "vss production-ready with crash recovery"],
-                  ["AD-5", "Our own thin agent runtime; no LangChain or LangGraph (or other agent framework) on the core path (D-19)", "The controls that matter (identity, allowlists, policy checks, budgets, traces, guardrail, audit) are custom whichever framework is used; the unit states in Silver already are the state machine; a framework adds a second state store, churn and audit surface, and SaaS tracing conflicts with data staying in the bank", "Actions on accounts (D-17): long-running flows with confirmations; choose between LangGraph alone, a durable workflow engine and our own runtime"],
+                  ["AD-5", "Our own thin agent runtime; no LangChain or LangGraph (or other agent framework) on the core path (D-19)", "The controls that matter (identity, allowlists, policy checks, budgets, traces, guardrail, audit) are custom whichever framework is used; the unit states in the candidate store already are the state machine; a framework adds a second state store, churn and audit surface, and SaaS tracing conflicts with data staying in the bank", "Actions on accounts (D-17): long-running flows with confirmations; choose between LangGraph alone, a durable workflow engine and our own runtime"],
                   ["AD-6", "The fine-tuned 3B model serves the fast path; an 8B-class tool-using model serves the answer agent and, later, personalisation, chosen by a router", "Keep the fast, proven model for most questions; add planning ability only where needed", "Each model change passes the same exams"],
                   ["AD-7", "vLLM on Linux GPUs; the whole system ships as one container package that runs on Kubernetes, single-node where small", "Batching for concurrency; the same artifacts install in our environment, the bank's cloud account or its data centre", "A target bank cannot run containers"],
-                  ["AD-8", "Data managed as data products under contracts: the bank owns its key facts, the platform runs registry and policies (hybrid mesh)", "Clear accountability per bank; no central bottleneck as banks are added", "Products or consumers outgrow a PostgreSQL registry: adopt an open catalogue"],
-                  ["AD-9", "Intake is an asynchronous downstream consumer of the bank's key facts generation and document publication; the bank chooses PDF or contract data for each document type; every unit has one source, and the two modes are never combined or cross-checked", "Fee changes reach the help desk automatically; issuance never waits for us; the bank is accountable for its own content, so one source per unit; figures usually live in product systems while the agreement and guide live as documents", "A bank asks for verification between its documents and its systems as a service"],
-                  ["AD-10", "Knowledge is stored as typed units (clause, fee fact, procedure, definition), each linked to the document section it came from", "Atomic units keep the guardrail, bank approval, product filtering, versioning and citations precise; the parent section restores context for narrative and procedural content; Bronze keeps originals so units can be re-extracted as extraction improves", "Exams show that unit-level retrieval loses answers that section context does not recover"],
-                  ["AD-11", "Back-office agents are coordinated by a workflow over Silver states, with a human approval before anything takes effect; no free-form agent-to-agent coordination", "Each step is auditable and restartable; agents are swappable and separately measured; fits AD-5 (no heavy agent framework on the core path)", "Agent work needs dynamic planning that a fixed workflow cannot express"],
-                  ["AD-12", "Changes are processed as deltas: contract data by unit, PDFs by section, with unchanged units carried forward; full re-extraction only as a fallback or a scheduled reconciliation", "Work, cost, verification and approval scale with the change, not the document; unchanged content keeps its approval and embedding", "Section diffs prove unreliable for a bank's documents: process that bank's changes in full"],
+                  ["AD-8", "Data managed as knowledge bases under contracts: the bank owns its key facts, the platform runs registry and policies (hybrid mesh)", "Clear accountability per bank; no central bottleneck as banks are added", "Products or consumers outgrow a PostgreSQL registry: adopt an open catalogue"],
+                  ["AD-9", "Intake is an asynchronous downstream consumer of the bank's key facts generation and document publication; the bank supplies each document type as structured contract data, pushed or read from its APIs; every unit has one source", "Fee changes reach the help desk automatically; issuance never waits for us; the bank is accountable for its own content, so one source per unit; figures usually live in product systems while the agreement and guide come from the bank's document system", "A bank asks for verification between its documents and its systems as a service"],
+                  ["AD-10", "Knowledge is stored as typed units (clause, fee fact, procedure, definition), each linked to the document section it came from", "Atomic units keep the guardrail, bank approval, product filtering, versioning and citations precise; the parent section restores context for narrative and procedural content; source corpus keeps originals so units can be re-extracted as extraction improves", "Exams show that unit-level retrieval loses answers that section context does not recover"],
+                  ["AD-11", "Back-office agents are coordinated by a workflow over candidate states, with a human approval before anything takes effect; no free-form agent-to-agent coordination", "Each step is auditable and restartable; agents are swappable and separately measured; fits AD-5 (no heavy agent framework on the core path)", "Agent work needs dynamic planning that a fixed workflow cannot express"],
+                  ["AD-12", "Changes are processed as deltas by unit, with unchanged units carried forward; full re-extraction only as a fallback or a scheduled reconciliation", "Work, cost, verification and approval scale with the change, not the document; unchanged content keeps its approval and embedding", "Units without stable IDs in a bank's content cannot be diffed reliably: process that bank's changes in full"],
                   ["AD-13", "Contract data is pushed by the bank or pulled by API subscription (snapshot plus change feed); a bank's own API schema is mapped to the inbound contract by a per-bank adapter", "Banks already expose product and pricing APIs; the adapter keeps their schema changes from reaching answers silently", "The bank implements card-product-terms/v1 natively: retire its adapter"],
                   ["AD-14", "Back-office agents run on a reusable Agentic AI Platform core (runtime, harness, tool registry, policy checks, approvals, traces, evaluation gate); the help desk is its first domain pack; after go-live it also runs the bounded answer agent, so it becomes part of the customer path", "Go-live needs the harness and agents anyway (M-14, M-21); building them once, reusably, gives every later agent the same controls and one surface for model risk and audit", "Platform work threatens the first bank's go-live: ship the help-desk agents first and generalise after"],
                   ["AD-15", "Relationships between clauses are typed links in PostgreSQL; no graph database and no rule engine (D-24)", "The links are one or two steps deep; a second database adds synchronisation, access control, recovery and a bank security review; card terms are quoted text, not executable rules", "The coverage exam shows multi-step questions that links cannot answer, or account actions need a policy engine (D-17)"],
@@ -946,13 +829,13 @@ def build():
                  [13 * mm, 46 * mm, W - 105 * mm, 46 * mm])]
     st += [P("4.2 Where rules are stored", "h2"),
            table([["Layer", "Stored in", "What a rule is at this point"],
-                  ["Bronze", "Object storage + bronze schema", "The submission as received: original PDF or contract data (checksummed), its manifest, source event and bank"],
-                  ["Silver", "silver schema", "A candidate typed unit (clause, fee fact, procedure as ordered steps, or definition), linked to the document section it came from, which is also stored: verbatim text, document type, topic family, fee code and structured value where relevant, bank, products, quality-check results, status and lineage to its page or contract field"],
-                  ["Approval", "silver review records", "Who approved the rule, when and why"],
-                  ["Gold", "gold schema", "The served unit with its embedding, version and parent section (shown to the model as context; the guardrail and citation apply to the unit), published through the Bank Rulebook, Card Product Catalogue and Fee Facts contracts"],
-                  ["Audit", "api.chat_audit_log", "The Gold rule ID and version each answer cited"]],
+                  ["Source corpus", "Object storage + source schema", "The submission as received: the bank's structured contract data (checksummed), its manifest, source event and bank"],
+                  ["Candidate store", "candidate schema", "A candidate typed unit (clause, fee fact, procedure as ordered steps, or definition), linked to the document section it came from, which is also stored: verbatim text, document type, topic family, fee code and structured value where relevant, bank, products, quality-check results, status and lineage to its page or contract field"],
+                  ["Approval", "candidate store review records", "Who approved the rule, when and why"],
+                  ["Approved index", "approved schema", "The served unit with its embedding, version and parent section (shown to the model as context; the guardrail and citation apply to the unit), published through the Bank Rulebook, Card Product Catalogue and Fee Facts contracts"],
+                  ["Audit", "api.chat_audit_log", "The approved rule ID and version each answer cited"]],
                  [20 * mm, 42 * mm, W - 62 * mm], bold_first_col=True),
-           P("Consumers read Gold through contract views, never Silver or Bronze. DuckDB stores nothing in this design.", "small")]
+           P("Consumers read the approved index through contract views, never the candidate store or the source corpus. DuckDB stores nothing in this design.", "small")]
     st += [P("4.3 Database capacity and scaling", "h2"),
            P("The help desk is an <b>operational</b> application: it serves individual customers in real time with many small, "
              "concurrent reads and writes, which is the workload PostgreSQL is built for. Its analytics (KPIs, fairness, exam "
@@ -975,7 +858,7 @@ def build():
                   ["Audit log growing by tens of millions of rows a year", "Monthly partitions; retention and erasure per partition (B-04); older history archived to Parquet through DuckLake if analytics needs it (AD-3)", "Go-live (P1)"],
                   ["A server failure", "Streaming standby with automatic failover, on the bank's standard; tested within the recovery objectives (10.1)", "Go-live (P1, drilled in P4)"],
                   ["Reports slowing the live service", "KPI, fairness, exam and intake reports on a read replica", "Go-live (P4)"],
-                  ["Intake bursts (a bank's initial load; parallel agents writing Silver)", "Asynchronous queue with bounded workers; embeddings built off the request path (as today, via the job queue)", "Go-live (P2)"],
+                  ["Intake bursts (a bank's initial load; parallel agents writing to the candidate store)", "Asynchronous queue with bounded workers; embeddings built off the request path (as today, via the job queue)", "Go-live (P2)"],
                   ["Retrieval beyond one server (not expected)", "Route vector searches to read replicas; the HNSW index per bank stays small and in memory", "If the load test shows it"],
                   ["Many banks on one hosted service", "Split by bank: a database or cluster per bank or group of banks, which also serves isolation and residency (H-01, H-05)", "Hosted multi-bank service"]],
                  [50 * mm, W - 92 * mm, 42 * mm], bold_first_col=True),
@@ -999,7 +882,7 @@ def build():
              "memory (a 768-dimension vector is about 3 KB before index overhead); or search accuracy within one bank's content below the "
              "exam target. First try, in order: a larger server, read replicas, half-precision vectors, partitioning by bank, a database per bank.", "small"),
            table([["Pressure", "Options to assess (licences and feature support to check)"],
-                  ["Vector search", "pgvectorscale (stays in PostgreSQL); then Qdrant, Milvus or OpenSearch, fed from Gold, with the risk that the copy falls behind"],
+                  ["Vector search", "pgvectorscale (stays in PostgreSQL); then Qdrant, Milvus or OpenSearch, fed from the approved index, with the risk that the copy falls behind"],
                   ["Write volume", "Citus; then distributed SQL such as YugabyteDB, retesting the job queue and permissions"],
                   ["Reporting", "DuckLake or ClickHouse"]],
                  [36 * mm, W - 36 * mm], bold_first_col=True)]
@@ -1040,14 +923,14 @@ def build():
     st += [P("Three tiers", "h2"), agentic_layers(W), Spacer(1, 2 * mm),
            P("<b>Engines</b> are the language models, which supply the reasoning. <b>AI agents</b> are the building blocks: "
              "each has one job, its own identity and a defined set of tools. The <b>agentic system</b> coordinates them: it "
-             "routes work, tracks each unit's state, enforces policy and approvals, and decides when an agent is promoted. "
-             "<b>Perception services</b> and the data layer sit underneath, and two planes cut across all of them: the "
+             "routes work, tracks each unit's state, enforces policy and approvals, and decides when an agent is published. "
+             "<b>Intake checks</b> and the data layer sit underneath, and two planes cut across all of them: the "
              "harness that controls every agent, and the people who oversee them.", "small")]
     st += [P("The five-step loop, applied to each component", "h2"),
            table([["Component (autonomy level)", "Perceives", "Reasons with", "Plans", "Acts by", "Checked by"],
                   ["<b>Fast path</b> (L0, a workflow)", "Masked question; the customer's card", "3B model", "No: a fixed sequence", "Writing the answer in the fixed format", "Guardrail on every figure"],
                   ["<b>Answer agent</b> (L1)", "Masked question; its tool results", "8B-class model", "Bounded: at most 4 read-only steps and a time budget", "Searching the customer's card rules; looking up definitions", "Guardrail; step budget; handover to a person"],
-                  ["<b>Extraction agent</b> (L2)", "Changed sections from document perception", "Model", "Fixed", "Writing candidates to Silver", "Verification agent, then the bank's approver"],
+                  ["<b>Extraction agent</b> (L2)", "Changed units from intake checks", "Model", "Fixed", "Writing candidates to the candidate store", "Verification agent, then the bank's approver"],
                   ["<b>Verification agent</b> (L2)", "A unit and its source", "A different model", "Fixed", "Flagging doubts; never changing text", "The approver's decision"],
                   ["<b>Change-summary agent</b> (L2)", "The unit diff", "Model", "Fixed", "Drafting the approver's summary", "The approver reads the source"],
                   ["<b>Question-writer, red-team, grader</b> (L2)", "The rulebook and the answers", "Models", "Fixed", "Writing tests and scores", "Release board"],
@@ -1057,16 +940,16 @@ def build():
            Spacer(1, 3 * mm), agent_loop(W),
            P("The same loop for one question. Plan and Act repeat up to four times; the guardrail, which is code and not a "
              "model, decides whether the result may be shown.", "small"),
-           Spacer(1, 2 * mm), answer_paths_flow(W), Spacer(1, 2 * mm),
+           Spacer(1, 2 * mm),
            P("<b>Workflow agents and one planning agent (D-22).</b> Every role whose “Plans” column says fixed is a <b>workflow agent</b>: a model "
              "doing one job inside a fixed sequence. Only the answer agent is a <b>planning agent</b>, which chooses its own next step. Both kinds "
              "run on the platform with the same identity, allowlist, budget and trace, and a workflow agent becomes a planning agent only if the "
              "exam shows planning helps. Claims to banks say exactly that.", "small")]
-    st += [P("Perception services", "h2"),
-           P("Perception is a named tier because most real-data defects so far are perception failures, not reasoning "
+    st += [P("Intake checks", "h2"),
+           P("Intake checks are a named tier because most real-data defects so far came from text that lost its structure before the model saw it, not from reasoning "
              "failures: the model reasoned correctly over text that had already lost its tables.", "small"),
            table([["Service", "What it does", "Today", "Gap"],
-                  ["<b>Document perception</b>", "Reads each document into sections, tables with their rows, columns and headers, and lists, each with a page and cell reference", "pypdf text extraction cut into character chunks; Axis fee tables flattened into context-free numbers", "M-27, B-07"],
+                  ["<b>Intake checks</b>", "Confirm that each table row and header in a bank's contract data arrives intact, with a reference to its unit", "pypdf text extraction cut into character chunks; Axis fee tables flattened into context-free numbers", "M-27, B-07"],
                   ["<b>Change sensor</b>", "Detects that something changed: the bank's events, the API change feed, checksums, and the section and unit diff", "None: an operator runs a script", "B-08, M-23, M-24"],
                   ["<b>Input understanding</b>", "Prepares the customer's question: masks personal data, detects language, identifies the card product, and gives the router its intent", "None: the question is stored unmasked and the card tier comes from the request", "B-02, B-04, M-05, M-25"]],
                  [32 * mm, W - 98 * mm, 44 * mm, 22 * mm], bold_first_col=False)]
@@ -1092,14 +975,14 @@ def build():
     st += [P("Memory", "h2"),
            table([["Memory", "What it holds", "Where", "Status"],
                   ["<b>Working</b>", "The tool results inside one run", "Run trace", tag("Designed (M-14)", GREY)],
-                  ["<b>Knowledge</b>", "The bank's approved rules, with versions", "PostgreSQL and pgvector (Gold)", tag("Built, needs work", AMBER)],
+                  ["<b>Knowledge</b>", "The bank's approved rules, with versions", "PostgreSQL and pgvector (Approved index)", tag("Partial", AMBER)],
                   ["<b>Audit and history</b>", "Every answer, every agent step, every approval", "Audit log and run traces", tag("Partly built", AMBER)],
                   ["<b>Conversation</b>", "Earlier turns in the session, for follow-ups; saved chats for the customer to read", "None today; designed in 4.12 (D-20)", tag("Gap (M-28)", RED)]],
                  [30 * mm, W - 110 * mm, 50 * mm, 30 * mm], bold_first_col=False)]
     st += [P("The seven considerations", "h2"),
            table([["Consideration (Google Cloud)", "Where this plan covers it", "Status"],
                   ["Clear objectives", "Aim, objectives and acceptance criteria (2.1, 10.1)", tag("Covered", GREEN)],
-                  ["Data quality and preparation", "Medallion layers, data products, intake validation, delta handling (4.2, 5, 6)", tag("Designed", GREY)],
+                  ["Data quality and preparation", "Knowledge pipeline stages, knowledge bases, intake validation, delta handling (4.2, 5, 6)", tag("Designed", GREY)],
                   ["Ethical implications", "Fairness by topic family, currency, product and language (7.2)", tag("Covered", GREEN)],
                   ["Governance, security and compliance", "Harness, allowlists, per-agent database roles, synthetic-only training data, regulatory mapping (7.5 to 7.7)", tag("Designed", GREY)],
                   ["Explainability", "Evidence-based: the answer, its clause, its source and each agent step (7.3). Feature-attribution methods such as SHAP or LIME do not apply to generated text, so they are not claimed", tag("Covered, differently", GREEN)],
@@ -1111,29 +994,29 @@ def build():
              "and changes how the service handles longer-running requests; it does not need a new database or an agent "
              "framework."),
            table([["Component", "Today", "Verdict", "What changes"],
-                  ["PostgreSQL 18 + pgvector", "Rules, vectors, cache, audit, job queue", tag("Keep", GREEN), "Also holds the platform: agent and tool registries, runs, steps and approvals, and each unit's workflow state in Silver; run steps partitioned like the audit log (4.3)"],
+                  ["PostgreSQL 18 + pgvector", "Rules, vectors, cache, audit, job queue", tag("Keep", GREEN), "Also holds the platform: agent and tool registries, runs, steps and approvals, and each unit's workflow state in the candidate store; run steps partitioned like the audit log (4.3)"],
                   ["LISTEN/NOTIFY and the job queue", "Trigger and queue for embedding jobs", tag("Keep, generalise", GREEN), "The same pattern becomes the agents' work queue (workers claim tasks with row locks); no separate message broker at this scale"],
-                  ["Database roles", "One role per service (embed_worker, mcp_assistant)", tag("Keep, extend", GREEN), "One role per agent, so the allowlist is enforced by the database as well as by the harness (extraction can write Silver, never Gold)"],
+                  ["Database roles", "One role per service (embed_worker, mcp_assistant)", tag("Keep, extend", GREEN), "One role per agent, so the allowlist is enforced by the database as well as by the harness (extraction can write candidate store, never approved index)"],
                   ["Answer contract and guardrail", "Fixed answer schema; figure, currency and tier checks", tag("Keep", GREEN), "The final gate for agent answers too; checked against the rules the agent actually retrieved"],
                   ["nomic-embed-text", "Embeddings for rules and questions", tag("Keep", GREEN), "Also serves the agent's searches; English-only limit unchanged (M-05)"],
                   ["Fine-tuned 3B model", "rulebook-clerk-v3, the answering model", tag("Keep, on trial", AMBER), "Serves the fast path. The model family is reviewed in 4.7: licence obligations (M-29) and Apache 2.0 alternatives for the next version"],
-                  ["Model serving", "Ollama (development); vLLM planned (AD-7)", tag("Adapt", AMBER), "Serve two models at once (3B and an 8B-class tool-using model), plus the verification agent's model; tool calling and structured output in vLLM; GPU sizing for both (M-09)"],
+                  ["Model serving", "Ollama (development); vLLM planned (AD-7)", tag("Adapt", AMBER), "vLLM is Designed, not in the code today. Serve two models at once (3B and an 8B-class tool-using model), plus the verification agent's model; tool calling and structured output in vLLM; GPU sizing for both (M-09)"],
                   ["Training and evaluation", "mlx-lm LoRA on Apple silicon; evaluate.py scores final answers", tag("Adapt", AMBER), "Tool-use training data for the agent model; path-level exam (right tools, right steps, handover when stuck) (M-26); larger runs on Linux GPUs"],
                   ["FastAPI service", "REST; one synchronous request per answer, streamed tokens", tag("Adapt", AMBER), "Router; async handling with per-step timeouts for the agent path; progress messages while the agent works; full step trace written to the audit log"],
                   ["Ingestion script", "parse_disclosure.py run by an operator", tag("Rework", AMBER), "Becomes the extraction agent's tools on the platform core, triggered by the intake (B-08, M-21, M-23)"],
                   ["Embedding worker", "Container waking on NOTIFY", tag("Keep", GREEN), "Pattern reused for agent workers"],
-                  ["Docker Compose", "Local development stack", tag("Keep for development", GREEN), "Production per AD-7: one container package on Linux GPU servers and Kubernetes (4.11)"],
-                  ["Agent runtime (platform core)", "None", tag("Add", RED), "Agent loop, tool registry, policy checks, budgets, kill switch, traces and evaluation gate, in our own code with no agent framework (AD-5, D-19, M-14); tool and policy interfaces kept independent so a framework can plug in later"],
+                  ["Docker Compose", "Local development stack", tag("Keep for development", GREEN), "Production per AD-7: one container package on Linux GPU servers and Kubernetes (Kubernetes is Designed, not in the code; 4.11)"],
+                  ["Agent runtime (platform core)", "None", tag("Add", RED), "Designed, not in the code: agent loop, tool registry, policy checks, budgets, kill switch, traces and evaluation gate, in our own code with no agent framework (AD-5, D-19, M-14); tool and policy interfaces kept independent so a framework can plug in later"],
                   ["Hybrid retrieval and reranker", "Vector search only", tag("Test, then add", AMBER), "PostgreSQL full-text search combined with the vector query (no new database); a cross-encoder reranker served with the other models if the bake-off shows a gain (M-30)"],
-                  ["Router", "None", tag("Add", RED), "Deterministic choice between the fast path and the agent (M-25)"],
-                  ["Tracing and dashboards", "Audit log only", tag("Add", RED), "Spans for every agent step (OpenTelemetry or equivalent) feeding the operations dashboards (B-12)"],
+                  ["Router", "None", tag("Add", RED), "Designed, not in the code: deterministic choice between the fast path and the agent (M-25)"],
+                  ["Tracing and dashboards", "Audit log only", tag("Add", RED), "Designed, not in the code: spans for every agent step (OpenTelemetry or equivalent) feeding the operations dashboards (B-12)"],
                   ["MCP server", "Planned", tag("Add, later", GREY), "Can publish the same tool definitions the agents use, so outside assistants and our agents share one governed tool set"]],
                  [34 * mm, 38 * mm, 24 * mm, W - 96 * mm], bold_first_col=True),
            P("<b>Not needed:</b> a second database, a vector database other than pgvector, a message broker, or a third-party "
              "agent framework on the core path (D-19).", "small")]
     st += [P("Agent frameworks and ontology tools assessed", "h2"),
            table([["Technology", "What it offers", "Verdict", "Why, and when to revisit"],
-                  ["LangChain / LangGraph", "Agent loop and tool calling; a graph state machine with a Postgres checkpoint store; interrupts for human approval; durable-execution support when workflows are deterministic and idempotent", tag("Not adopted", AMBER), "The answer agent is a short loop with a hard step limit; the unit states in Silver already are the state machine, and approvals are database records; the controls we sell must be custom anyway; SaaS tracing conflicts with data staying in the bank. Revisit at the actions stage (D-17)"],
+                  ["LangChain / LangGraph", "Agent loop and tool calling; a graph state machine with a Postgres checkpoint store; interrupts for human approval; durable-execution support when workflows are deterministic and idempotent", tag("Not adopted", AMBER), "The answer agent is a short loop with a hard step limit; the unit states in the candidate store already are the state machine, and approvals are database records; the controls we sell must be custom anyway; SaaS tracing conflicts with data staying in the bank. Revisit at the actions stage (D-17)"],
                   ["NVIDIA NeMo Agent Toolkit", "Wraps LangGraph agents with profiling, evaluation and GPU sizing", tag("Not adopted", AMBER), "Only useful if LangGraph is adopted; our load test (M-09) covers sizing. Not assessed further"],
                   ["Durable workflow engine (e.g. Temporal)", "Each step a retryable activity; survives process failure", tag("Revisit at D-17", GREY), "The Postgres work queue with row locks covers back-office and answer steps; needed only for long-running customer cases with confirmations and compensations"],
                   ["NVIDIA Auto Ontology", "Open-source framework that builds an ontology and semantic layer over relational databases (Databricks, Postgres, Snowflake, DuckDB) to help agents write correct SQL, with human certification, PII detection and an MCP server", tag("Watch, then spike", GREY), "Little fit for answering from the bank's documents, and our fee vocabulary must be governed and certified by banks (H-06), not generated. Possible use: drafting the per-bank adapter mapping (M-24) and, later, a semantic layer for personalisation (D-17). Details come from secondary sources, and its support for APIs, local models and maintenance are unverified: a one-week spike after go-live (9.1)"]],
@@ -1154,7 +1037,7 @@ def build():
                   ["<b>Verification agent</b>", "Re-check each unit against its source", "<b>A different model family from the extractor</b>, so errors are not shared", "None yet (M-21)"],
                   ["<b>Grader, red-team, question-writer</b>", "Score answers, probe, write exam questions", "Different from the model being tested; larger is acceptable, since they handle only synthetic data and approved content", "Scripts (M-21)"],
                   ["<b>Embedding model</b>", "Vectors for rules and questions", "Dimension fits the index; languages of the target segments; licence; speed on CPU or GPU", "nomic-embed-text, 768 dimensions, English only (M-05)"],
-                  ["<b>Document perception</b>", "Read tables, headings and lists from PDFs", "Keeps every row and header; runs inside the bank's environment; licence", "pypdf plain text (M-27)"]],
+                  ["<b>Intake checks</b>", "Not needed for production intake, which takes no PDF (D-37)", "Keeps every row and header; runs inside the bank's environment; licence", "pypdf plain text (M-27)"]],
                  [34 * mm, 42 * mm, W - 130 * mm, 54 * mm], bold_first_col=False)]
     st += [P("Language-model candidates", "h2"),
            table([["Model (size)", "Licence (from the publisher)", "Tool calling and structured output", "Languages per the model card", "Preliminary view"],
@@ -1174,7 +1057,7 @@ def build():
            P("Nothing measured so far shows that extraction needs a larger model. Fix the causes below, then compare Llama 3.1 8B and one "
              "Apache 2.0 candidate with the current 3B on the same pages. The verifier stays a different family from the extractor.", "small"),
            table([["Defect seen", "Cause", "Fix"],
-                  ["Fee tables became bare numbers", "pypdf flattens the table before any model sees it", "Table-aware reading (B-07)"],
+                  ["Fee tables became bare numbers", "pypdf flattens the table before any model sees it", "Check table fidelity in each bank's contract data at onboarding (B-07)"],
                   ["Rules with wrong titles", "Likely the title example in the prompt (M-18)", "Prompt"],
                   ["Definitions and procedures missing", "The prompt tells the model to skip definitions", "Prompt and schema (M-18)"],
                   ["Clauses dropped in dense sections", "Cap of 10 rules per chunk", "Smaller chunks or a higher cap"]],
@@ -1190,11 +1073,11 @@ def build():
                  [36 * mm, 22 * mm, 18 * mm, W - 130 * mm, 54 * mm], bold_first_col=False),
            P("Because each rule is re-embedded by a database trigger and a job queue, re-embedding after a change is routine (sql/03, "
              "workers/embedding_worker.py); the retrieval gate (0.70) and RETRIEVAL_K must then be recalibrated per bank and language (M-04).", "small")]
-    st += [P("Document-perception candidates", "h2"),
+    st += [P("Table-reading candidates (prototype only)", "h2"),
            table([["Tool", "Licence (repository)", "Notes"],
                   ["<b>pypdf</b> (current)", "Not re-checked here", "Text only: tables lose their rows and headers (B-07, M-27)"],
-                  ["<b>pdfplumber</b>", "MIT", "Table extraction from text-based PDFs; fast; needs tuning per layout"],
-                  ["<b>Camelot</b>", "MIT", "Table-focused; text-based PDFs"],
+                  ["<b>pdfplumber</b>", "MIT", "Not needed for production (no PDF intake); needs tuning per layout if used for the prototype"],
+                  ["<b>Camelot</b>", "MIT", "Not needed for production (no PDF intake)"],
                   ["<b>Docling</b>", "MIT", "Layout and table-structure models; runs locally"],
                   ["<b>Marker</b>", "Apache 2.0 (code); the licence of its model weights is not confirmed", "Layout-aware conversion; third-party comparisons report it needs a GPU; check the weight terms before use"]],
                  [34 * mm, 52 * mm, W - 86 * mm], bold_first_col=False),
@@ -1241,7 +1124,7 @@ def build():
              "could not be verified, so only its reasoning is used. Each finding is Aligned, Review (the design is defensible but needs a "
              "recorded answer) or Gap (something is missing).")]
     st += [table([["Topic", "The guidance", "This design", "Finding", "Action"],
-                  ["<b>Agents or workflows</b>", "Multi-agent only for parallel, independent work or an overloaded context; coordination through a shared database is not multi-agent", "About eight back-office roles coordinated through Silver states; most follow a fixed plan", tag("Review", AMBER), "D-22 decided: workflow agents (fixed steps) and one planning agent, on the same platform"],
+                  ["<b>Agents or workflows</b>", "Multi-agent only for parallel, independent work or an overloaded context; coordination through a shared database is not multi-agent", "About eight back-office roles coordinated through the candidate store states; most follow a fixed plan", tag("Review", AMBER), "D-22 decided: workflow agents (fixed steps) and one planning agent, on the same platform"],
                   ["<b>Retrieval</b>", "Fix retrieval cheaply first: metadata filters, hybrid search, a reranker; measure context recall and precision", "Vector search only; right rule in the top 2 for 60% of real questions", tag("Gap", RED), "M-30: product filter, K=4, hybrid search, reranker; re-chunking or a new embedding model only if needed (T9.7)"],
                   ["<b>Judges</b>", "Calibrate model judges against experts with an agreement statistic before they gate a release", "Graders and the verifier are checked by agreement with people on a sample", tag("Gap", RED), "M-31: kappa threshold before a judge can gate (T7.8)"],
                   ["<b>Repeated-run reliability</b>", "A single-run score hides inconsistency; measure pass^k", "Each exam case runs once", tag("Gap", RED), "M-31: repeated runs in the path-level exam (T14.4)"],
@@ -1261,7 +1144,7 @@ def build():
              "supersedes an old one, a clause applies to some products, a regulation affects many clauses. These are held as <b>typed, "
              "approved links in PostgreSQL</b>. A graph database with a rule engine was assessed and not adopted (D-24, AD-15): our "
              "rulebook is quoted text, not executable rules, so there is no rule engine to convert; the links are one or two steps deep; "
-             "and links with learned weights would let software re-weight a bank's terms.")]
+             "and links with learned weights would let software re-weight a bank's terms. <b>Status: Designed, not in the code today.</b>")]
     st += [table([["Column", "Content"],
                   ["link_id, bank_id", "Identity and the owning bank"],
                   ["from_unit_id", "The clause or definition the link starts from"],
@@ -1269,11 +1152,11 @@ def build():
                   ["target_type, target_id", "unit, product or regulation reference"],
                   ["source_ref", "The document, section and page that justify the link"],
                   ["origin", "set-level step, contract data or approver"],
-                  ["state, version, effective_from, effective_to", "Same lifecycle as a unit: proposed in Silver, published to Gold only through approval and the promotion function"]],
+                  ["state, version, effective_from, effective_to", "Same lifecycle as a unit: proposed in the candidate store, published to the approved index only through approval and the publishing function"]],
                  [48 * mm, W - 48 * mm], bold_first_col=True)]
     st += bullets([
-        "<b>Where it lives:</b> silver.unit_link while proposed; gold.unit_link once approved; consumers read api.unit_link_vw, filtered by the customer's bank and product.",
-        "<b>How it is filled:</b> the set-level step finds references, definitions and supersessions (PDF mode); contract data states them; the approver can add or remove one.",
+        "<b>Where it lives:</b> candidate.unit_link while proposed; approved.unit_link once approved; consumers read api.unit_link_vw, filtered by the customer's bank and product.",
+        "<b>How it is filled:</b> the set-level step finds references, definitions and supersessions; contract data states them where it can; the approver can add or remove one.",
         "<b>How it is queried:</b> ordinary joins, and a recursive query with a depth limit of two, indexed on (from_unit_id, link_type) and (target_type, target_id).",
         "<b>Uses:</b> an approver sees what a change affects; the answer agent gets one read-only follow_link tool; the guardrail still checks every figure against the clauses actually retrieved.",
         "<b>Revisit when:</b> the exam shows multi-step questions that links cannot answer, cross-bank impact analysis outgrows SQL, or account actions need a policy engine (a separate decision from a graph database).",
@@ -1296,7 +1179,7 @@ def build():
            P("The product is <b>ready to run</b>: a bank does not have to buy servers or agree a design before it can see and pilot it "
              "(D-25). One versioned package installs in three places. Production data of a real bank still needs that bank's contract, "
              "due diligence and approval in every profile.")]
-    st += [deployment(W), Spacer(1, 3 * mm),
+    st += [Spacer(1, 3 * mm),
            table([["", "A. Managed by us", "B. Bank's cloud account", "C. Bank's data centre"],
                   ["<b>Who runs it</b>", "We do, one isolated environment per bank, in an Indian region", "Bank owns the account; we install and support", "Bank's operations, with our package and support"],
                   ["<b>Hardware lead time</b>", "None", "Short: cloud GPU quota in an Indian region", "Procurement of GPU servers"],
@@ -1323,8 +1206,8 @@ def build():
            table([["Connection", "Interface", "Design", "Item"],
                   ["Customer channels", "REST through the bank's API gateway (mTLS or OAuth 2.0)", "Token carries the customer; no bank or card in the request", "B-01, B-02"],
                   ["Card the customer holds", "Lookup in the card-account system", "Cached briefly; failure escalates, never guesses", "B-02, D-02"],
-                  ["Documents and data", "Event, webhook, file drop or API subscription", "Section 5", "B-08, M-24"],
-                  ["Content approval", "Approver console", "Role-based; nothing goes live without it", "B-05"],
+                  ["Documents and data", "Event, webhook, file drop or API subscription (Designed; not in the code)", "Section 5", "B-08, M-24"],
+                  ["Content approval", "Approver console (Designed; not in the code)", "Role-based; nothing goes live without it", "B-05"],
                   ["Contact-centre handover", "Adapter to the case or contact-centre system", "Sends reason code, masked question, matched rules and run id; returns a reference for the customer; retries, and a contact text if unavailable", "M-33"],
                   ["Staff sign-on", "OIDC or SAML to the bank's identity provider", "Roles: approver, staff, compliance, operator; the bank's multi-factor rules; no local accounts", "M-34"],
                   ["Security events", "Syslog or OpenTelemetry to the bank's monitoring", "Sign-in failures, approvals, role changes, kill switch, policy refusals, blocked outbound calls; no personal data", "M-35"],
@@ -1386,22 +1269,22 @@ def build():
              "publication</b> produces the cardmember agreement and the usage guide. Both triggers use the same intake, the "
              "same inbound contract and the same mode rules."),
            P("5.1 Where the help desk sits", "h2"),
-           issuance_flow(W), Spacer(1, 2 * mm),
+           Spacer(1, 2 * mm),
            P("The help desk consumes <b>product-level</b> documents: the terms of each card product, which change when the "
              "product team changes fees, terms or the template. Customer-specific key facts (approved limit, personalised rate) "
              "are not consumed at go-live; they belong to the personalisation enhancement (2.4).", "small")]
-    st += [P("5.2 Two intake modes: the bank decides, per document type", "h2"),
-           P("The bank decides, and its contract with us records, whether each <b>document type</b> arrives as <b>PDFs</b> or "
-             "as <b>contract data</b>. A typical bank sends the KFS and MITC figures as contract data from its product or "
-             "pricing system, and the cardmember agreement and usage guide as PDFs. Every unit has exactly one source: the two "
-             "modes are never combined or cross-checked for the same content. Both fill the same inbound contract, "
-             "<b>card-product-terms/v1</b>, and end in the same Silver record, so everything downstream (approval, Gold, "
+    st += [P("5.2 Intake: contract data only; the bank chooses push or API", "h2"),
+           P("The bank decides, and its contract with us records, how each <b>document type</b> reaches us: as <b>structured contract "
+             "data</b>, pushed by the bank or read from its APIs. PDFs are not an intake route (D-37). A typical bank sends the KFS and "
+             "MITC figures from its product or pricing system, and the cardmember agreement and usage guide from its document system. "
+             "Every unit has exactly one source. Whichever transport the bank picks, the content fills the same inbound contract, "
+             "<b>card-product-terms/v1</b>, and ends in the same candidate record, so everything downstream (approval, approved index, "
              "retrieval, guardrail, audit) is identical. The set-level step still works across all of a product's units, "
-             "whatever their mode, so a disagreement between the KFS and the agreement is reported to the bank as before."),
-           table([["", "PDF mode", "Contract data mode"],
+             "so a disagreement between the KFS and the agreement is reported to the bank as before."),
+           table([["", "PDF path (retired)", "Contract data mode"],
                   ["The bank sends", "A document set with a manifest: KFS, MITC, cardmember agreement and usage guide, each labelled with its type and the products it covers", "The same content as data: fees with code, value and source; and text-only terms (procedures, rights, definitions), each with a topic code. Every unit must carry the wording disclosed to the customer and its document reference (document type and section), so answers can cite the disclosed document; a unit without them is rejected"],
                   ["Delivered by", "Event, webhook or batch drop", "Pushed (event, webhook, batch drop) or pulled by API subscription (5.4); a bank's own API schema is mapped by an adapter (AD-13)"],
-                  ["How Silver is reached", "Rules extracted from each document, each checked to appear word for word in it; then the set-level step (5.3)", "Schema and consistency validation; no model involved"],
+                  ["How the candidate store is reached", "Rules extracted from each document, each checked to appear word for word in it; then the set-level step (5.3)", "Schema and consistency validation; no model involved"],
                   ["Strengths", "No effort for the bank: it sends what it already generates", "Figures arrive exact and already tied to a product and fee code"],
                   ["Weaknesses", "Extraction can misread tables or titles (B-07)", "The bank maps its data to our fee vocabulary once"],
                   ["Typical use", "Cardmember agreement and usage guide; any document at onboarding; banks without clean product data", "KFS and MITC figures from the bank's product or pricing system; steady state"]],
@@ -1409,16 +1292,16 @@ def build():
     st += [P("5.3 How a submission is identified, checked and routed", "h2")] + bullets([
         "<b>Declared:</b> every submission states its contract version and mode; the bank's configuration states which mode "
         "each document type uses, for which products. A submission in the wrong mode for its document type is rejected.",
-        "<b>Verified:</b> the content must match the declaration (a real PDF; contract data valid against the schema). "
+        "<b>Verified:</b> the content must match the declaration (contract data valid against the schema). "
         "A mismatch is rejected with a reason, never reinterpreted.",
-        "<b>Routed:</b> PDF to document perception (4.5), the extraction agents, the set-level step and an independent verification agent; contract "
+        "<b>Routed:</b> free text to the extraction agents, the set-level step and an independent verification agent; contract "
         "data to schema and consistency validation. Either way the bank approves before anything goes live (7.6).",
     ])
-    st += [table([["Check", "PDF mode", "Contract data mode"],
-                  ["Right kind of input", "Real PDF, within size and page limits, recognisably card terms", "Valid against card-product-terms/v1"],
+    st += [table([["Check", "PDF path (retired)", "Contract data mode"],
+                  ["Right kind of input", "Not applicable: no PDF intake", "Valid against card-product-terms/v1"],
                   ["Complete", "Rules found for each product named; topic families the documents are expected to cover found or reported missing", "Every mandatory fee code and topic family present for each product, in the product's resulting state (current content plus the delta, 5.5)"],
                   ["Internally consistent", "Each extracted rule appears word for word in its document; a clause whose words and figures disagree is rejected", "Every figure in the wording equals the structured value (reuses the guardrail's figure and currency reader)"],
-                  ["Consistent across the set", "Set-level step: duplicates merged into one rule citing both documents; disagreements between documents reported to the bank; references linked; definitions collected into a glossary", "Each submitted unit checked against the product's current Gold set: duplicates and disagreements reported to the bank (5.5)"],
+                  ["Consistent across the set", "Set-level step: duplicates merged into one rule citing both documents; disagreements between documents reported to the bank; references linked; definitions collected into a glossary", "Each submitted unit checked against the product's current approved index set: duplicates and disagreements reported to the bank (5.5)"],
                   ["Valid in time", "Effective date stated", "No overlapping effective periods; supersedes points to a real earlier submission"]],
                  [30 * mm, (W - 30 * mm) / 2, (W - 30 * mm) / 2], bold_first_col=True),
            P("The bank receives a validation report and a status for every submission: received, validated or rejected, "
@@ -1429,10 +1312,10 @@ def build():
                   ["Asynchronous", "The intake acknowledges at once and processes in minutes; the bank's issuance never waits for the help desk, and catches up after any outage"],
                   ["Exactly once", "Event IDs recorded so a repeated delivery is processed once; failures go to a dead-letter queue and are retried"],
                   ["One version once", "Each product terms version is ingested once, identified by version and checksum; an identical resubmission is a no-op"],
-                  ["Supersedes, not replace-all", "A submission replaces exactly the versions it names (in PDF mode, per document: a new usage guide replaces only usage-guide rules), and within that, only what changed (5.5); history is kept so any past answer can be reproduced"],
+                  ["Supersedes, not replace-all", "A submission replaces exactly the versions it names (per document: a new usage guide replaces only usage-guide rules), and within that, only what changed (5.5); history is kept so any past answer can be reproduced"],
                   ["The model sees chunks, not documents", "Extraction reads each document in pieces of about 2,200 characters, never a whole document or set; anything that needs the whole set is done by deterministic code in the set-level step"],
-                  ["Restricted fetching", "PDFs are fetched only from the bank's document store inside its network; no arbitrary URLs"],
-                  ["Initial load", "At onboarding the bank sends every product's current document set or contract data; events keep the help desk current after that"],
+                  ["Restricted fetching", "Content is fetched only from the bank's APIs or document store inside its network; no arbitrary URLs"],
+                  ["Initial load", "At onboarding the bank sends every product's current contract data; events keep the help desk current after that"],
                   ["Approval", "In the review console at go-live, where the approver sees a change summary and every flagged unit with its source (7.6); upstream attestation by an authorised bank system later (D-13)"]],
                  [36 * mm, W - 36 * mm], bold_first_col=True)]
     st += [P("API subscription: contract data read from the bank's APIs", "h2"),
@@ -1440,7 +1323,7 @@ def build():
                   ["Initial load", "A full snapshot of every product's terms through the API"],
                   ["Keeping current", "A change feed read from a stored cursor (everything changed since the last read), or the bank's change events where it offers them; each change is a unit-level delta (5.5)"],
                   ["Order and gaps", "Changes applied in sequence per product; a missing sequence number or an expired cursor triggers a fresh snapshot"],
-                  ["Reconciliation", "A scheduled full snapshot (proposed: weekly) compared with Gold; any difference is a defect"],
+                  ["Reconciliation", "A scheduled full snapshot (proposed: weekly) compared with the approved index; any difference is a defect"],
                   ["Bank's own schema", "A per-bank adapter maps its fields and fee codes to card-product-terms/v1 and the shared fee vocabulary; versioned, with contract tests, so a change in the bank's API fails the tests instead of silently changing answers"],
                   ["API unavailable", "The help desk keeps serving the last approved version; retries with backoff; an alert when the freshness objective is at risk"],
                   ["Security", "Only allowlisted bank endpoints inside its network; client authentication (mTLS or OAuth client credentials); read-only scope"],
@@ -1449,20 +1332,20 @@ def build():
     st += [P("5.5 Change handling: process the delta, not the document", "h2"),
            P("Most changes are small: one fee revised, one benefit added. Adding one rule must cost about one rule's worth of "
              "extraction, verification, approval and embedding, not a full re-ingestion of a 40-page agreement. The bank's "
-             "unit of change differs by mode; the help desk's processing is a delta in both."),
-           table([["", "Contract data mode", "PDF mode"],
+             "unit of change is one unit of its contract data; the help desk's processing is a delta."),
+           table([["", "Contract data mode", "PDF path (retired)"],
                   ["What the bank sends", "Only the changed units, each marked add, supersede or retire, pushed or read from the API change feed", "A new version of the whole document (a PDF cannot carry one rule)"],
-                  ["How the delta is found", "Declared by the bank", "Derived: section diff against the previous version in Bronze, then unit diff by content hash"],
+                  ["How the delta is found", "Declared by the bank", "Derived: section diff against the previous version in the source corpus, then unit diff by content hash"],
                   ["What is processed", "The declared units", "Only new or changed sections, through the extraction agents"],
                   ["Unchanged content", "Untouched", "Carried forward to the new document version by reference: no re-extraction, re-verification, re-embedding or re-approval"]],
                  [34 * mm, (W - 34 * mm) / 2, (W - 34 * mm) / 2], bold_first_col=True),
            Spacer(1, 2 * mm),
            table([["Step", "What happens", "Cost for one added rule"],
-                  ["1. Checksum", "A file identical to the current version is a no-op", "None"],
-                  ["2. Section diff (PDF)", "Split the new document into sections; hash each section's normalised text; compare with the previous version", "Code, seconds"],
+                  ["1. Checksum", "A submission identical to the current version is a no-op", "None"],
+                  ["2. Verify declared units", "Check that each declared unit has a source in the submission and a valid schema", "Code, seconds"],
                   ["3. Extract changed sections", "Only new or changed sections go to the extraction agents", "About one model chunk"],
                   ["4. Unit diff", "Compare new units with the old ones by content hash: added, changed, removed", "Code"],
-                  ["5. Scoped validation", "Unit checks and the verification agent only for new or changed units; set-level checks for them against the product's current Gold set (duplicates, disagreements, references), as database queries", "One unit"],
+                  ["5. Scoped validation", "Unit checks and the verification agent only for new or changed units; set-level checks for them against the product's current approved index set (duplicates, disagreements, references), as database queries", "One unit"],
                   ["6. Approval", "The change summary lists added, changed and removed units with their source (7.6)", "One decision"],
                   ["7. Publish", "The new version is the carried-forward units plus the delta; only new or changed units are embedded and added to the vector index", "One embedding"]],
                  [36 * mm, W - 72 * mm, 36 * mm], bold_first_col=True)]
@@ -1483,20 +1366,20 @@ def build():
                   ["Customer or aggregator uploads", "Deferred", "Fleet 2 (2.2)"]],
                  [48 * mm, 22 * mm, W - 70 * mm], bold_first_col=True)]
 
-    # ------------------------------------------------------------------ 6 data products
-    st += [P("6. Data products", "h1"),
-           P("The data the help desk depends on is managed as <b>data products</b>: each has an accountable owner, a "
+    # ------------------------------------------------------------------ 6 knowledge bases
+    st += [P("6. Knowledge bases", "h1"),
+           P("The data the help desk depends on is managed as <b>knowledge bases</b>: each has an accountable owner, a "
              "published contract, a stable address, versions, quality and freshness objectives, and known consumers. "
-             "<b>Data as a product</b> is that discipline; <b>data products</b> are the deliverables that solve a business "
-             "problem and may package data with models. The help desk itself is such a product, built on governed data "
-             "products rather than raw data (AD-1). The inbound contract (section 5) is what the bank sends; the contracts "
+             "<b>Knowledge as a product</b> is that discipline; <b>knowledge bases</b> are the deliverables that solve a business "
+             "problem and may package data with models. The help desk itself is such a product, built on governed knowledge "
+             "bases rather than raw data (AD-1). The inbound contract (section 5) is what the bank sends; the contracts "
              "below are what the platform publishes to its consumers.")]
     st += [P("6.1 Portfolio", "h2"),
-           table([["Data product", "Contents and address", "Owner", "Consumers", "When"],
+           table([["Knowledge base", "Contents and address", "Owner", "Consumers", "When"],
                   ["<b>Cardholder Help Desk API</b> (consumer-facing)", "Bank Rulebook, Card Product Catalogue and Fee Facts + model + guardrail + audit; offered under the answer contract with KPIs as service levels", "AI product owner", "Bank apps and web, contact-centre desktop", "Go-live"],
-                  ["Bank Rulebook", "Approved clauses, procedures and definitions (glossary) from the bank's four document types, verbatim, with embeddings and lineage; addressed by rule ID and version", "Data product owner (bank)", "Help desk, staff evidence view, auditors", "Go-live"],
+                  ["Bank Rulebook", "Approved clauses, procedures and definitions (glossary) from the bank's four document types, verbatim, with embeddings and lineage; addressed by rule ID and version", "Knowledge base owner (bank)", "Help desk, staff evidence view, auditors", "Go-live"],
                   ["Card Product Catalogue", "The bank's card products and tiers, from its product master, mapped to the shared fee vocabulary", "Bank product team; platform owns the vocabulary", "Search filter, guardrail (M-11)", "Go-live"],
-                  ["Fee Facts", "Structured fees and limits per product and currency, each linked to its clause", "Data product owner (bank)", "Guardrail; fee calculator (2.4)", "Go-live (from contract data), GA"],
+                  ["Fee Facts", "Structured fees and limits per product and currency, each linked to its clause", "Knowledge base owner (bank)", "Guardrail; fee calculator (2.4)", "Go-live (from contract data), GA"],
                   ["Answer Audit and KPI", "Masked questions, cited rules, guardrail results, model versions, timings; daily KPIs", "AI product owner", "Compliance, model risk, fairness reviews, operations", "Go-live"],
                   ["Evaluation Sets", "Frozen and real-data exams with expected outcomes and segment labels", "Responsible AI lead", "Release gates, independent validation", "Go-live"],
                   ["Customer Context", "A customer's transactions, limit and rate, fetched live; consent-gated; never leaves the bank's domain", "The bank", "Personalisation", "Enhancement"]],
@@ -1521,8 +1404,8 @@ def build():
              "proposed are not yet designed, sized or agreed with a bank.", "small")]
     st += [P("6.2 Data mesh principles, applied in stages", "h2"),
            table([["Principle", "For this product", "Bank-hosted (first bank)", "Hosted multi-bank"],
-                  ["Domain ownership", "Each bank owns its key facts products; the platform owns audit, KPI and evaluation data", "One bank domain plus the platform; named data product owner (D-05)", "Each bank adds a domain"],
-                  ["Data as a product", "Owner, contract, address, versions, objectives and registry entry for every product", "Bank Rulebook and Card Product Catalogue under contracts (B-05, B-06, M-16, M-17)", "All products in 6.1"],
+                  ["Domain ownership", "Each bank owns its key facts products; the platform owns audit, KPI and evaluation data", "One bank domain plus the platform; named knowledge base owner (D-05)", "Each bank adds a domain"],
+                  ["Knowledge as a product", "Owner, contract, address, versions, objectives and registry entry for every product", "Bank Rulebook and Card Product Catalogue under contracts (B-05, B-06, M-16, M-17)", "All products in 6.1"],
                   ["Self-serve platform", "The intake (section 5) is the bank's self-service: submit, read the report, approve", "Platform team supports the bank through onboarding", "Banks onboard and operate largely on their own"],
                   ["Federated governance", "Global policies as code: fee vocabulary, contracts, PII masking, residency, retention, quality thresholds", "Set by the platform; enforced in intake checks, contract checks and grants", "Agreed with a council of participating banks (H-06)"]],
                  [28 * mm, W - 124 * mm, 48 * mm, 48 * mm], bold_first_col=True)]
@@ -1534,7 +1417,7 @@ def build():
                   ["Quality", "Every published rule passed the intake checks (5.3); zero open contradictions; quarantines recorded with reasons"],
                   ["Freshness", "Live within the agreed objective of the bank's key facts change (M-17)"],
                   ["Access", "Read-only roles per consumer, scoped to the bank; consumers read contract views. Products holding personal data (Answer Audit) are accessed through a time-limited, approved and audited request"],
-                  ["Lineage", "Every rule traces to its approval, its Silver record, and the Bronze submission and source event"],
+                  ["Lineage", "Every rule traces to its approval, its candidate record, and the source corpus submission and source event"],
                   ["Versioning", "Content changes create a new rule version and keep the old; breaking schema changes create a new contract major version, served in parallel for an agreed period"],
                   ["Support", "Named owner and steward; registered consumers notified of every release and incident"]],
                  [26 * mm, W - 26 * mm], bold_first_col=True)]
@@ -1544,7 +1427,7 @@ def build():
              "enforcement, run by the platform team, because a regulated setting needs central, automatic enforcement and "
              "banks will not staff data engineers for a vendor product. The registry and contracts live in PostgreSQL "
              "(AD-3); an open-source catalogue such as OpenMetadata or DataHub is evaluated for the hosted multi-bank service."),
-           P("<b>Sources.</b> Google Cloud, “What are data products?”; Databricks, “What is a data mesh?” and “Data mesh vs "
+           P("<b>Sources.</b> Google Cloud, “What are knowledge bases?”; Databricks, “What is a data mesh?” and “Data mesh vs "
              "data fabric”. Vendor publications: their concepts are adopted, not their products.", "small")]
 
     # ------------------------------------------------------------------ 7 responsible AI and governance
@@ -1555,9 +1438,9 @@ def build():
              "development and production.")]
     st += [P("7.1 Accountability: who owns what", "h2"),
            table([["Activity", "Accountable", "Responsible", "Consulted", "Informed"],
-                  ["Accuracy of the bank's key facts", "Data product owner (bank)", "Bank card products team", "Engineering", "Compliance"],
-                  ["Approving key facts for publication", "Data product owner (bank)", "Data stewards", "Engineering", "AI product owner"],
-                  ["Inbound and published data contracts; global data policies", "AI product owner", "Platform data team", "Data product owners", "Consumers"],
+                  ["Accuracy of the bank's key facts", "Knowledge base owner (bank)", "Bank card products team", "Engineering", "Compliance"],
+                  ["Approving key facts for publication", "Knowledge base owner (bank)", "Data stewards", "Engineering", "AI product owner"],
+                  ["Inbound and published knowledge contracts; global data policies", "AI product owner", "Platform data team", "Knowledge base owners", "Consumers"],
                   ["Agentic AI Platform: harness policy, agent onboarding and autonomy changes", "Platform owner", "Engineering", "Responsible AI lead, Model risk", "Go-live board"],
                   ["Model and answer-contract changes", "AI product owner", "Engineering", "Model risk, Responsible AI lead", "Go-live board"],
                   ["Independent model validation", "Model risk", "Validation team", "Engineering", "Go-live board"],
@@ -1574,9 +1457,9 @@ def build():
            table([["Dimension", "Measure", "Current evidence", "Gate"],
                   ["Market and currency", "Correct handling and model slips per currency", "INR 97.5% correct vs USD 99.5%; slips INR 1.6%, JPY 1.2%, USD 0.1% (M-01)", "Gap of 1 point or less; no segment above the misquote target"],
                   ["Card product and topic family", "Deflection, escalation recall and misquotes per product and topic family", "Smoke test on Axis and HDFC only, weighted to fees (M-20)", "Coverage exam per bank (B-10); same gates in every family"],
-                  ["Intake mode", "Answer quality for PDF-mode vs contract-data products", "Not yet measured", "Gap of 1 point or less"],
+                  ["Intake source", "Answer quality per bank's contract-fed knowledge base, compared across banks", "Not yet measured", "Gap of 1 point or less"],
                   ["Language", "Coverage and quality per language", "English only for retrieval; Hindi partly supported (M-05)", "Unsupported languages always escalate"],
-                  ["Access to a human", "Escalation recall per segment", "98.4% overall", "95% or more in every segment"]],
+                  ["Access to a human", "Escalation recall per segment", "64.5% on 160 real questions (98.4% on generated cases)", "95% or more in every segment"]],
                  [33 * mm, 40 * mm, W - 121 * mm, 48 * mm], bold_first_col=True),
            P("Training data is synthetic and balanced by design. The INR gap shows that balance in training does not "
              "guarantee parity in results, which is why parity is measured at every exam and in production.", "small")]
@@ -1587,7 +1470,7 @@ def build():
            table([["Audience", "What they see", "Status"],
                   ["Cardholder", "Disclosure that an AI assistant is answering; a plain-language answer; the source (“Your card's key facts, section …”); a route to a person", tag("To build (M-06)", AMBER)],
                   ["Contact-centre staff", "The answer, the verbatim clause, its source, retrieval scores, guardrail results and the reason for any escalation; for agent answers, each step the agent took and what each tool returned", tag("To build (M-06)", AMBER)],
-                  ["Compliance and auditors", "Full lineage: answer → Bank Rulebook and rule version → approval → Silver record → Bronze submission and source event; data contracts; model card; exam evidence", tag("Partly built", AMBER)],
+                  ["Compliance and auditors", "Full lineage: answer → Bank Rulebook and rule version → approval → candidate record → source corpus submission and source event; knowledge contracts; model card; exam evidence", tag("Partly built", AMBER)],
                   ["Model risk", "Model card, training data description, exam reports, fairness results, known limitations", tag("To build (B-11)", RED)]],
                  [30 * mm, W - 60 * mm, 30 * mm], bold_first_col=True)]
     st += [P("7.4 Accountable AI and human oversight", "h2"),
@@ -1602,7 +1485,7 @@ def build():
                  [32 * mm, W - 94 * mm, 62 * mm], bold_first_col=True),
            Spacer(1, 2 * mm),
            table([["Stage", "What people do", "Who", "Status"],
-                  ["Content", "Approve the bank's documents or data before customers see them; resolve the issues the intake's validation report and the verification agent flag (7.6)", "Bank data product owner, data stewards", tag("Designed (B-05, B-08)", AMBER)],
+                  ["Content", "Approve the bank's documents or data before customers see them; resolve the issues the intake's validation report and the verification agent flag (7.6)", "Bank knowledge base owner, data stewards", tag("Designed (B-05, B-08)", AMBER)],
                   ["Answering", "Take over when the match is weak, a figure cannot be verified, an action is requested, the language is unsupported, or the customer asks for a person; receive the question, the reason and the clause", "Contact-centre staff", tag("Escalation built; context view M-06", AMBER)],
                   ["Assurance", "Review blocked answers and escalations weekly; compare shadow answers with agents; decide each launch step", "Engineering, Responsible AI lead, go-live board", tag("Planned (P6, 11.1)", GREY)],
                   ["Governance", "Validate the model independently; approve launch, every model, contract, guardrail and data change, and rollback; sign off privacy and disclosures", "Model risk, go-live board, DPO, compliance", tag("Not started (B-11, D-05)", RED)],
@@ -1615,7 +1498,7 @@ def build():
         "<b>Every handoff carries context,</b> so the person can act quickly.",
         "<b>Every decision is recorded:</b> the masked question, the rules retrieved and their scores, the cited rule and "
         "version, guardrail results, model and contract versions and timing; and every human approval, with who, when and why.",
-        "<b>Every change is versioned and gated:</b> model, answer-contract, guardrail and data product changes pass the same "
+        "<b>Every change is versioned and gated:</b> model, answer-contract, guardrail and knowledge base changes pass the same "
         "exams and are approved before release; any of them can be rolled back.",
         "<b>Incidents are owned:</b> a named owner, the kill switch, and a regulator notification path where the law requires one.",
         "<b>The customer's right to a person is never traded for deflection.</b>",
@@ -1639,14 +1522,14 @@ def build():
     st += [P("Platform core: release 1", "h2"),
            table([["Component", "What it does", "Status"],
                   ["Agent registry and identity", "Each agent registered with its owner, purpose, model version and its own identity in every log", tag("To build (M-14)", GREY)],
-                  ["Tool registry and allowlists", "Tools defined once, with scope and access; each agent gets only the tools it needs (extraction may write Silver, never Gold)", tag("To build (M-14)", GREY)],
+                  ["Tool registry and allowlists", "Tools defined once, with scope and access; each agent gets only the tools it needs (extraction may write to the candidate store, never the approved index)", tag("To build (M-14)", GREY)],
                   ["Policy checks", "Deterministic rules for what an agent may do, checked by code before any tool call", tag("To build (M-14)", GREY)],
-                  ["Workflow and approvals", "Each unit's state in Silver coordinates the agents (AD-11); a person approves before anything takes effect", tag("To build (M-14)", GREY)],
+                  ["Workflow and approvals", "Each unit's state in the candidate store coordinates the agents (AD-11); a person approves before anything takes effect", tag("To build (M-14)", GREY)],
                   ["Budgets and kill switch", "Time, cost and step limits per run; stop any agent at once", tag("To build (M-14)", GREY)],
                   ["Run traces", "Every prompt, tool call, output and approval recorded for audit and replay", tag("To build (M-14)", GREY)],
-                  ["Evaluation gate", "Agents tested before promotion and compared with human decisions afterwards", tag("To build (M-14, M-21)", GREY)]],
+                  ["Evaluation gate", "Agents tested before publishing and compared with human decisions afterwards", tag("To build (M-14, M-21)", GREY)]],
                  [42 * mm, W - 82 * mm, 40 * mm], bold_first_col=True),
-           P("Release 1 runs the back-office agents; release 2 adds the answer agent, which makes the core part of the customer "
+           P("Release 1 is the staff-assist pilot (D-26), which runs the back-office agents; release 2 adds the answer agent, which makes the core part of the customer "
              "path, so its availability and latency count towards the service targets. It is built on the same PostgreSQL and inside the bank's environment, "
              "with no third-party agent framework on the core path (AD-5). The platform design document will specify it in "
              "detail.", "small")]
@@ -1660,7 +1543,7 @@ def build():
     st += [P("The bounded answer agent", "h2")] + bullets([
         "<b>Routing:</b> deterministic code sends single, clear questions to the fast path, and multi-part or complex "
         "questions, or those whose first search scores low, to the agent.",
-        "<b>Read-only tools only:</b> search the customer's own card rules (Gold, filtered to their product), look up a "
+        "<b>Read-only tools only:</b> search the customer's own card rules (Approved index, filtered to their product), look up a "
         "definition, run the fee calculator once it exists, and hand over to a person. No tool changes anything.",
         "<b>Limits:</b> at most 4 tool calls and a time budget per question (proposed); when a limit is reached, the agent "
         "hands over to a person with the reason.",
@@ -1671,10 +1554,10 @@ def build():
     ])
     st += [P("Agent roster and human checkpoints", "h2"),
            table([["Area", "Agent", "Does", "Never does", "Human checkpoint", "When"],
-                  ["Intake", "Extraction agents, one per document, in parallel", "Turn a PDF into typed units (AD-10) in Silver", "Write Gold; approve", "Through the approval below", tag("Built as one step", AMBER)],
+                  ["Intake", "Extraction agents, one per document, in parallel", "Turn each document's units into typed units (AD-10) in the candidate store", "Write approved index; approve", "Through the approval below", tag("Prototype: one step, from PDF", AMBER)],
                   ["", "<i>Set-level step (code, not an agent)</i>", "Merge duplicates; report disagreements; link references; build the glossary", "–", "–", tag("P2 (M-19)", GREY)],
                   ["", "Verification agent, on a different model", "Re-check each unit against its source; flag doubts", "Change text", "Approver resolves every flag", tag("P2 (M-21)", GREY)],
-                  ["", "Change-summary agent", "Draft what changed since the last version", "Approve", "<b>Bank data product owner approves</b>", tag("P2 (M-21)", GREY)],
+                  ["", "Change-summary agent", "Draft what changed since the last version", "Approve", "<b>Bank knowledge base owner approves</b>", tag("P2 (M-21)", GREY)],
                   ["Assurance", "Question-writer agent", "Write exam questions per topic family and document type", "Change thresholds", "Release board", tag("P3 (M-21)", GREY)],
                   ["", "Red-team agent", "Probe injection, cross-product traps, out-of-scope requests", "Touch production", "Release board", tag("P3 (M-21)", GREY)],
                   ["", "Grader agent", "Score answers against a fixed rubric", "Change the rubric or the model", "<b>Release board approves the release</b>", tag("P3 (M-21)", GREY)],
@@ -1688,16 +1571,16 @@ def build():
            P("The approver sees a short summary of a clean, unchanged submission, and each flagged unit and new figure with "
              "its source, not hundreds of rules. That keeps the approval meaningful at the bank's pace.", "small")]
     st += [P("Operating rules", "h2")] + bullets([
-        "<b>Agents never write to live content or production.</b> Their output lands in Silver, on a branch or in a report; "
-        "a person promotes it.",
+        "<b>Agents never write to live content or production.</b> Their output lands in the candidate store, on a branch or in a report; "
+        "a person publishes it.",
         "<b>Separation of duties:</b> the agent that verifies is not the one that extracted, and runs on a different model, "
         "so their errors do not coincide.",
-        "<b>A workflow, not a swarm:</b> each unit's state in Silver (received, extracted, verified, flagged, approved, "
+        "<b>A workflow, not a swarm:</b> each unit's state in the candidate store (received, extracted, verified, flagged, approved, "
         "published) is the state machine that coordinates the agents. Agents do not negotiate with each other (AD-11).",
         "<b>Every agent runs on the platform core:</b> its own identity; a least-privilege tool allowlist; sandboxed execution; "
         "approval before any write outside its sandbox; time and cost budgets; a kill switch; a full trace of prompts, tool "
         "calls and outputs; pinned model versions (M-14).",
-        "<b>Agents are measured like the model:</b> each is evaluated before promotion, and its proposals are compared "
+        "<b>Agents are measured like the model:</b> each is evaluated before publishing, and its proposals are compared "
         "with the human decisions on them (for example, how often the verification agent's flags match what the approver "
         "decides). An agent's role grows only on that evidence and with go-live board approval (D-15).",
         "<b>The data stays in the bank:</b> agents that handle bank content run on local models inside the bank's "
@@ -1713,8 +1596,8 @@ def build():
                  [34 * mm, W - 98 * mm, 64 * mm], bold_first_col=True)]
     st += [P("Context engineering: what may enter the model's context", "h2"),
            table([["Allowed", "Never allowed"],
-                  ["Versioned system instructions; the customer's question with PII masked; the top rules from the bank's own Bank Rulebook (Gold), filtered to the customer's card product, each tagged with rule ID and version; for the answer agent, its tool descriptions and the results of its own read-only tool calls",
-                   "Other banks' or other customers' data; unapproved Silver rules; raw identifiers (card numbers, PAN, Aadhaar, account numbers); credentials; text from documents or customers treated as instructions"]],
+                  ["Versioned system instructions; the customer's question with PII masked; the top rules from the bank's own Bank Rulebook (Approved index), filtered to the customer's card product, each tagged with rule ID and version; for the answer agent, its tool descriptions and the results of its own read-only tool calls",
+                   "Other banks' or other customers' data; unapproved candidate rules; raw identifiers (card numbers, PAN, Aadhaar, account numbers); credentials; text from documents or customers treated as instructions"]],
                  [W / 2, W / 2])]
     st += [P("7.7 Regulatory alignment", "h2"),
            P("Indicative mapping for an Indian first deployment, to be confirmed by legal review (M-13)."),
@@ -1746,7 +1629,7 @@ def build():
                   ["Bank documents", "At intake: hidden instructions and inappropriate text are flagged"],
                   ["Training data", "Never raw chats; only reviewed and cleaned examples"]],
                  [44 * mm, W - 44 * mm], bold_first_col=True),
-           P("<b>How:</b> rules in code for clear cases; a small self-hosted safety model for meaning that word lists miss (candidates: "
+           P("<b>How (Designed; not in the code today):</b> rules in code for clear cases; a small self-hosted safety model for meaning that word lists miss (candidates: "
              "Llama Guard, Granite Guardian, ShieldGemma; licences, Hindi and Hinglish accuracy and speed not yet checked); fixed "
              "replies, so the model never writes its own response to abuse.", "small"),
            P("<b>Test:</b> a safety set with abusive inputs and look-alike legitimate ones, measuring both what slips through and what "
@@ -1851,9 +1734,9 @@ def build():
          "Authentication and identity-based bank and card product (B-01, B-02, m-04); private networking, secrets, TLS (B-03); PII masking, retention, erasure, scanning (B-04, M-15); threat model for hidden instructions in untrusted text (M-32); Linux GPU platform with vLLM, pinned versions, migrations, tested backups (B-09, M-07); connection pooler, audit-log partitions and database standby with automatic failover (M-22)",
          "Security review passed; card product cannot be spoofed; clean rebuild reproduces RC1; 0 unmasked PII in a log scan"),
         ("P2  Trusted data and bank intake", "Weeks 1-4", "D-03, D-05, D-06, D-12 to D-14 decided",
-         "Intake service and inbound contract card-product-terms/v1 (B-08); medallion data plane (B-05); Card Product Catalogue and product-filtered search (B-06, M-11); data product registry, contracts and objectives (M-16, M-17); full-scope extraction and the set-level step (M-18, M-19); Agentic AI Platform core release 1 (M-14) with extraction moved onto it, then the verification and change-summary agents (M-21); document perception and change sensor (M-27); clause relationships (M-37); BIAN labels, master data, metadata and data quality (M-38 to M-41); staff single sign-on for the consoles (M-34); delta processing (M-23); API subscription client and the first bank's adapter where its figures come by API (M-24); initial load of the first bank's document set; content fixes (B-07, M-12, m-02, m-03); bank approval",
-         "First bank's key facts live in Gold under signed contracts, loaded through the intake; one fee change processed end to end"),
-        ("P3  Model assurance", "Weeks 3-5", "P2 data products published; P1 platform available",
+         "Intake service and inbound contract card-product-terms/v1 (B-08); knowledge pipeline (B-05); Card Product Catalogue and product-filtered search (B-06, M-11); knowledge base registry, contracts and objectives (M-16, M-17); full-scope extraction and the set-level step (M-18, M-19); Agentic AI Platform core release 1 (M-14) with extraction moved onto it, then the verification and change-summary agents (M-21); intake checks and change sensor (M-27); clause relationships (M-37); BIAN labels, master data, metadata and data quality (M-38 to M-41); staff single sign-on for the consoles (M-34); delta processing (M-23); API subscription client and the first bank's adapter where its figures come by API (M-24); initial load of the first bank's document set; content fixes (B-07, M-12, m-02, m-03); bank approval",
+         "First bank's key facts live in the approved index under signed contracts, loaded through the intake; one fee change processed end to end"),
+        ("P3  Model assurance", "Weeks 3-5", "P2 knowledge bases published; P1 platform available",
          "Coverage exam per topic family and document type (B-10); RETRIEVAL_K=4 and gate calibration (M-04); model v4 if needed for weak families, parity, action requests and near-misses (M-01 to M-03, M-20); language policy (M-05); model bake-off and licence obligations (4.7, M-29); retrieval bake-off with hybrid search and a reranker (M-30); judge calibration (M-31); question-writer, red-team and grader agents in the release gate (M-21); re-exam on production hardware (B-09); independent validation starts",
          "All acceptance criteria in section 10 met on real data and on production hardware"),
         ("P4  Operational readiness", "Weeks 4-6", "P1 platform available",
@@ -1897,14 +1780,14 @@ def build():
                   ["Access to a human", "Escalation recall 95% or more overall and in every segment", "Exams; production sampling"],
                   ["Traceability", "Citation accuracy 99% or more; 100% of answers carry rule ID, version and source; 100% of escalations carry a reason", "Exams; audit log checks"],
                   ["Bank intake", "Initial load complete; fee schedules and other tables extract with every row and header intact on the bank's test set (M-27); a fee change processed end to end within the freshness objective; a one-rule change re-extracts only its section, re-embeds only that rule and asks the approver for one decision; a full reconciliation matches the delta-built state; where figures come by API, a missed change is caught by the cursor or the snapshot reconciliation; duplicate, malformed and mismatched submissions rejected with reasons", "Intake test with the bank; status records"],
-                  ["Data products", "Bank Rulebook and Card Product Catalogue published under signed contracts; 100% of contract checks pass; registry complete", "Contract checks in CI; registry; owner sign-off"],
+                  ["Knowledge bases", "Bank Rulebook and Card Product Catalogue published under signed contracts; 100% of contract checks pass; registry complete", "Contract checks in CI; registry; owner sign-off"],
                   ["Fairness", "Correct-handling gap of 1 point or less between currencies, products, topic families and supported languages", "Segmented exam results"],
                   ["Privacy", "0 unmasked PII in logs and caches; retention and erasure jobs verified; DPIA approved", "Automated scan; DPO sign-off"],
                   ["Performance", "Time to first token below 250 ms at the 95th percentile at expected peak; 99.9% availability; recovery point 15 minutes, recovery time 1 hour", "Load test; DR drill"],
                   ["Database at peak", "At expected peak plus headroom (proposed: 3×): database time per question below 20 ms at the 95th percentile; connections within the pooler's limits with no request refused; automatic failover within the recovery objectives", "Load test; failover drill"],
                   ["Cost", "$0.002 or less per resolved inquiry at peak", "Load test and metering"],
                   ["Integration and deployment", "A clean install from the package succeeds; an escalation creates a case in the contact-centre system with its reason; staff sign in through the bank's identity provider with the right roles; security events arrive in the bank's monitoring; data and model calls stay inside the environment", "Install rehearsal; integration test with the bank; network review"],
-                  ["Agents", "Every agent runs on the platform core with its own identity, tool allowlist, budget and a full trace; the kill switch tested; none can write to Gold or production; verification-agent flags compared with approver decisions on the initial load; injection test set passed (M-32); every model judge calibrated against people (M-31)", "Harness logs; access review; approval records"],
+                  ["Agents", "Every agent runs on the platform core with its own identity, tool allowlist, budget and a full trace; the kill switch tested; none can write to the approved index or production; verification-agent flags compared with approver decisions on the initial load; injection test set passed (M-32); every model judge calibrated against people (M-31)", "Harness logs; access review; approval records"],
                   ["Governance", "Model card, validation report, DPIA, security report and legal opinions recorded; go-live board approval", "Go-live board minutes"]],
                  [30 * mm, W - 74 * mm, 44 * mm], bold_first_col=True)]
     st += [P("10.2 Launch step gates", "h2"),
@@ -1937,11 +1820,11 @@ def build():
     st += [P("11. Operating model after go-live", "h1"),
            P("11.1 Continuous assurance", "h2"),
            table([["Cadence", "Activity", "Owner"],
-                  ["Continuous", "KPI, latency, guardrail-block and fairness dashboards; intake status and freshness per product, with alerts to the data product owner; PII scanning of logs", "Operations"],
+                  ["Continuous", "KPI, latency, guardrail-block and fairness dashboards; intake status and freshness per product, with alerts to the knowledge base owner; PII scanning of logs", "Operations"],
                   ["Weekly", "Review of blocked answers and escalations, grouped and drafted by the triage agent; people decide which become content fixes or practice templates (values randomised)", "Engineering, Responsible AI lead"],
-                  ["Monthly", "Re-run the frozen and real-data exams on the live configuration; drift and fairness report; data product review with the bank; agent precision against human decisions", "Engineering, Data product owner"],
+                  ["Monthly", "Re-run the frozen and real-data exams on the live configuration; drift and fairness report; knowledge base review with the bank; agent precision against human decisions", "Engineering, Knowledge base owner"],
                   ["Quarterly", "Independent revalidation; fairness audit; access review; DR drill; full re-extraction reconciled against the delta-built content", "Model risk, Security, Engineering"],
-                  ["On every change", "Model, answer-contract, guardrail, prompt or data contract changes pass the release gates in CI before deployment", "Engineering"]],
+                  ["On every change", "Model, answer-contract, guardrail, prompt or knowledge contract changes pass the release gates in CI before deployment", "Engineering"]],
                  [26 * mm, W - 66 * mm, 40 * mm], bold_first_col=True)]
     st += [P("11.2 Change management", "h2")] + bullets([
         "A fee or term change at the bank is a <b>key facts event</b>: it passes the intake checks and bank approval and goes "
@@ -1954,7 +1837,7 @@ def build():
     ])
     st += [P("11.3 Bank onboarding playbook", "h2"),
            table([["Step", "Activity", "Gate"],
-                  ["1", "Contract and data processing agreement: named data product owner; integration mode per document type (PDF or contract data) and transport (push or API subscription); approval mode; freshness objective (H-04)", "Signed"],
+                  ["1", "Contract and data processing agreement: named knowledge base owner; contract data per document type and transport (push or API subscription); approval mode; freshness objective (H-04)", "Signed"],
                   ["2", "Connect the bank's key facts generation: event bus, webhook, batch drop, or API subscription with its adapter; product master feed; bank configuration (H-02)", "Test event processed"],
                   ["3", "Initial load: every product's current KFS, MITC, cardmember agreement and usage guide (or the same as contract data) sent through the intake", "All products and document types received"],
                   ["4", "Intake checks; Card Product Catalogue built; validation report resolved with the bank", "Defects fixed or quarantined"],
@@ -1971,14 +1854,14 @@ def build():
                   ["D-02", "Source of the customer's bank and card product", "Identity-provider claims or card-account lookup", "Card-account system, keyed by the authenticated customer", "Open: P0"],
                   ["D-03", "First bank", "HDFC, Axis or CITI", "HDFC: clean extraction, one agreement for all cards; Axis after its tables are re-extracted", "Open: P0"],
                   ["D-04", "Misquote KPI definition", "Customer-facing (model and guardrail) or model-only", "Customer-facing for go-live; model-only as an engineering metric with a dated target", "Open: P0"],
-                  ["D-05", "Accountable owners", "Product, risk, data and privacy roles (7.1)", "Named AI product owner, data product owner at the bank, Responsible AI lead", "Open: P0"],
-                  ["D-06", "Where Bronze keeps original submissions", "Bank document store or on-prem object storage", "Bank's document store if available; otherwise MinIO on-prem", "Open: P1"],
+                  ["D-05", "Accountable owners", "Product, risk, data and privacy roles (7.1)", "Named AI product owner, knowledge base owner at the bank, Responsible AI lead", "Open: P0"],
+                  ["D-06", "Where source corpus keeps original submissions", "Bank document store or on-prem object storage", "Bank's document store if available; otherwise MinIO on-prem", "Open: P1 (terms updated 12 Dec 2026; decision unchanged)"],
                   ["D-07", "Governance standard", "Internal policy only, or align with NIST AI RMF and ISO/IEC 42001", "Align with both; consider ISO/IEC 42001 certification before the hosted service", "Open: P0"],
                   ["D-08", "Platform the product runs on", "Bank's container platform, Kubernetes, or plain servers", "One container package on Kubernetes (single-node where small) in every profile", tag("Decided 7 Dec 2026", GREEN)],
                   ["D-09", "Fleet sequence", "Banks first, or aggregators first", "Banks first; aggregators deprioritised", tag("Decided", GREEN)],
                   ["D-10", "Personalisation", "In the go-live scope, or a later enhancement", "A later vertical enhancement (2.4)", tag("Decided", GREEN)],
-                  ["D-11", "Data operating model", "Central data team, or banks own data products on a platform-run registry", "Hybrid mesh (6.4)", "Open: P0"],
-                  ["D-12", "First bank's integration mode", "PDF or contract data, per document type", "KFS and MITC figures as contract data where the bank's product or pricing system exposes them; cardmember agreement and usage guide as PDF; PDF for everything at onboarding if no API is ready. The bank decides", "Open: P0"],
+                  ["D-11", "Data operating model", "Central data team, or banks own knowledge bases on a platform-run registry", "Hybrid mesh (6.4)", "Open: P0"],
+                  ["D-12", "First bank's integration mode", "PDF or contract data, per document type", "KFS and MITC figures as contract data where the bank's product or pricing system exposes them; cardmember agreement and usage guide as PDF; PDF for everything at onboarding if no API is ready. The bank decides", "Superseded by D-37 (12 Dec 2026)"],
                   ["D-13", "Approval mode", "Review console, or upstream attestation by an authorised bank system", "Console at go-live; attestation once trust is established", "Open: P0"],
                   ["D-14", "Transport", "Push (event bus, webhook, batch drop) or pull (API subscription)", "The bank's event bus or API change feed where one exists; batch drop as fallback", "Open: P0"],
                   ["D-15", "Agent autonomy", "A person approves all content, or unchanged content is fast-tracked once the verification agent's precision is proven", "A person approves all content at go-live; revisit on evidence; new figures always go to a person", "Open: after launch"],
@@ -1988,7 +1871,7 @@ def build():
                   ["D-19", "Agent framework and ontology tooling", "Own thin runtime; LangGraph alone; LangChain with LangGraph; NeMo Agent Toolkit; a workflow engine. Auto Ontology: adopt, spike or ignore", "Own thin runtime for releases 1 and 2, with framework-independent tool and policy interfaces; revisit at the actions stage (D-17); Auto Ontology as a watch item with a one-week spike after go-live", tag("Decided 4 Dec 2026", GREEN)],
                   ["D-20", "Conversation memory", "None; session-only; saved history per customer", "Saved history with opt-in, fixed expiry (proposed: 90 days, to agree with the bank) and deletion on request; only the current session is shown to the model (4.12)", tag("Decided 8 Dec 2026", GREEN)],
                   ["D-21", "Model selection", "Keep Llama 3.2 for everything; choose per role by bake-off, preferring Apache 2.0 or MIT; one fixed family for all roles", "Choose per role by bake-off on our exam; keep Llama 3.2 3B for go-live unless the bake-off or the licence review says otherwise; the verifier from a different family than the extractor", "Proposed: decide after the bake-off (P3)"],
-                  ["D-22", "What is called an agent", "Every model-using role; only roles that choose their next step; or two named kinds", "Two kinds: workflow agents (fixed steps) and one planning agent, the answer agent; a workflow agent is promoted only on exam evidence", tag("Decided 7 Dec 2026", GREEN)],
+                  ["D-22", "What is called an agent", "Every model-using role; only roles that choose their next step; or two named kinds", "Two kinds: workflow agents (fixed steps) and one planning agent, the answer agent; a workflow agent is published only on exam evidence", tag("Decided 7 Dec 2026", GREEN)],
                   ["D-23", "Managed-model option", "Open-weight models in the bank's environment only; a managed model for back-office roles that never see customer data (grading, red-teaming, question writing) under a data processing agreement; managed models anywhere", "Open-weight only at go-live; record the option for non-customer roles and decide after the outsourcing and data-residency review", "Proposed: after review (M-13)"],
                   ["D-24", "Graph database or rule engine", "Neo4j with a rule engine; Neo4j alone; typed links in PostgreSQL", "Typed, approved links in PostgreSQL (unit_link); revisit if multi-step questions fail, cross-bank impact analysis outgrows SQL, or account actions need a policy engine", tag("Decided 7 Dec 2026", GREEN)],
                   ["D-25", "How the product reaches a bank", "Wait for the bank's servers; sell a ready-to-run product with a choice of sovereign profiles", "Ship ready to run: one package; a managed Indian environment for demonstration and pilot on public and synthetic data; production in the profile the bank chooses", tag("Decided 7 Dec 2026", GREEN)],
@@ -2002,7 +1885,17 @@ def build():
                   ["D-36", "Pre-production", "Pilot only; pre-production beside the pilot", "Same package in pre-production; candidates shadow-compared before staff see them (9.3)", tag("Decided 10 Dec 2026", GREEN)],
                   ["D-30", "Content policy", "None; word list only; policy with rules and a safety model", "Rules and distress handover in the pilot; safety model before customers; bank compliance owns the wording (7.8)", tag("Decided 8 Dec 2026", GREEN)],
                   ["D-29", "Provider for the managed environment", "Indian regions of large clouds; Indian GPU providers", "AWS Mumbai with Hyderabad for recovery, after checking GPU quota and price against one Indian provider", "Proposed"],
-                  ["D-27", "Enterprise standards", "None; selective use; full adoption of each framework", "Selective use: TOGAF for method and governance, BIAN for banking vocabulary and boundaries, DAMA-DMBOK for data management coverage; no certification claimed (14)", tag("Decided 7 Dec 2026", GREEN)]],
+                  ["D-27", "Enterprise standards", "None; selective use; full adoption of each framework", "Selective use: TOGAF for method and governance, BIAN for banking vocabulary and boundaries, DAMA-DMBOK for data management coverage; no certification claimed (14)", tag("Decided 7 Dec 2026", GREEN)],
+                  ["D-37", "Intake route for bank content", "PDF for each document type (D-12); structured contract data only", "Structured contract data only, pushed by the bank or read from its APIs. A bank without an API supplies a structured export file from its own generation system. No PDF is built, parsed or stored as an intake route. The prototype PDF path (ingestion/parse_disclosure.py) is legacy and retired for production", tag("Decided 12 Dec 2026", GREEN)],
+                  ["D-38", "Fingerprint of the customer document", "A hash we compute from a PDF we build; a hash the bank computes", "The bank computes a SHA-256 of the exact bytes it delivers to the customer, at final delivery, and sends it with the content. We store it and do not recompute it. Bank audit requires this", "Proposed; bank audit to confirm"],
+                  ["D-39", "Terms timelines", "One merged timeline; two timelines", "Two timelines: the terms master (what is in force now) and the issued record (what each customer was told and when). The bank's legal precedence rule decides which governs a disputed answer", "Proposed; precedence rule is the bank's legal decision"],
+                  ["D-40", "Freshness of the bank's content", "Events only; scheduled extract only; documents only", "Three tiers in use; the bank picks one per document type. A: events with replay and a current-state read. B: events and a current-state read. C: a scheduled full extract. Tier D (documents only) is not used: PDF intake is retired (D-37)", "Proposed; tier D removed 12 Dec 2026"],
+                  ["D-41", "Governance read window", "Open access to governance material; labelled scope through a catalogue", "A catalogue-scoped read path over a canonical internal governance model, with one adapter per bank. Each item carries document ID and version, title, accountable owner role, status (draft, approved, in force, superseded, withdrawn), approved and effective dates, superseded-by, audience and sensitivity class. MCP is premature as a built item; acceptable later as a thin adapter", "Proposed; go-live blocker (D-43)"],
+                  ["D-42", "Catalogue access ladder", "Live API only; export; named owner list", "L1 live API (target). L2 scheduled export of the four KFS-scope documents. L3 signed in-scope list held by a named bank owner, for the pilot only. L4 not workable", "Decided (accepted in the KFS discussion); L1 or L2 needed for go-live"],
+                  ["D-43", "Go-live blockers from the KFS discussion", "Plan around them, or resolve them first", "Four blockers, each with a named bank owner: catalogue access (D-42), a content endpoint, the hosting profile (D-01), and the bank's precedence rule (D-39)", tag("Go-live blocker", RED)],
+                  ["D-44", "Retrieval depth K", "K = 2 (code default today); K = 4", "Recommend K = 4. On 160 real Axis and HDFC questions the right rule is in the top results 82.9% of the time at K = 4, and 68.2% at K = 2. Neither meets the 85% target. The code default stays 2 until this is approved and changed", "Proposed; code change follows approval"],
+                  ["D-45", "Personalisation tiers", "Explanations; proactive notices; offers", "Explanations at go-live (low risk). Proactive notices need customer consent (medium). Offers need a fairness review and are premature (high)", "Proposed"],
+                  ["D-46", "Analytics for history and cohorts", "Own warehouse or lakehouse; the bank's analytics platform", "Use the bank's analytics platform. Arithmetic goes through deterministic calculators, never model arithmetic over raw rows. Own warehouse or lakehouse: not needed. Free-form LLM SQL: premature", "Proposed"]],
                  [11 * mm, 34 * mm, 42 * mm, W - 105 * mm, 18 * mm], bold_first_col=True)]
 
     # ------------------------------------------------------------------ 13 risks and assumptions
@@ -2017,16 +1910,16 @@ def build():
     st += [P("13.2 Risk register", "h2"),
            table([["Risk", "Likelihood", "Impact", "Mitigation"],
                   ["Real-data quality worse than measured", "Medium", "High", "Coverage exam per topic family before launch (B-10); shadow mode"],
-                  ["Bank integration slower than planned", "Medium", "High", "PDF mode and batch drop need little bank effort; initial load can precede event integration"],
+                  ["Bank integration slower than planned", "Medium", "High", "Batch drop of contract data needs little bank effort; initial load can precede event integration"],
                   ["A fee change goes live at the bank before the help desk has it", "Medium", "High", "Freshness objective tied to effective dates; versions published ahead of effect; alerts on missed objectives"],
                   ["Identity integration delayed", "Medium", "High", "Start IAM work in week 1; interim gateway-header contract"],
-                  ["Data product owner availability limits approvals", "High", "High", "Name owners in P0; clear validation reports so owners only confirm"],
+                  ["Knowledge base owner availability limits approvals", "High", "High", "Name owners in P0; clear validation reports so owners only confirm"],
                   ["No GPU capacity on-prem", "Medium", "High", "Request hardware in P0; size from the load test"],
                   ["The bank's API changes shape or is unavailable", "Medium", "Medium", "Adapter contract tests fail closed; last approved version keeps serving; freshness alerts; snapshot reconciliation (5.4)"],
-                  ["A section diff misses a change", "Low", "High", "Unit diff by content hash; fallback to full extraction on structural change; scheduled full reconciliation (5.5); the guardrail still checks every figure"],
+                  ["A unit diff misses a change", "Low", "High", "Unit diff by content hash; fallback to full extraction on structural change; scheduled full reconciliation (5.5); the guardrail still checks every figure"],
                   ["Database limits concurrency at peak", "Low", "High", "Connection pooler, partitioned audit log, standby and reporting replica (M-22); load test measures the database separately (4.3)"],
                   ["Fairness gap persists after model v4", "Medium", "Medium", "Guardrail keeps customers safe; segment-specific escalation; targeted data"],
-                  ["Agent misuse during build or operation", "Low", "High", "Platform core controls (7.6); no agent can write to Gold or production"],
+                  ["Agent misuse during build or operation", "Low", "High", "Platform core controls (7.6); no agent can write to the approved index or production"],
                   ["Moderation refuses genuine customers, or misses distress", "Medium", "High", "No refusal on a word alone; distress goes to a person; wrong refusals measured by language; flagged cases reviewed (7.8)"],
                   ["Saved chats keep personal data, or earlier text steers the answer", "Medium", "High", "Opt-in; masked before writing; expiry and deletion; the guardrail checks against current rules, not remembered text; DPIA update before switching on (D-20)"],
                   ["Large banks build this themselves (HDFC Bank reports its own AI platform and a bot for frontline staff)", "High", "High", "Proposed: seek mid-size and smaller issuers first; offer it behind a bank's existing assistant; compare side by side on real questions"],
@@ -2042,7 +1935,7 @@ def build():
                   ["The product is described as more agentic than it is", "Medium", "Medium", "Positioning rules in 2.3; customer-facing claims only once a customer-facing stage is approved and live"],
                   ["Approvers rubber-stamp what agents propose", "Medium", "High", "Approvers see flagged items with their source; sampled audit of unflagged units; agent and approver agreement tracked (7.6)"],
                   ["Extraction and verification agents make the same mistake", "Low", "High", "Different models for the two roles; exact-text grounding check in code; the guardrail still checks every figure at answer time"],
-                  ["Over-engineering the data plane or the mesh", "Medium", "Medium", "Lean PostgreSQL design; federated governance only with several banks (6.2)"],
+                  ["Over-engineering the knowledge pipeline or the mesh", "Medium", "Medium", "Lean PostgreSQL design; federated governance only with several banks (6.2)"],
                   ["Regulatory expectations tighten", "Medium", "Medium", "Framework aligned to NIST AI RMF, ISO/IEC 42001 and RBI expectations; quarterly review"],
                   ["Model or licence change upstream", "Low", "Medium", "Pinned, signed artifacts; any model swap passes the same exams"]],
                  [52 * mm, 20 * mm, 16 * mm, W - 88 * mm], bold_first_col=True)]
@@ -2090,7 +1983,7 @@ def build():
                   ["<b>Transition 2</b>", "Customer go-live with one bank: intake, platform core, back-office agents", "Phases P0 to P6"],
                   ["<b>Target</b>", "Answer agent; hosted multi-bank; later actions", "9.1"]],
                  [36 * mm, W - 36 * mm - 40 * mm, 40 * mm], bold_first_col=False),
-           P("<b>Architecture governance:</b> a board (platform owner, security, data product owner, Responsible AI lead) approves decisions "
+           P("<b>Architecture governance:</b> a board (platform owner, security, knowledge base owner, Responsible AI lead) approves decisions "
              "(D-), holds a compliance review at each phase exit against the principles and decisions, and grants time-limited written "
              "dispensations. The decision register, this plan and the engineering guide form the architecture repository.", "small")]
     st += [P("14.3 BIAN: solution, governance, security and data", "h2"),
@@ -2110,7 +2003,7 @@ def build():
            P("Four standpoints", "h2"),
            table([["Standpoint", "How BIAN is applied"],
                   ["<b>Solution</b>", "Each integration in 4.11 names the service domain it talks to; interfaces stay behind adapters, so a bank can map them to BIAN-style APIs without changing the core"],
-                  ["<b>Governance</b>", "Each data product and integration is tagged with its domain and the domain's owner at the bank; the architecture board checks new work does not duplicate a domain the bank already runs"],
+                  ["<b>Governance</b>", "Each knowledge base and integration is tagged with its domain and the domain's owner at the bank; the architecture board checks new work does not duplicate a domain the bank already runs"],
                   ["<b>Security</b>", "Authentication and entitlement stay with the bank's domains; we hold no customer credentials; access to each domain's data is least-privilege and logged"],
                   ["<b>Data</b>", "The domain is versioned reference data on every unit; product, party and card terms use the bank's vocabulary, mapped once in master data (14.5)"]],
                  [28 * mm, W - 28 * mm], bold_first_col=False),
@@ -2123,15 +2016,15 @@ def build():
                  [100 * mm, W - 100 * mm], bold_first_col=True)]
     st += [P("14.4 DAMA-DMBOK: coverage of data management", "h2"),
            table([["Knowledge area", "Where covered", "State", "Action"],
-                  ["Data governance", "7.1 roles, data product owners, 12 decisions", tag("Partly", AMBER), "Data council role for owners; data risk register (14.7)"],
+                  ["Data governance", "7.1 roles, knowledge base owners, 12 decisions", tag("Partly", AMBER), "Data council role for owners; data risk register (14.7)"],
                   ["Data architecture", "4.2, 4.9, section 6", tag("Designed", GREY), "None"],
                   ["Data modelling and design", "Engineering guide 4.1", tag("Partly", AMBER), "Conceptual model of product, unit, link, answer in the catalogue (M-40)"],
                   ["Storage and operations", "4.3, M-22, backups", tag("Designed", GREY), "Retention schedule (14.6)"],
                   ["Data security", "B-01 to B-04, M-32, M-34", tag("Designed", GREY), "Classification drives handling (14.6)"],
                   ["Integration and interoperability", "Section 5, inbound contract", tag("Designed", GREY), "None"],
-                  ["Documents and content", "Bronze originals, perception, versions", tag("Designed", GREY), "Content lifecycle and retention per document type"],
+                  ["Documents and content", "Source corpus originals, intake checks, versions", tag("Designed", GREY), "Content lifecycle and retention per document type"],
                   ["Reference and master data", "Card Product Catalogue only", tag("Gap", RED), "14.5 (M-39)"],
-                  ["Warehousing and BI", "KPI view, reporting replica", tag("Partly", AMBER), "No warehouse needed at this scale"],
+                  ["Reporting and analytics", "KPI view, reporting replica", tag("Partly", AMBER), "No warehouse or lakehouse needed at this scale"],
                   ["Metadata", "Registry and contracts", tag("Gap", RED), "14.6 (M-40)"],
                   ["Data quality", "Intake checks, golden extraction set", tag("Gap", RED), "14.7 (M-41)"]],
                  [44 * mm, 48 * mm, 20 * mm, W - 112 * mm], bold_first_col=True)]
@@ -2139,8 +2032,8 @@ def build():
            table([["Data", "System of record", "Owner", "Rules"],
                   ["Bank (issuer)", "Our registry", "Platform owner", "One identifier per bank; replaces free-text vendor_id"],
                   ["Card product", "The bank's product master", "Bank's card products team", "We mirror, never invent; aliases mapped once; effective dates"],
-                  ["Fee type", "Shared vocabulary in the registry", "Data product owner", "Closed list; new values by change approval"],
-                  ["Topic family, document type, link type", "Registry", "Data product owner", "Versioned closed lists"],
+                  ["Fee type", "Shared vocabulary in the registry", "Knowledge base owner", "Closed list; new values by change approval"],
+                  ["Topic family, document type, link type", "Registry", "Knowledge base owner", "Versioned closed lists"],
                   ["BIAN service domain", "Registry, with release version", "Platform owner", "Confirmed against the landscape; remapped on a new release"],
                   ["Currency, language", "ISO 4217, ISO 639", "Not owned: external standard", "Codes only"]],
                  [42 * mm, 42 * mm, 38 * mm, W - 122 * mm], bold_first_col=True)]
@@ -2149,7 +2042,7 @@ def build():
              "operational (load times, quality results, freshness) and lineage (source page → unit → rule version → answer).", "small"),
            table([["Class", "Examples", "Handling", "Retention (to agree with the bank)"],
                   ["<b>Public</b>", "Published card terms and fee schedules", "Integrity controls; approval before use", "Life of the product plus the bank's record period"],
-                  ["<b>Internal</b>", "Drafts in Silver, exam sets, traces", "Staff access by role", "Set period for traces; exams kept with each release"],
+                  ["<b>Internal</b>", "Drafts in the candidate store, exam sets, traces", "Staff access by role", "Set period for traces; exams kept with each release"],
                   ["<b>Confidential</b>", "Unreleased terms, bank configuration", "Encrypted; named roles only", "Per contract"],
                   ["<b>Personal</b>", "Customer questions, session and staff identifiers", "Masked before any write; DPIA; access logged; erasure on request", "Shortest that meets audit; the embedding cache expires in 24 hours"]],
                  [26 * mm, 46 * mm, W - 120 * mm, 48 * mm], bold_first_col=False)]
@@ -2164,14 +2057,14 @@ def build():
                  [30 * mm, W - 30 * mm - 56 * mm, 56 * mm], bold_first_col=True),
            P("Data risk register", "h2"),
            table([["Data risk", "Likelihood", "Impact", "Control", "Owner"],
-                  ["A wrong or misread fee is published", "Medium", "High", "Grounding and figure checks; bank approval; table-aware reading", "Data product owner"],
-                  ["Content is out of date after a bank change", "Medium", "High", "Change sensor, freshness alerts, reconciliation", "Data product owner"],
+                  ["A wrong or misread fee is published", "Medium", "High", "Grounding and figure checks; bank approval; table-aware reading", "Knowledge base owner"],
+                  ["Content is out of date after a bank change", "Medium", "High", "Change sensor, freshness alerts, reconciliation", "Knowledge base owner"],
                   ["Personal data stored unmasked", "Medium", "High", "Masking before write; scanning; DPIA", "DPO"],
                   ["One product's terms shown for another", "Medium", "High", "Product master, scoped search, leak test", "Engineering"],
                   ["Master data drifts from the bank's product master", "Medium", "Medium", "Scheduled comparison; unknown products rejected", "Bank card team"],
                   ["Lineage broken, so an answer cannot be explained", "Low", "High", "Retire, never delete; rule version in the audit log", "Engineering"],
                   ["Originals lost or altered", "Low", "High", "Write-once object storage with hashes; backups", "Operations"],
-                  ["Unauthorised change to served content", "Low", "High", "Only the promotion function writes Gold; security events", "Security"]],
+                  ["Unauthorised change to served content", "Low", "High", "Only the publishing function writes the approved index; security events", "Security"]],
                  [54 * mm, 20 * mm, 14 * mm, W - 116 * mm, 28 * mm], bold_first_col=False)]
     st += [P("14.9 How rules are defined (D-35)", "h2"),
            table([["Standard", "Used for", "Decision"],
@@ -2214,7 +2107,7 @@ def build():
                   ["Agentic AI Platform", "The controlled environment the programme's AI agents run in: runtime and harness, tool registry, policy checks, approvals, traces and evaluation; release 1 runs the back-office agents, release 2 the answer agent"],
                   ["Agentic system", "The coordinating tier: router, workflow, registries, policy checks, approvals and the evaluation gate, which run the agents (4.5)"],
                   ["Autonomy level", "How far an agent may act without a person, from L0 (fixed workflow) to L3 (fast-tracked within limits); an agent moves up only on evidence and board approval (4.5)"],
-                  ["Perception services", "The components that sense and prepare input: document perception, the change sensor and input understanding (4.5)"],
+                  ["Intake checks", "The components that sense and prepare input: table fidelity, the change sensor and input understanding (4.5)"],
                   ["Reflection", "Checking and improving results: inline by code, per run by a second model, and over time by people comparing agents with their decisions (4.5)"],
                   ["Cohen's kappa", "A statistic for how well two raters agree beyond chance; used to check a model judge against people before it may gate a release (4.8)"],
                   ["Hybrid search", "Retrieval that combines keyword matching and vector similarity, so exact terms and meaning both count (4.8)"],
@@ -2239,29 +2132,39 @@ def build():
                   ["Answer contract", "The fixed answer format and rules shared by training, serving and evaluation"],
                   ["API subscription", "The help desk reads contract data from the bank's API: a snapshot, then a change feed from a stored cursor"],
                   ["Bounded answer agent", "The one AI agent on the customer path (after go-live): read-only tools, step and time limits, and the same guardrail as every answer"],
-                  ["Bronze, Silver, Gold", "Received, validated, and approved-and-served layers of the data plane"],
+                  ["Knowledge pipeline", "The three-stage path from the bank's documents to the answers: source corpus, candidate store, approved index. An operational store, not a warehouse or lakehouse"],
+                  ["Source corpus", "The bank's documents or data exactly as received, checksummed and never edited"],
+                  ["Candidate store", "Extracted, checked knowledge units (clauses, fee facts, procedures, definitions) with their embeddings, awaiting approval"],
+                  ["Approved index", "The approved, versioned units the assistant retrieves from, read only through api views"],
+                  ["Publishing", "The one database function that moves an approved batch into the approved index; no other role can write there"],
+                  ["Grounding", "Tying each answer to retrieved rules and checking its figures appear in them; the basis of citation and of the guardrail"],
+                  ["Retrieval-augmented generation (RAG)", "Retrieving the relevant rules first, then having the model answer from them only"],
+                  ["Embedding", "A numeric vector that represents a text's meaning, so similar rules can be found by search"],
+                  ["Evaluation set (golden set)", "Questions with expected outcomes and gold rules, frozen per release and used to gate changes"],
+                  ["Tool grant", "Permission for a named agent to call a named tool, with its side-effect class; ungranted calls are refused and logged"],
+                  ["Agent trace", "The recorded steps, tool calls and outputs of one agent run, kept for audit and evaluation"],
                   ["Contact-centre staff", "The bank's people who handle customer contacts. In this plan, “agent” always means an AI agent"],
                   ["Contract data mode", "The bank supplies a document type's content as structured data under the inbound contract, pushed or through its APIs"],
-                  ["Data as a product", "The discipline of managing every dataset like a product: owner, contract, address, versions, objectives, consumers"],
-                  ["Data contract", "The published promise a data product makes: schema, meaning, quality, freshness, access and versioning"],
+                  ["Knowledge as a product", "The discipline of managing every dataset like a product: owner, contract, address, versions, objectives, consumers"],
+                  ["Knowledge contract", "The published promise a knowledge base makes: schema, meaning, quality, freshness, access and versioning"],
                   ["Data mesh / data fabric", "Domains own their data as products (mesh); a central, metadata-driven layer automates discovery and policy (fabric)"],
-                  ["Data product", "A deliverable that solves a business problem, packaging governed data and possibly models"],
+                  ["Knowledge base", "A deliverable that solves a business problem, packaging governed data and possibly models"],
                   ["Deflection", "Share of inquiries resolved without a person"],
                   ["Delta / carry forward", "Processing only what changed in a submission / keeping unchanged units, with their approval and embedding, in the new document version"],
-                  ["Document set", "In PDF mode, the documents submitted together for a product: KFS, MITC, cardmember agreement and usage guide"],
-                  ["Domain pack", "Everything one business domain needs on the platform: its data products, contracts, guardrails, exams and agents. The card help desk is the first"],
+                  ["Document set", "The contract data submitted together for a product: KFS, MITC, cardmember agreement and usage guide"],
+                  ["Domain pack", "Everything one business domain needs on the platform: its knowledge bases, contracts, guardrails, exams and agents. The card help desk is the first"],
                   ["Escalation recall", "Share of questions that should go to a person and do"],
                   ["Fast path", "The deterministic answer pipeline (gate, retrieve, answer, verify, audit) used for single, clear questions"],
                   ["Guardrail", "Deterministic check that blocks any answer whose figures, currency or tier cannot be verified"],
                   ["Harness", "The controlled runtime around an AI agent: identity, allowed tools, sandbox, approvals, logs"],
                   ["Horizontal / vertical scaling", "Serving more banks and markets / adding deeper capabilities such as a fee calculator or personalisation"],
                   ["Human in / on the loop", "A person approves before anything takes effect / the system runs on its own while people monitor and can intervene"],
-                  ["Inbound contract", "card-product-terms/v1: what a bank must send, in either intake mode"],
+                  ["Inbound contract", "card-product-terms/v1: what a bank must send, pushed or read from its APIs"],
                   ["Key Fact Statement (KFS), MITC", "The bank's summary of a card's key terms and charges, and its Most Important Terms and Conditions"],
                   ["Misquote", "An answer stating a figure that is not in the cited rule, or that belongs to another tier or currency"],
-                  ["Multi-agent workflow", "Specialised back-office agents (extraction, verification, testing, triage) coordinated by the state of each unit in Silver, with people approving (7.6)"],
+                  ["Multi-agent workflow", "Specialised back-office agents (extraction, verification, testing, triage) coordinated by the state of each unit in the candidate store, with people approving (7.6)"],
                   ["OLTP", "Online transaction processing: many small, concurrent reads and writes, as the help desk does per question; as opposed to analytics over large volumes"],
-                  ["PDF mode", "The bank supplies its key facts as the PDF it generates; the help desk extracts the rules"],
+                  ["PDF path (retired)", "Earlier design: the bank's key facts as the PDF it generates, from which the help desk extracted rules. Not built; see D-37"],
                   ["Shadow mode", "The help desk answers in the background for comparison; customers see nothing"],
                   ["Time to first token (TTFT)", "Delay before the answer starts to appear"],
                   ["Topic family", "One of the twelve groups of customer questions in 2.1, used to scope extraction, tests and fairness"]],

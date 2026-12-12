@@ -1,0 +1,14 @@
+flowchart TD
+  Q["Customer question"] --> MK["Mask personal details<br/>before storage or any model"]
+  MK --> GT{"Gatekeeper<br/>best rule match at least 0.70?"}
+  GT -->|no| HO["Handover to a person<br/>with reason and reference"]
+  GT -->|yes| RT["Retrieve the top K rules<br/>K = 2 in code today; K = 4 recommended (D-44)"]
+  RT --> GN["Model drafts the answer<br/>from the retrieved rules only"]
+  GN --> FG{"Figure guardrail (code)<br/>every figure, currency and card tier verified?"}
+  FG -->|no| HO
+  FG -->|yes| SH["Show the answer<br/>with its source clause"]
+  SH --> AU[("Audit log")]
+  HO --> AU
+  GN -.-> MC["Meaning check (designed; not yet built, M-43)"]
+  GT -.->|complex question, after go-live| AG["Answer agent (designed)<br/>read-only tools, at most 4 uses"]
+  AG -.-> FG
