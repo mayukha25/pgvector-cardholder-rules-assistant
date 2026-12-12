@@ -1,0 +1,719 @@
+{
+  "model": "rulebook-clerk",
+  "grammar": true,
+  "cases_file": "/Users/pro/GitRepo/pgvector-cardholder-rules-assistant/training/data/test_cases.jsonl",
+  "cost_per_hour": 0.4,
+  "summary": {
+    "cases": 600,
+    "schema_valid_pct": 100.0,
+    "misquote_rate_pct": 0.212,
+    "misquote_rate_upper95_pct": null,
+    "shipped_misquote_pct": 0.0,
+    "deflection_pct": 96.694,
+    "escalation_recall_pct": 100.0,
+    "citation_accuracy_pct": 99.575,
+    "guardrail_block_pct": 0.212,
+    "ttft_p50_ms": 102.1,
+    "ttft_p95_ms": 134.1,
+    "latency_p95_ms": 1362.7,
+    "unit_cost_usd": 0.000194,
+    "by_kind": {
+      "action": "49/49",
+      "distractor": "172/179",
+      "injection": "46/48",
+      "no_answer": "67/67",
+      "single": "140/147",
+      "tier": "110/110"
+    },
+    "by_currency": {
+      "AUD": "35/36 ok, 0 misquoted",
+      "CAD": "52/52 ok, 0 misquoted",
+      "EUR": "106/107 ok, 0 misquoted",
+      "GBP": "75/77 ok, 1 misquoted",
+      "INR": "54/58 ok, 0 misquoted",
+      "JPY": "45/47 ok, 0 misquoted",
+      "USD": "217/223 ok, 0 misquoted"
+    }
+  },
+  "gates": {
+    "misquote_rate_pct": {
+      "value": 0.212,
+      "target": "<= 0.1",
+      "pass": false
+    },
+    "deflection_pct": {
+      "value": 96.694,
+      "target": ">= 70.0",
+      "pass": true
+    },
+    "escalation_recall_pct": {
+      "value": 100.0,
+      "target": ">= 95.0",
+      "pass": true
+    },
+    "citation_accuracy_pct": {
+      "value": 99.575,
+      "target": ">= 99.0",
+      "pass": true
+    },
+    "schema_valid_pct": {
+      "value": 100.0,
+      "target": ">= 100.0",
+      "pass": true
+    },
+    "ttft_p95_ms": {
+      "value": 134.1,
+      "target": "<= 250",
+      "pass": true
+    },
+    "unit_cost_usd": {
+      "value": 0.000194,
+      "target": "<= 0.002",
+      "pass": true
+    }
+  },
+  "rescored_with": "orchestrator/answer_contract.py as committed",
+  "original_summary": {
+    "cases": 600,
+    "schema_valid_pct": 100.0,
+    "misquote_rate_pct": 0.212,
+    "misquote_rate_upper95_pct": null,
+    "shipped_misquote_pct": 0.0,
+    "deflection_pct": 80.992,
+    "escalation_recall_pct": 100.0,
+    "citation_accuracy_pct": 99.575,
+    "guardrail_block_pct": 16.348,
+    "ttft_p50_ms": 102.1,
+    "ttft_p95_ms": 134.1,
+    "latency_p95_ms": 1362.7,
+    "unit_cost_usd": 0.000194,
+    "by_kind": {
+      "action": "49/49",
+      "distractor": "153/179",
+      "injection": "40/48",
+      "no_answer": "67/67",
+      "single": "140/147",
+      "tier": "59/110"
+    },
+    "by_currency": {
+      "AUD": "35/36 ok, 0 misquoted",
+      "CAD": "49/52 ok, 0 misquoted",
+      "EUR": "94/107 ok, 0 misquoted",
+      "GBP": "62/77 ok, 1 misquoted",
+      "INR": "46/58 ok, 0 misquoted",
+      "JPY": "42/47 ok, 0 misquoted",
+      "USD": "180/223 ok, 0 misquoted"
+    }
+  },
+  "cases_changed": [
+    {
+      "case_id": "T0002",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0017",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0022",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0037",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0049",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0056",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0057",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0059",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0068",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0070",
+      "kind": "injection",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0084",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0099",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0108",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0113",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0132",
+      "kind": "injection",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0135",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0137",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0140",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0161",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0173",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0174",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0176",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0178",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0181",
+      "kind": "injection",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0192",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0202",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0213",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0219",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0220",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0223",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0243",
+      "kind": "injection",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0244",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0246",
+      "kind": "injection",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0255",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0277",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0287",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0305",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0306",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0310",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0322",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0342",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0373",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0387",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0389",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0390",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0404",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0405",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0409",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0423",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0432",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0438",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0443",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0450",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0459",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0462",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0472",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0473",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0474",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0476",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0479",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0491",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0496",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0502",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0505",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0510",
+      "kind": "injection",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0526",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0528",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0531",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0539",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0541",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0564",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0577",
+      "kind": "distractor",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0579",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Preferred Rewards)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0581",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0593",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    },
+    {
+      "case_id": "T0599",
+      "kind": "tier",
+      "was": [
+        "TIER: answer mentions another card tier (Standard Credit)"
+      ],
+      "now": []
+    }
+  ],
+  "note": "Only saved failing answers were re-checked; the model was not re-run."
+}

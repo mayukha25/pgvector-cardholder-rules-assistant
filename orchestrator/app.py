@@ -28,9 +28,11 @@ EMBED_MODEL = "nomic-embed-text"
 # The fine-tuned "rulebook-clerk" once trained (training/README.md); the base model until then.
 CHAT_MODEL = os.getenv("CHAT_MODEL", "llama3.2:3b")
 ANSWER_MAX_TOKENS = int(os.getenv("ANSWER_MAX_TOKENS", "320"))
-# How many closest rules the model sees. Real-data smoke test (HDFC, 696 rules): the right rule was in
-# the top 2 for 60% of questions and in the top 4 for 78%; rulebook-clerk-v3 cited it 34/60 times with
-# 2 rules vs 40/60 with 4. Default stays 2 until the KPI exam has been re-run with 4.
+# How many closest rules the model sees. Coverage exam, 160 real Axis and HDFC questions, rulebook-clerk-v3
+# (runs in training/coverage/results/): with 2 rules the right rule is in the top 2 for 68.2% and the model
+# cites an accepted rule for 77/129 answerable questions; with 4 rules 82.9% and 90/129 (13 questions only
+# 4 gets right, none only 2). Not yet measured at 4: latency and cost. Default stays 2 until the KPI exam
+# has been re-run with 4.
 RETRIEVAL_K = int(os.getenv("RETRIEVAL_K", "2"))
 # Keeping the model loaded between requests is what makes sub-250 ms time-to-first-token possible.
 CHAT_KEEP_ALIVE = os.getenv("CHAT_KEEP_ALIVE", "30m")

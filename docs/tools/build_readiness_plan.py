@@ -913,7 +913,7 @@ def build():
                   ["Schema validity", "100%", "100%", tag("Pass", GREEN)],
                   ["Time to first token, 95th percentile", "111 ms", "below 250 ms", tag("Pass", GREEN)],
                   ["Compute cost per resolved answer", "$0.00016", "$0.002 or less", tag("Pass", GREEN)],
-                  ["Model misquotes before the guardrail", "0.46% (11 of 2,381)", "below 0.1%", tag("Fail", RED)],
+                  ["Model misquotes before the guardrail", "0.46% (11 of 2,379 answered)", "below 0.1%", tag("Fail", RED)],
                   ["Misquotes reaching a customer", "0", "0", tag("Pass", GREEN)]],
                  [70 * mm, 32 * mm, 32 * mm, W - 134 * mm], bold_first_col=True),
            P("All 11 model slips were the same error on one held-out rule: quoting another card tier's fee from a clause "
@@ -2205,6 +2205,7 @@ def build():
                   ["Real-data smoke test (116 questions, Axis and HDFC)", "0 misquotes of the cited rule; 14 of 38 Axis answers built on table fragments (since quarantined); HDFC retrieval 60% top 2, 78% top 4"],
                   ["Top-4 retrieval on real data", "Correct citations: Axis 20 to 22 of 23, HDFC 34 to 40 of 60; no new errors"],
                   ["Coverage exam, rulebook-clerk-v3, top 4 (160 Axis and HDFC questions, 28 Nov rulebook snapshot)", "Search: accepted rule in the top 4 for 82.9%. With a correct rule always supplied, the model cited an accepted one for 90 of 129; reading 15 of the 35 other citations, about 6 were acceptable and 9 wrong or off the point. Hand-over 20 of 31. Exact search offline, before table fragments were quarantined; accepted rules not reviewed by the bank"],
+                  ["Same exam, 2 rules instead of 4 (what the app retrieves today, 12 Dec 2026)", "Search: accepted rule in the top 2 for 68.2% (top 4: 82.9%). The model cited an accepted rule for 77 of 129 (4 rules: 90): 13 questions are answered correctly only with 4 rules, none only with 2. With a correct rule always supplied it does better with 2 rules (98 of 129) than with 4 (90): more rules distract the model, but the search gain outweighs that. Hand-over recall is the same (64.5%). Answer time and cost at 4 rules are not yet measured. Runs and rules export are in training/coverage/"],
                   ["Rulebook source audit", "Axis and HDFC from the banks' own documents; “SBI Card” was a Citi agreement (re-labelled); CHASE was synthetic (retired)"]],
                  [70 * mm, W - 70 * mm], bold_first_col=True),
            P("Appendix B. Glossary", "h1"),

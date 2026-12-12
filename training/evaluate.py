@@ -104,6 +104,10 @@ def summarise(results, latencies, cost_per_hour):
             bucket["misquote"] += r["misquote"] or r["tier_bleed"]
     return {
         "cases": n,
+        # the denominators behind every percentage, so a rate can be checked from the report alone
+        "counts": {"answerable": len(answerable), "unanswerable": len(unanswerable), "answered": len(answered),
+                   "resolved": len(resolved), "misquoted": len(bad), "shipped_bad": len(shipped_bad),
+                   "escalated_unanswerable": sum(r["escalated"] for r in unanswerable)},
         "schema_valid_pct": pct(sum(r["schema_ok"] for r in results), n),
         "misquote_rate_pct": pct(len(bad), len(answered)),
         "misquote_rate_upper95_pct": (round(300.0 / len(answered), 3) if answered and not bad else None),

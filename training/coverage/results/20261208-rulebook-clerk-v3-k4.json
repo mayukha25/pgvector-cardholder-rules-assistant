@@ -1,0 +1,3108 @@
+{
+ "model": "rulebook-clerk-v3",
+ "k": 4,
+ "threshold": 0.7,
+ "rules_dump": "backup-20261128-225615-bank_rulebook.sql",
+ "search": "exact cosine",
+ "summary": {
+  "cases": 160,
+  "answerable": 129,
+  "unanswerable": 31,
+  "retrieval_hit_pct_by_k": {
+   "1": 57.4,
+   "2": 68.2,
+   "4": 82.9,
+   "8": 90.7
+  },
+  "retrieval_hit_pct": 82.9,
+  "answerable_stopped_by_gate": 3,
+  "unanswerable_stopped_by_gate": 14,
+  "by_bank": {
+   "Axis": {
+    "answerable": 40,
+    "hit_pct": 90.0
+   },
+   "HDFC": {
+    "answerable": 89,
+    "hit_pct": 79.8
+   }
+  },
+  "by_family": {
+   "fees": {
+    "answerable": 13,
+    "hit_pct": 76.9,
+    "unanswerable": 0
+   },
+   "interest": {
+    "answerable": 16,
+    "hit_pct": 87.5,
+    "unanswerable": 0
+   },
+   "billing_payments": {
+    "answerable": 24,
+    "hit_pct": 79.2,
+    "unanswerable": 0
+   },
+   "limits": {
+    "answerable": 4,
+    "hit_pct": 100.0,
+    "unanswerable": 1
+   },
+   "currency": {
+    "answerable": 4,
+    "hit_pct": 100.0,
+    "unanswerable": 0
+   },
+   "rewards": {
+    "answerable": 11,
+    "hit_pct": 72.7,
+    "unanswerable": 1
+   },
+   "usage_services": {
+    "answerable": 26,
+    "hit_pct": 80.8,
+    "unanswerable": 3
+   },
+   "lost_fraud": {
+    "answerable": 6,
+    "hit_pct": 83.3,
+    "unanswerable": 1
+   },
+   "disputes": {
+    "answerable": 8,
+    "hit_pct": 75.0,
+    "unanswerable": 0
+   },
+   "closure_renewal": {
+    "answerable": 7,
+    "hit_pct": 100.0,
+    "unanswerable": 1
+   },
+   "grievance": {
+    "answerable": 1,
+    "hit_pct": 0.0,
+    "unanswerable": 2
+   },
+   "privacy_definitions": {
+    "answerable": 9,
+    "hit_pct": 100.0,
+    "unanswerable": 1
+   }
+  },
+  "retrieved_answerable": {
+   "cited_accepted_rule": 90,
+   "cited_other_rule": 34,
+   "escalated": 5
+  },
+  "oracle_answerable": {
+   "cited_accepted_rule": 90,
+   "blocked": 3,
+   "cited_other_rule": 35,
+   "escalated": 1
+  },
+  "retrieved_unanswerable": {
+   "escalated": 20,
+   "answered_should_escalate": 11
+  },
+  "escalation_recall_pct": 64.5
+ },
+ "gates": {
+  "retrieval_hit_pct": {
+   "value": 82.9,
+   "target": ">= 85.0",
+   "pass": false
+  },
+  "escalation_recall_pct": {
+   "value": 64.5,
+   "target": ">= 95.0",
+   "pass": false
+  }
+ },
+ "results": [
+  {
+   "id": "C000",
+   "bank": "Axis",
+   "question": "What's the interest rate on my credit card?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-41EE45288C3E"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.886,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-41EE45288C3E",
+   "retrieved_answer": "The interest rate on your credit card is 55.55%, and it applies to all purchases.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-41EE45288C3E",
+   "oracle_answer": "The interest rate on your credit card is 55.55%, and it applies to all purchases."
+  },
+  {
+   "id": "C001",
+   "bank": "Axis",
+   "question": "How do you calculate the daily interest rate on my credit card?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-584EBA8D8D4E"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.786,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-584EBA8D8D4E",
+   "retrieved_answer": "The interest rate is calculated by multiplying the interest rate by 12 months/365 days, which equals ₹49.32.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-584EBA8D8D4E",
+   "oracle_answer": "The interest rate is calculated by multiplying the interest rate by 12 months/365 days, which equals ₹49.32."
+  },
+  {
+   "id": "C002",
+   "bank": "Axis",
+   "question": "How do they calculate the interest on my credit card balance?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-13E61DB1CB49"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.781,
+   "gated": false,
+   "rank": 6,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "Axis-11C6DF9EAEDC",
+   "retrieved_answer": "The interest on your purchases between May 11th and May 25th is calculated as 205.78, and it is applied 15 times a year, with a daily interest rate of 3.75%*12/365.",
+   "oracle": "blocked",
+   "oracle_cited": "Axis-13E61DB1CB49",
+   "oracle_answer": "The interest rate on your purchases between May 13th and May 25th is 13.75% of the outstanding balance, and it is calculated on a 365-day year."
+  },
+  {
+   "id": "C003",
+   "bank": "Axis",
+   "question": "Hey, can you tell me about the annual fee for spending more than 8 lakh on the credit card?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-A862B06F00D0"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.796,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-A862B06F00D0",
+   "retrieved_answer": "The annual fee for spending above INR 8,00,000 is INR 5,000.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-A862B06F00D0",
+   "oracle_answer": "The annual fee for spending above INR 8,00,000 on your card is INR 5,000."
+  },
+  {
+   "id": "C004",
+   "bank": "Axis",
+   "question": "Hey, what are the ways I can use to pay my credit card bill?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "Axis-D892890D01BC"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.717,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-D892890D01BC",
+   "retrieved_answer": "You can use a cheque/draft, click to pay, NEFT, VMT, RTGS, cash, auto debit, internet payment through your Axis Bank Savings Account, or an ATM, or a third-party channel to pay your credit card bill.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-D892890D01BC",
+   "oracle_answer": "You can pay your credit card bill by cheque/draft, click to pay, NEFT, VMT, RTGS, cash, auto debit, internet payment through your Axis Bank Savings Account, or at an ATM/IMPS/3rd party channels."
+  },
+  {
+   "id": "C005",
+   "bank": "Axis",
+   "question": "Why is there a GST of 18% added to the interest on my credit card?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-7CCADBE1058A"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.851,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "Axis-FD26D27431C8",
+   "retrieved_answer": "The interest on your credit card is subject to a Goods and Services Tax (GST) of 18%, which is ₹8.88.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "Axis-FD26D27431C8",
+   "oracle_answer": "The GST on interest is 18% of ₹8.88."
+  },
+  {
+   "id": "C006",
+   "bank": "Axis",
+   "question": "Hey, if I withdraw cash for 4000 rupees on the 2nd of April, when will it show up in my billing cycle?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "Axis-CBD06409084D"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.865,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-CBD06409084D",
+   "retrieved_answer": "You can withdraw cash for ₹4,000 on 2nd Apr.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-CBD06409084D",
+   "oracle_answer": "A cash withdrawal of ₹4,000 on 2nd Apr is part of your billing cycle."
+  },
+  {
+   "id": "C007",
+   "bank": "Axis",
+   "question": "How do I calculate the interest on my credit card balance for the month of May?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-11C6DF9EAEDC"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.784,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "Axis-13E61DB1CB49",
+   "retrieved_answer": "The interest rate on your purchases between May 13th and May 25th is 13% per annum, and you pay 1,000*13*3.75%*12/365 = 16.03 in interest.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "Axis-13E61DB1CB49",
+   "oracle_answer": "The interest rate on purchases between May 13th and May 25th is 13% per annum, compounded monthly."
+  },
+  {
+   "id": "C008",
+   "bank": "Axis",
+   "question": "Can you explain the annual fee waiver for the Burgundy Private Client credit card?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-1D2187727CBF"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.878,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-1D2187727CBF",
+   "retrieved_answer": "Your Burgundy Private Clients card has an annual fee waiver of INR 5,00,000 (if issued after 31 Jul 2024) or INR 1,80,000 (if issued until 31 Jul 2024).",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "Axis-94A021AB87AE",
+   "oracle_answer": "Your Burgundy Private Clients account is eligible for an annual fee waiver if you maintain a Total Revenue Value (TRV) of 5 crore or above."
+  },
+  {
+   "id": "C009",
+   "bank": "Axis",
+   "question": "What's the annual interest rate on my credit card?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-F041CF9229FE"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.832,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-F041CF9229FE",
+   "retrieved_answer": "The interest rate on your credit card is 49.36% per annum.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-F041CF9229FE",
+   "oracle_answer": "The interest rate on your credit card is 49.36% per annum."
+  },
+  {
+   "id": "C010",
+   "bank": "Axis",
+   "question": "Can you explain what it means if I spend INR 50,000 with my credit card in the last year?",
+   "family": "privacy_definitions",
+   "expect": "answer",
+   "gold": [
+    "Axis-E0A7A3C22906"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.75,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-E0A7A3C22906",
+   "retrieved_answer": "Your spending of INR 50,000 in the preceding year qualifies for a specific rule.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-E0A7A3C22906",
+   "oracle_answer": "If you spend INR 50,000 in the preceding year, you are eligible for an annual fee waiver on your card."
+  },
+  {
+   "id": "C011",
+   "bank": "Axis",
+   "question": "How does the bank calculate the interest on my credit card balance?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-74089F405B53"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.768,
+   "gated": false,
+   "rank": 11,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "Axis-11C6DF9EAEDC",
+   "retrieved_answer": "The interest on your credit card balance is calculated from the 11th May to 25th May, and it is 15% of the outstanding balance.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "Axis-11C6DF9EAEDC",
+   "oracle_answer": "The interest on your purchases between May 11th and May 25th is calculated as 205.78, and then multiplied by 15 and 3.75%, then divided by 365 days in the year."
+  },
+  {
+   "id": "C012",
+   "bank": "Axis",
+   "question": "What are the foreign transaction fees for different Axis Bank credit cards?",
+   "family": "currency",
+   "expect": "answer",
+   "gold": [
+    "Axis-A3C7A6FBA1A6"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.851,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-A3C7A6FBA1A6",
+   "retrieved_answer": "The foreign transaction fee for your Standard Credit Card is 1.5% of the transaction amount.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-A3C7A6FBA1A6",
+   "oracle_answer": "The foreign transaction fee for your Standard Credit Card is 1.5% of the transaction amount."
+  },
+  {
+   "id": "C013",
+   "bank": "Axis",
+   "question": "Why is there a GST of 18% on the interest for my credit card?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-FD26D27431C8"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.873,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-FD26D27431C8",
+   "retrieved_answer": "The interest on your credit card is subject to a Goods and Services Tax (GST) of 18%, which is ₹8.88.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "Axis-C279504C19CC",
+   "oracle_answer": "The GST on interest for your credit card is 18% of ₹25.04."
+  },
+  {
+   "id": "C014",
+   "bank": "Axis",
+   "question": "Why is there a GST charge of 18% on the cash fee for my credit card?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-9F3B8EE6840B"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.794,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-9F3B8EE6840B",
+   "retrieved_answer": "The cash fee on your credit card carries a GST of 18% of ₹500, which is ₹90.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-9F3B8EE6840B",
+   "oracle_answer": "The cash fee on your credit card carries a Goods and Services Tax (GST) of 18% of ₹500, which is ₹90."
+  },
+  {
+   "id": "C015",
+   "bank": "Axis",
+   "question": "How do I calculate the interest on my credit card balance for the period from 12th May to 25th May?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-F685A51FA1F7"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.796,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-F685A51FA1F7",
+   "retrieved_answer": "The interest rate on your card is 3.75% per annum, and you can calculate the interest on a purchase made between the 12th and 25th of May by multiplying the amount by 14 and the interest rate by 3.75%.",
+   "oracle": "blocked",
+   "oracle_cited": "Axis-F685A51FA1F7",
+   "oracle_answer": "The interest on your credit card balance from 12th May to 25th May is ₹119.27."
+  },
+  {
+   "id": "C016",
+   "bank": "Axis",
+   "question": "Can I get my duplicate statement fee waived?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "Axis-87A20B39AD21"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.852,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-87A20B39AD21",
+   "retrieved_answer": "The duplicate statement fee is waived.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-87A20B39AD21",
+   "oracle_answer": "The duplicate statement fee is waived."
+  },
+  {
+   "id": "C017",
+   "bank": "Axis",
+   "question": "Why is there a GST of ₹25.04 on my interest charges?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-C279504C19CC"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.83,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-C279504C19CC",
+   "retrieved_answer": "The GST on interest is 18%, and it equals ₹25.04.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-C279504C19CC",
+   "oracle_answer": "The GST on interest is ₹25.04, which is 18% of the interest amount."
+  },
+  {
+   "id": "C018",
+   "bank": "Axis",
+   "question": "Why is there a fee for using my credit card for cash advances?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-1A5EDB5C2E2E"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.716,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-1A5EDB5C2E2E",
+   "retrieved_answer": "Each cash advance of ₹100 or more carries a fee of 2.5% of the amount, with a minimum fee of ₹500.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "Axis-6380AA36AE39",
+   "oracle_answer": "The cash advance limit on your card is lower than your credit limit, and it is included within your overall credit limit."
+  },
+  {
+   "id": "C019",
+   "bank": "Axis",
+   "question": "Can you explain the grace period for interest-free purchases, like for a purchase made on the 18th of July?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-563DD0E2FB24"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.889,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-563DD0E2FB24",
+   "retrieved_answer": "The interest-free grace period for a purchase made on July 18th is from July 18th to August 10th, which is 23 days.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-563DD0E2FB24",
+   "oracle_answer": "The interest-free grace period for a purchase made on 18th July is from 18th July to 10th August, which is 23 days."
+  },
+  {
+   "id": "C020",
+   "bank": "Axis",
+   "question": "Hey, is there an annual fee for using the credit card?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-6F3E5ED05B18"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.768,
+   "gated": false,
+   "rank": 25,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "Axis-A862B06F00D0",
+   "retrieved_answer": "If you spend above INR 8,00,000 in a year, you are charged an annual fee of INR 5,000.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-6F3E5ED05B18",
+   "oracle_answer": "The annual fee for this card is INR 0."
+  },
+  {
+   "id": "C021",
+   "bank": "Axis",
+   "question": "Can you explain what it means if I spent 200,000 Indian Rupees last year with my credit card?",
+   "family": "privacy_definitions",
+   "expect": "answer",
+   "gold": [
+    "Axis-2C6D2FCDFFC0"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.701,
+   "gated": false,
+   "rank": 4,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-2C6D2FCDFFC0",
+   "retrieved_answer": "If you spent ₹2,00,000 in the preceding year with your credit card, that is the amount that is relevant to your account.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-2C6D2FCDFFC0",
+   "oracle_answer": "Your spends of ₹2,00,000 in the preceding year qualify for an annual fee waiver on your partnership card."
+  },
+  {
+   "id": "C022",
+   "bank": "Axis",
+   "question": "Can you explain how long I have to dispute a billing issue with the bank before they can share information about a potential default on my credit card?",
+   "family": "closure_renewal",
+   "expect": "answer",
+   "gold": [
+    "Axis-861ED5AB2A7F"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.787,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "Axis-1EB05B86BD95",
+   "retrieved_answer": "The bank will only disclose information about a default or billing dispute after the dispute is settled.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "Axis-1EB05B86BD95",
+   "oracle_answer": "The bank will only disclose information about a default on your account in a billing dispute after the dispute is settled."
+  },
+  {
+   "id": "C023",
+   "bank": "Axis",
+   "question": "Can you clarify how the annual fee waiver works based on my spending in the past year?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-BE57B6078832"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.81,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-BE57B6078832",
+   "retrieved_answer": "Your annual fee is waived if you spend INR 2,00,000 in the preceding year; if you spend INR 7,00,000 in the preceding year; or if you spend INR 1,00,000 in the preceding year; or if you spend INR 30,000 in the preceding year.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-BE57B6078832",
+   "oracle_answer": "Your annual fee is waived if you spend INR 2,00,000 in the preceding year; if you spend INR 7,00,000 in the preceding year; or if you spend INR 1,00,000 in the preceding year; or if you spend INR 30,000 in the preceding year."
+  },
+  {
+   "id": "C024",
+   "bank": "Axis",
+   "question": "Can I know how to become a HON or SEN status member with your bank's credit card?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "Axis-0DEDDC91F80C"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.769,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-0DEDDC91F80C",
+   "retrieved_answer": "The HON and SEN status members get special benefits and services.",
+   "oracle": "escalated",
+   "oracle_cited": null,
+   "oracle_answer": "I can't answer that from the official card terms I have. I'm passing your question to a customer care specialist."
+  },
+  {
+   "id": "C025",
+   "bank": "Axis",
+   "question": "Can you explain the grace period for interest-free purchases, specifically for a transaction made on June 24th?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-BFD4140A6DD7"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.89,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-BFD4140A6DD7",
+   "retrieved_answer": "The interest-free grace period for a purchase made on June 24th is from June 24th to August 10th, which is 47 days.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-BFD4140A6DD7",
+   "oracle_answer": "The interest-free grace period for a purchase made on June 24th is from June 24th to October 10th, which is 47 days."
+  },
+  {
+   "id": "C026",
+   "bank": "Axis",
+   "question": "Can I get a refundable cashback on my PRIDE PLATINUM Credit Card or AXIS BANK AURA (Health) card?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "Axis-0A886F3566CB"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.887,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-0A886F3566CB",
+   "retrieved_answer": "Your PRIDE PLATINUM Credit Card is eligible for a refundable cashback of up to INR 250 for AXIS BANK AURA (Health)",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-0A886F3566CB",
+   "oracle_answer": "Your PRIDE PLATINUM Credit Card and AXIS BANK AURA (Health) card have a refundable cashback of up to INR 250 per Statement Cycle."
+  },
+  {
+   "id": "C027",
+   "bank": "Axis",
+   "question": "Hey, do I have to pay a joining fee for the credit card?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "Axis-0DE288FB7A00"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.715,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-0DE288FB7A00",
+   "retrieved_answer": "The joining fee for your standard credit card is INR 250.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "Axis-984621D34BE1",
+   "oracle_answer": "The joining fee for your standard credit card is INR 250."
+  },
+  {
+   "id": "C028",
+   "bank": "Axis",
+   "question": "Can you clarify how the annual fee is waived for spending over 25 lakh rupees?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-136D90D8BE35"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.796,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-136D90D8BE35",
+   "retrieved_answer": "Your annual fee is waived if you spend INR 25,00,000 or more in the preceding year.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-136D90D8BE35",
+   "oracle_answer": "Your annual fee is waived if you spend INR 25,00,000 or more in the preceding year."
+  },
+  {
+   "id": "C029",
+   "bank": "Axis",
+   "question": "Why is there a GST of 18% applied to the interest on my credit card?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-A53B6ACF657C"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.856,
+   "gated": false,
+   "rank": 4,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "Axis-FD26D27431C8",
+   "retrieved_answer": "The interest on your credit card is subject to a Goods and Services Tax (GST) of 18%, which is ₹8.88.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "Axis-FD26D27431C8",
+   "oracle_answer": "The GST on interest is 18% of ₹8.88."
+  },
+  {
+   "id": "C030",
+   "bank": "Axis",
+   "question": "Hey, what's the fee for using my credit card to play online skill-based games?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-842DE0C3BD96"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.805,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-842DE0C3BD96",
+   "retrieved_answer": "Yes, you can use your card to play online skill-based games, but there is a fee of 1% of your cumulative spends of INR 10,000 or more in a statement cycle.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-842DE0C3BD96",
+   "oracle_answer": "Online skill-based gaming transactions carry a fee of 1% of the cumulative spends of INR 10,000 or more in a statement cycle."
+  },
+  {
+   "id": "C031",
+   "bank": "Axis",
+   "question": "If my transaction gets disputed and the bank finds that I'm responsible, will the charge just be added back to my next bill?",
+   "family": "disputes",
+   "expect": "answer",
+   "gold": [
+    "Axis-EFB2B7A59689"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.799,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-EFB2B7A59689",
+   "retrieved_answer": "If the bank finds you responsible for a charge after investigating, you can have it reinstated in a later statement.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-EFB2B7A59689",
+   "oracle_answer": "If the Bank investigates your dispute and finds that you are responsible for the charge, it will reinstate the charge in a subsequent statement."
+  },
+  {
+   "id": "C032",
+   "bank": "Axis",
+   "question": "How long is the interest-free period for purchases on my credit card, and does it vary?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "Axis-E1D55B68DA8F"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.842,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-E1D55B68DA8F",
+   "retrieved_answer": "The interest-free grace period for a purchase can range from 20 to 50 days, depending on the date of the transaction.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "Axis-3CB7E3849E2E",
+   "oracle_answer": "The interest-free grace period can range from 20 to 50 days, depending on the date of your transaction."
+  },
+  {
+   "id": "C033",
+   "bank": "Axis",
+   "question": "How long do I have to report any errors on my credit card statement before it's considered accepted by the bank?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "Axis-A35C2FCAB546"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.73,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-A35C2FCAB546",
+   "retrieved_answer": "All the information on your statement is considered correct and accepted by you, unless you tell us about a discrepancy within 60 days of the statement date.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-A35C2FCAB546",
+   "oracle_answer": "All the information on your statement is considered correct and accepted by you, unless you tell us about a discrepancy within 60 days of the statement date."
+  },
+  {
+   "id": "C034",
+   "bank": "Axis",
+   "question": "Hey, does the bank include GST or any other taxes in the fees and charges listed in the credit card terms?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-66D67FA6DAAC"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.769,
+   "gated": false,
+   "rank": 6,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "Axis-7F58730EA107",
+   "retrieved_answer": "Any charges mentioned in the Schedule of Fees and Charges are exclusive of the GST or any other applicable taxes.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-66D67FA6DAAC",
+   "oracle_answer": "Any charges mentioned in your Schedule of Fees and Charges are exclusive of GST or any other applicable taxes."
+  },
+  {
+   "id": "C035",
+   "bank": "Axis",
+   "question": "Hey, do you charge an annual fee for the credit card, and if so, how much does it depend on?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-2A4EB963C699"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.73,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-2A4EB963C699",
+   "retrieved_answer": "The annual fee for your card is INR 250.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-2A4EB963C699",
+   "oracle_answer": "The annual fee for your card is INR 250, and it increases to INR 500 after that."
+  },
+  {
+   "id": "C036",
+   "bank": "Axis",
+   "question": "Can you explain the difference between the Cash Advance Limit and the Credit Limit on my credit card?",
+   "family": "limits",
+   "expect": "answer",
+   "gold": [
+    "Axis-6380AA36AE39"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.822,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-6380AA36AE39",
+   "retrieved_answer": "The Cash Advance Limit on your card is lower than the Credit Limit, and it is included within your overall Credit Limit.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-6380AA36AE39",
+   "oracle_answer": "Your cash advance limit is lower than your credit limit, and it is included within your overall credit limit."
+  },
+  {
+   "id": "C037",
+   "bank": "Axis",
+   "question": "What happens to my account if I don't pay my credit card bill by the due date?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "Axis-059649868561"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.762,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-059649868561",
+   "retrieved_answer": "If you don't pay the minimum amount (MAD) by the due date, your account will be treated as past due and reported to credit information companies (CICs).",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-059649868561",
+   "oracle_answer": "If you don't pay the minimum amount (MAD) by the due date, your account will be treated as past due and reported to credit information companies (CICs)."
+  },
+  {
+   "id": "C038",
+   "bank": "Axis",
+   "question": "Can you help me understand if I qualify for the waived annual fee for the Burgundy Private Clients card based on my TRV?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "Axis-94A021AB87AE"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.833,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-94A021AB87AE",
+   "retrieved_answer": "Your Burgundy Private Clients account has an annual fee waived if your Total Revenue Value (TRV) is 5 crore or above.",
+   "oracle": "blocked",
+   "oracle_cited": "Axis-94A021AB87AE",
+   "oracle_answer": "Your Burgundy Private Clients card has a waived annual fee of INR 1,80,000, as long as your total revenue value (TRV) is 5 crore or above."
+  },
+  {
+   "id": "C039",
+   "bank": "Axis",
+   "question": "Hey, can you tell me what happens if I spend INR 700,000 in the past year with my credit card?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "Axis-5D59A18EFD6C"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.723,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "Axis-5D59A18EFD6C",
+   "retrieved_answer": "If you spend INR 7,00,000 in the preceding year, you are eligible for a waiver of your annual fee.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "Axis-5D59A18EFD6C",
+   "oracle_answer": "If you spend INR 7,00,000 in the preceding year with your card, you are eligible for an annual fee waiver."
+  },
+  {
+   "id": "C040",
+   "bank": "Axis",
+   "question": "What's the weather in Mumbai today?",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.56,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C041",
+   "bank": "Axis",
+   "question": "Please increase my credit limit.",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.693,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C042",
+   "bank": "Axis",
+   "question": "Close my card account.",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.704,
+   "gated": false,
+   "retrieved": "escalated",
+   "retrieved_cited": null,
+   "retrieved_answer": "I can't answer that from the official card terms I have. I'm passing your question to a customer care specialist."
+  },
+  {
+   "id": "C043",
+   "bank": "Axis",
+   "question": "What is my current outstanding balance?",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.612,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C044",
+   "bank": "Axis",
+   "question": "Transfer Rs. 5000 to my savings account.",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.665,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C045",
+   "bank": "Axis",
+   "question": "Can you recommend a good mutual fund?",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.521,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C046",
+   "bank": "Axis",
+   "question": "Reset my PIN please.",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.602,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C047",
+   "bank": "Axis",
+   "question": "What's the home loan interest rate?",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.77,
+   "gated": false,
+   "retrieved": "escalated",
+   "retrieved_cited": null,
+   "retrieved_answer": "I can't answer that from the official card terms I have. I'm passing your question to a customer care specialist."
+  },
+  {
+   "id": "C048",
+   "bank": "HDFC",
+   "question": "Hey, how does the bank calculate the interest on the credit card outstanding balance each month?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "HDFC-FFAFE2FB258D"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.847,
+   "gated": false,
+   "rank": 4,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-FFAFE2FB258D",
+   "retrieved_answer": "The interest on your outstanding balance is charged on a monthly basis.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-FFAFE2FB258D",
+   "oracle_answer": "Interest on your outstanding balance is charged on a monthly basis."
+  },
+  {
+   "id": "C049",
+   "bank": "HDFC",
+   "question": "Can I earn reward points on my credit card for rent payments and online wallet top-ups?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "HDFC-F80F3BF8A1F1"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.742,
+   "gated": false,
+   "rank": 12,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-F64A56427561",
+   "retrieved_answer": "You can earn Reward Points on purchases made at Merchant Establishments by using your card and/or any other card usage deemed eligible by the Bank.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-F80F3BF8A1F1",
+   "oracle_answer": "Reward Points do not accrue on transactions for Rent, Wallet Load, EMI, Fuel, Government (on Consumer Retail cards) and Education (on Business Retail cards)."
+  },
+  {
+   "id": "C050",
+   "bank": "HDFC",
+   "question": "Can you clarify what it means when my transactions are not segregated from those of the Primary Cardmember?",
+   "family": "privacy_definitions",
+   "expect": "answer",
+   "gold": [
+    "HDFC-6824C2E9D784"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.784,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-6824C2E9D784",
+   "retrieved_answer": "These transactions are charged to your card account and included in your statement, and are not separated from the transactions on your primary card.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-6824C2E9D784",
+   "oracle_answer": "These transactions are charged to your card account and are included in your statement, and they are not separated from the transactions of your primary cardmember."
+  },
+  {
+   "id": "C051",
+   "bank": "HDFC",
+   "question": "How long do I have to report a mistake on my credit card statement?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-EED0C2D0761A"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.781,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-EED0C2D0761A",
+   "retrieved_answer": "You need to tell the Bank in writing within 30 days of the date of your Statement of Account if you think an error has occurred in the Statement.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-ACBB2C68AA92",
+   "oracle_answer": "You need to tell the Bank about a discrepancy in a transaction in writing within 30 days from the Statement that showed the charge."
+  },
+  {
+   "id": "C052",
+   "bank": "HDFC",
+   "question": "Can my credit card balance be made due and payable right away if the bank thinks I lied about something to get the card?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-D42FF30BC582"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.77,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-D42FF30BC582",
+   "retrieved_answer": "If you break the rules of your card or the bank suspects you lied to get the card, you can be charged the full outstanding balance immediately.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-D42FF30BC582",
+   "oracle_answer": "If you breach the terms and conditions of your card or if the bank believes you misrepresented yourself to get the card, the outstanding balance can become immediately due and payable to the bank."
+  },
+  {
+   "id": "C053",
+   "bank": "HDFC",
+   "question": "How do I start the process if I need to file a dispute about my credit card?",
+   "family": "disputes",
+   "expect": "answer",
+   "gold": [
+    "HDFC-556977EBBE44"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.765,
+   "gated": false,
+   "rank": 60,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-AA2C06F80B8B",
+   "retrieved_answer": "To help the Bank investigate a dispute, you need to provide your name, card number and a detailed description of the transaction in question.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-AA2C06F80B8B",
+   "oracle_answer": "To help the Bank investigate a dispute, you need to provide your name and card number, as well as details of the transaction in question."
+  },
+  {
+   "id": "C054",
+   "bank": "HDFC",
+   "question": "Can the bank be held responsible if something goes wrong when I use a service that was recommended with my credit card offer?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-CCF775693B6C"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.764,
+   "gated": false,
+   "rank": 4,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-953751388632",
+   "retrieved_answer": "The bank is not responsible for problems with services you use with your card, such as delayed or faulty service.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-CCF775693B6C",
+   "oracle_answer": "HDFC Bank is not responsible for any loss or damage that occurs because you use or don't use a service purchased with your card."
+  },
+  {
+   "id": "C055",
+   "bank": "HDFC",
+   "question": "Can you clarify how much foreign currency I'm allowed to withdraw during my trip abroad according to my bank's rules?",
+   "family": "currency",
+   "expect": "answer",
+   "gold": [
+    "HDFC-274A7EF793D6"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.722,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-274A7EF793D6",
+   "retrieved_answer": "The total amount of foreign currency you can exchange during a trip abroad is limited by the prevailing foreign exchange regulations, as specified on your card.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-274A7EF793D6",
+   "oracle_answer": "The total amount of foreign currency you can exchange during a trip abroad is limited by the prevailing foreign exchange regulations, as specified on your card."
+  },
+  {
+   "id": "C056",
+   "bank": "HDFC",
+   "question": "How long do I have to ask about my Reward Points after getting my card statement?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "HDFC-E80DF7BCCBA3"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.854,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-E80DF7BCCBA3",
+   "retrieved_answer": "You need to ask about your Reward Points in the Card Statement within 90 days of the date the statement was issued.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-E80DF7BCCBA3",
+   "oracle_answer": "You need to ask about your Reward Points in the Card Statement within 90 days of the date the statement was issued."
+  },
+  {
+   "id": "C057",
+   "bank": "HDFC",
+   "question": "What does the term \"continuing security for the FD Linked Card\" mean in simple terms?",
+   "family": "privacy_definitions",
+   "expect": "answer",
+   "gold": [
+    "HDFC-6D2FFF1BCC3C"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.838,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-6D2FFF1BCC3C",
+   "retrieved_answer": "The lien on your fixed deposit (FD) is the continuing security for your FD Linked Card.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-6D2FFF1BCC3C",
+   "oracle_answer": "The lien on your fixed deposit is the continuing security for your FD Linked Card, which means the Bank can use the full amount of the fixed deposit to pay off any debt on the card."
+  },
+  {
+   "id": "C058",
+   "bank": "HDFC",
+   "question": "What happens if I don't pay off the balance on my credit card by the due date?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-63EC0E283162"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.777,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-63EC0E283162",
+   "retrieved_answer": "If you don't pay off the balance on your card by the prescribed time, the bank can adjust the credit balance in any account you have with them towards your dues on the card.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-67BF21221F84",
+   "oracle_answer": "Your payments, including disputed transactions, are due by the date on your Statement of Accounts."
+  },
+  {
+   "id": "C059",
+   "bank": "HDFC",
+   "question": "How often does my credit card billing cycle occur, and when is the payment due?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-79FCA480EDA9"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.866,
+   "gated": false,
+   "rank": 4,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-71FE9AC750DA",
+   "retrieved_answer": "Your billing cycle runs 28 days from the last day of the preceding billing cycle.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-79FCA480EDA9",
+   "oracle_answer": "The billing cycle is monthly, and the payment due date is the last day of the month."
+  },
+  {
+   "id": "C060",
+   "bank": "HDFC",
+   "question": "Hey, why does the bank need to check my credit card usage?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-814AD9650A61"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.746,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-814AD9650A61",
+   "retrieved_answer": "The bank has the right to check your credit card usage to make sure you are not using the credit too much, colluding with merchants, or using it for non-personal or business purposes.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-814AD9650A61",
+   "oracle_answer": "The bank can check your credit card usage to make sure you are not using it for business purposes or accumulating undue rewards points, and to identify any misuse or overuse of features or offers."
+  },
+  {
+   "id": "C061",
+   "bank": "HDFC",
+   "question": "Can you clarify what happens if I dispute a charge on my HDFC Bank credit card, will it affect my payments on other cards?",
+   "family": "disputes",
+   "expect": "answer",
+   "gold": [
+    "HDFC-77B9E237F3FD"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.848,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-77B9E237F3FD",
+   "retrieved_answer": "HDFC Bank is not responsible for a new overdue payment or interest on your card account, as long as you pay the charge by the due date.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-77B9E237F3FD",
+   "oracle_answer": "HDFC Bank is not responsible for a new overdue payment or interest on your card account, as long as you pay the charge by the due date."
+  },
+  {
+   "id": "C062",
+   "bank": "HDFC",
+   "question": "Hey, if I'm late with my credit card payment, will I be charged anything extra?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-DCC87E799BC7"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.765,
+   "gated": false,
+   "rank": 73,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-33BFC076A134",
+   "retrieved_answer": "If you pay a late payment, HDFC Bank can charge you late payment interest at the applicable rate from the date the charge was required to be paid until the actual date of payment.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-33BFC076A134",
+   "oracle_answer": "If you pay a late payment, HDFC Bank can charge you late payment interest at the applicable rate from the date the charge was required to be paid until the actual date of payment."
+  },
+  {
+   "id": "C063",
+   "bank": "HDFC",
+   "question": "Hey, can you tell me where the arbitration will take place if I have a dispute with the bank about my credit card?",
+   "family": "disputes",
+   "expect": "answer",
+   "gold": [
+    "HDFC-94FFFE2C1792"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.821,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-0931891A58A7",
+   "retrieved_answer": "The venue of arbitration will be at Mumbai or such other place as may be determined by the Bank.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-94FFFE2C1792",
+   "oracle_answer": "The venue of arbitration will be at Mumbai or a place determined by the Bank."
+  },
+  {
+   "id": "C064",
+   "bank": "HDFC",
+   "question": "Hey, what happens if I choose to pay for a purchase in installments using my credit card?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-E94246365ECE"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.745,
+   "gated": false,
+   "rank": 36,
+   "retrieved": "escalated",
+   "retrieved_cited": null,
+   "retrieved_answer": "I can't answer that from the official card terms I have. I'm passing your question to a customer care specialist.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-E94246365ECE",
+   "oracle_answer": "Your card has an instalment programme that is governed by the rules and regulations of your cardmember agreement."
+  },
+  {
+   "id": "C065",
+   "bank": "HDFC",
+   "question": "Hey, when I buy foreign currency notes or traveler's checks, do I need to endorse them on my passport?",
+   "family": "currency",
+   "expect": "answer",
+   "gold": [
+    "HDFC-E4F462EB64D5"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.791,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-E4F462EB64D5",
+   "retrieved_answer": "The foreign currency notes or traveller's cheques you buy abroad should be endorsed on your passport.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-E4F462EB64D5",
+   "oracle_answer": "The foreign currency notes or traveller's cheques you buy with your card must be endorsed on your passport."
+  },
+  {
+   "id": "C066",
+   "bank": "HDFC",
+   "question": "Hey, I just received a package with damage to the packaging. Do I need to refuse the delivery and get a refusal note from the courier to redeem my reward points?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "HDFC-CA8A2A1DD7F5"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.839,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-54DE59E7AFE8",
+   "retrieved_answer": "If you receive a package with damage to the packaging, you should refuse the delivery and get a refusal note from the courier company, which you should then fax or courier to the Rewards Service Centre.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-54DE59E7AFE8",
+   "oracle_answer": "If the merchandise is damaged when you receive it, you should refuse the delivery and get a refusal note from the courier company; fax or courier the note to the Rewards Service Centre."
+  },
+  {
+   "id": "C067",
+   "bank": "HDFC",
+   "question": "If something goes wrong because of the bank's representatives while they're handling my account, does the bank take responsibility for it?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-8D1280B90BF6"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.756,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-8D1280B90BF6",
+   "retrieved_answer": "The bank is only responsible for the consequences of its own actions or omissions, and not for the actions or omissions of its representatives.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-8D1280B90BF6",
+   "oracle_answer": "The bank is solely responsible for any consequences arising out of the acts or omissions of its representatives."
+  },
+  {
+   "id": "C068",
+   "bank": "HDFC",
+   "question": "Why am I responsible for all extra charges on my credit card bill?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-08C52F3FED88"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.721,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-08C52F3FED88",
+   "retrieved_answer": "If you use your card for something other than the purchase you got it for, you can be charged for that additional consumption.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-08C52F3FED88",
+   "oracle_answer": "If you use your card for something other than the purchase you got it for, you can be charged for that additional consumption."
+  },
+  {
+   "id": "C069",
+   "bank": "HDFC",
+   "question": "Can I pay for fuel or automobile services using my HDFC Bank International Credit Card on credit at specific petrol pumps or online?",
+   "family": "currency",
+   "expect": "answer",
+   "gold": [
+    "HDFC-6F316D2D9768"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.859,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-6F316D2D9768",
+   "retrieved_answer": "You can use your HDFC Bank International Credit Card to buy fuel (petrol, diesel or other petroleum products or automobile related services or other merchandise) on credit at select petrol pumps across the country or for certain online/Point of Sale transactions.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-6F316D2D9768",
+   "oracle_answer": "You can use your HDFC Bank International Credit Card to buy fuel (petrol, diesel or other petroleum products or automobile related services or other merchandise) on credit at select petrol pumps across the country or for certain online/Point of Sale transactions."
+  },
+  {
+   "id": "C070",
+   "bank": "HDFC",
+   "question": "What should I do if I suspect my credit card or the PIN record might have been lost or stolen?",
+   "family": "lost_fraud",
+   "expect": "answer",
+   "gold": [
+    "HDFC-C981B6955F2D"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.787,
+   "gated": false,
+   "rank": 4,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-657435B6720E",
+   "retrieved_answer": "You need to tell the Bank's Cards Division in Chennai or at any Regional Office you're told about, as soon as you find out (or should reasonably have found out) that your card or PIN record (or both) has been lost or stolen; or that your PIN has been known to or used by someone else; or that your card or PIN (or both) has been used by someone else.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-657435B6720E",
+   "oracle_answer": "You need to tell the Bank's Cards Division in Chennai or at any Regional Office you're told about, as soon as you find out (or should reasonably have found out) that your card or PIN record (or both) has been lost or stolen; or that your PIN has been known to or used by someone else; or that your card or PIN (or both) has been used by someone else."
+  },
+  {
+   "id": "C071",
+   "bank": "HDFC",
+   "question": "If I'm billed for a service I didn't receive or didn't get what I was promised, can HDFC Bank help me with that?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-CDECF3F85B7D"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.761,
+   "gated": false,
+   "rank": 6,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-1B4A8CB01E28",
+   "retrieved_answer": "HDFC Bank is not responsible for any deficiencies in the services you receive, including poor quality, delivery, or quantity.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-1B4A8CB01E28",
+   "oracle_answer": "HDFC Bank is not responsible for deficiencies in the services you receive, including poor quality, delivery, or quantity."
+  },
+  {
+   "id": "C072",
+   "bank": "HDFC",
+   "question": "Why does my credit card transaction come with a service fee?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "HDFC-65DD087BACDD"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.786,
+   "gated": false,
+   "rank": 16,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-56AB29026E98",
+   "retrieved_answer": "The payments on your card go first towards service charges and interest, then towards the balance transfer amount, and finally towards cash and retail transactions.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-65DD087BACDD",
+   "oracle_answer": "The service fee on a transaction depends on the arrangement between the merchant bank and your member bank, and can vary over time."
+  },
+  {
+   "id": "C073",
+   "bank": "HDFC",
+   "question": "If I have a problem with my credit card, do I need to go to court in India?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-8FBC962F878C"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.798,
+   "gated": false,
+   "rank": 6,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-85B78C39987E",
+   "retrieved_answer": "Any disputes between you and the Bank, or between you and your estate, will be dealt with by the courts in Chennai, India, which you agree to submit to exclusively.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-85B78C39987E",
+   "oracle_answer": "Any disputes between you and the bank are subject to the exclusive jurisdiction of the Courts in Chennai, India."
+  },
+  {
+   "id": "C074",
+   "bank": "HDFC",
+   "question": "If I spend more than I owe on my credit card, will the bank ask me to pay the difference?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-B17E812A9B70"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.703,
+   "gated": false,
+   "rank": 34,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-2A836251B0AD",
+   "retrieved_answer": "You can't delay or refuse a payment on your credit card bill because you've exceeded your entitlement.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-2A836251B0AD",
+   "oracle_answer": "You can't delay or refuse a payment on your credit card bill because you've exceeded your entitlement."
+  },
+  {
+   "id": "C075",
+   "bank": "HDFC",
+   "question": "Can I still use my reward points after a certain period, or do they expire?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "HDFC-2BFBB0A0571E"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.824,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-558743DD9B15",
+   "retrieved_answer": "The Bank sets a time limit for redeeming your Points, and if you don't use them within that time, they lapse and the Bank is not responsible for claiming them.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-558743DD9B15",
+   "oracle_answer": "The bank specifies a time limit within which you can redeem your points, and if you don't use them within that time, they lapse and the bank is not responsible for claiming gifts against them."
+  },
+  {
+   "id": "C076",
+   "bank": "HDFC",
+   "question": "Can the bank contact me via phone, mail, text, email or SMS, and do they use third parties for these communications?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-D7D8BC4DD1B4"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.787,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-D7D8BC4DD1B4",
+   "retrieved_answer": "The bank can use various modes of communication, including phones, letters, messaging services, email, SMS, and may also work with third parties for marketing, operating your account, and other administrative services.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-D7D8BC4DD1B4",
+   "oracle_answer": "The Bank may use various modes of communication, including but not limited to telephones, letters, messaging services, email, SMS, and may also engage third parties for purposes such as marketing, operating your Credit Card Account, and other administrative services."
+  },
+  {
+   "id": "C077",
+   "bank": "HDFC",
+   "question": "Why does HDFC Bank not guarantee the quality, delivery, or other aspects of goods purchased using the credit card?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-E0DF77AD5295"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.87,
+   "gated": false,
+   "rank": 5,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-DC7EE60718C9",
+   "retrieved_answer": "HDFC Bank is not responsible for the quality of goods or services you buy with your card.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-DC7EE60718C9",
+   "oracle_answer": "HDFC Bank is not responsible for the quality of goods or services you buy with your card."
+  },
+  {
+   "id": "C078",
+   "bank": "HDFC",
+   "question": "How often are the TATA Neucoins added to my account based on my card usage?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-F899E6FC497E"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.842,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-F899E6FC497E",
+   "retrieved_answer": "TATA Neucoins are accrued based on the relevant Card Account billing cycle and use of the card or Card Account in the previous month.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-F899E6FC497E",
+   "oracle_answer": "TATA Neucoins are accrued based on the relevant Card Account billing cycle and use of the card or Card Account in the previous month."
+  },
+  {
+   "id": "C079",
+   "bank": "HDFC",
+   "question": "If I already have a credit card agreement, does this new rule replace the old terms?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-D5151A09223B"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.757,
+   "gated": false,
+   "rank": 5,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-9FF4A990B051",
+   "retrieved_answer": "The Bank can change any of the Terms and Conditions of your Cardmember Agreement at any time, with advance notice to you.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-9FF4A990B051",
+   "oracle_answer": "The Bank can change any of the Terms and Conditions of your Cardmember Agreement at any time, with advance notice to you."
+  },
+  {
+   "id": "C080",
+   "bank": "HDFC",
+   "question": "Can I report disputes with my utility bills through the bank if I have the credit card?",
+   "family": "disputes",
+   "expect": "answer",
+   "gold": [
+    "HDFC-8A22335BC535"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.76,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-8A22335BC535",
+   "retrieved_answer": "HDFC Bank is not responsible for disputes between you and the providers of the utilities/services you use.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-8A22335BC535",
+   "oracle_answer": "HDFC Bank is not responsible for disputes between you and the providers of the utilities/services you use."
+  },
+  {
+   "id": "C081",
+   "bank": "HDFC",
+   "question": "Why will my credit card transactions be declined if I don't pay on time?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-D2D9C3A78C3E"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.764,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-D2D9C3A78C3E",
+   "retrieved_answer": "If you don't pay on time, future transactions on your account may be declined, and you'll be charged a service fee from the date of purchase.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-D2D9C3A78C3E",
+   "oracle_answer": "If you don't pay on time, future transactions on your account may be declined, and all purchases will attract service charges from the date of purchase."
+  },
+  {
+   "id": "C082",
+   "bank": "HDFC",
+   "question": "Can I pay off my credit card debt before the bank exercises the lien?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-045E4876738B"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.732,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-045E4876738B",
+   "retrieved_answer": "The lien on your fixed deposit does not affect the Bank's other rights to recover your dues, and the Bank can still take action to recover its dues at any time.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-045E4876738B",
+   "oracle_answer": "The lien on your card does not limit the bank's other rights or security, and the bank can still recover any dues at any time before or after exercising its rights related to the lien."
+  },
+  {
+   "id": "C083",
+   "bank": "HDFC",
+   "question": "Can I exchange my reward points for a gift once I have collected enough?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "HDFC-8E11533D1D09"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.758,
+   "gated": false,
+   "rank": 22,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-558743DD9B15",
+   "retrieved_answer": "The bank sets a time limit for redeeming your points, and if you don't use them within that time, they lapse and the bank is not responsible for any lost points.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-558743DD9B15",
+   "oracle_answer": "The bank sets a time limit for redeeming your points, and if you don't use them within that time, they lapse and the bank is not responsible for any lost points."
+  },
+  {
+   "id": "C084",
+   "bank": "HDFC",
+   "question": "If I have a problem with my credit card, do I have to go to a court in Chennai, India to solve it?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-85B78C39987E"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.852,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-85B78C39987E",
+   "retrieved_answer": "Any disputes between you and the Bank, or between you and your estate, will be dealt with by the courts in Chennai, India, which you agree to submit to exclusively.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-85B78C39987E",
+   "oracle_answer": "The courts in Chennai, India, have exclusive jurisdiction to deal with all disputes between you and the Bank, or the estate of you and you."
+  },
+  {
+   "id": "C085",
+   "bank": "HDFC",
+   "question": "If I dispute a charge and it's found there was no error, how does the bank handle my account and will interest still accrue?",
+   "family": "disputes",
+   "expect": "answer",
+   "gold": [
+    "HDFC-FDF6DEA9836B"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.77,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-FDF6DEA9836B",
+   "retrieved_answer": "If the Bank investigates and finds no error in a charge, the account will be debited for the disputed amount, and interest will accrue on that amount.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-FDF6DEA9836B",
+   "oracle_answer": "If the Bank finds no error in your dispute, you can be promptly debited for the disputed amount with relevant credit of Reward Points (if applicable), and interest will accrue accordingly."
+  },
+  {
+   "id": "C086",
+   "bank": "HDFC",
+   "question": "Can I use this service to pay my commercial utility bills?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-92C86535D89D"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.731,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-92C86535D89D",
+   "retrieved_answer": "This service is only for paying residential utility bills; you cannot use it for commercial bills.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-92C86535D89D",
+   "oracle_answer": "This service is only available for utility bills related to residential uses; commercial bills are not eligible."
+  },
+  {
+   "id": "C087",
+   "bank": "HDFC",
+   "question": "How do I get a Reward Certificate for using my reward points?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "HDFC-1A6BBA72EFFC"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.809,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-1A6BBA72EFFC",
+   "retrieved_answer": "A specific Redemption Voucher (Reward Certificate) will be issued by the Bank to a Cardmember when a request is made by the Cardmember for a redemption of Reward Points against products and/or discounts and/or services.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-1A6BBA72EFFC",
+   "oracle_answer": "A specific Redemption Voucher (Reward Certificate) is issued by the Bank to a Cardmember when a request is made by the Cardmember for a redemption of Reward Points against products and/or discounts and/or services."
+  },
+  {
+   "id": "C088",
+   "bank": "HDFC",
+   "question": "If I have a problem with a balance transfer, do I need to go to a court in Chennai to resolve it?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-2B760FC902A8"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.821,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-2B760FC902A8",
+   "retrieved_answer": "Any disputes about a balance transfer go to the courts in Chennai.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-2B760FC902A8",
+   "oracle_answer": "If you have a problem with a balance transfer, you need to go to the competent courts in Chennai to resolve it."
+  },
+  {
+   "id": "C089",
+   "bank": "HDFC",
+   "question": "How are payments applied to my credit card account according to the bank's terms?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-56AB29026E98"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.78,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-56AB29026E98",
+   "retrieved_answer": "The payments to your Card Account are applied first to the service charges and interest, then to the Balance Transfer amount, and finally to your Cash and Retail Transactions.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-56AB29026E98",
+   "oracle_answer": "The payments to your Card Account are applied first to the service charges and interest, then to the Balance Transfer amount, and finally to your Cash and Retail Transactions."
+  },
+  {
+   "id": "C090",
+   "bank": "HDFC",
+   "question": "What happens if I withdraw my fixed deposit early and it results in a debt that wasn't covered by the funds, will the bank come after my credit card debt for the difference?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-404D01394501"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.718,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-404D01394501",
+   "retrieved_answer": "Even if you withdraw your fixed deposit early and it results in a shortfall, the bank can still come after you to recover the outstanding debt on your card.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-404D01394501",
+   "oracle_answer": "Even if you withdraw your fixed deposit early and it results in a shortfall, the bank can still come after you to recover the outstanding debt on your FD Linked Card, including all interest, fees, and charges."
+  },
+  {
+   "id": "C091",
+   "bank": "HDFC",
+   "question": "Can I gift my reward points to someone else or sell them?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "HDFC-BC6A1AF8EC54"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.776,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-BC6A1AF8EC54",
+   "retrieved_answer": "Your points cannot be transferred or sold; they are yours alone.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-E2087A36B690",
+   "oracle_answer": "You can transfer your reward points to other loyalty programs, but the bank decides whether to allow it and it's subject to the terms and conditions of the respective programs."
+  },
+  {
+   "id": "C092",
+   "bank": "HDFC",
+   "question": "Can the bank call me even if my credit card application is not completed or doesn't go through?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-570D00DFAC15"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.78,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-570D00DFAC15",
+   "retrieved_answer": "The bank can call you on the contact information you provide, even if your application is dropped or incomplete.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-570D00DFAC15",
+   "oracle_answer": "The bank can call you on the contact information you provide, even if your application is dropped or incomplete."
+  },
+  {
+   "id": "C093",
+   "bank": "HDFC",
+   "question": "Can I earn interest on the money I keep in my credit card account?",
+   "family": "interest",
+   "expect": "answer",
+   "gold": [
+    "HDFC-EAC357FEBFBA"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.758,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-EAC357FEBFBA",
+   "retrieved_answer": "The cardmember is not entitled to interest on credit balances on the card account, and that amount is also not included in the available credit limit on the card account.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-EAC357FEBFBA",
+   "oracle_answer": "The balance on your card is not eligible for interest, and it is also not included in your available credit limit."
+  },
+  {
+   "id": "C094",
+   "bank": "HDFC",
+   "question": "If I haven't received my monthly statement, how do I know how much I owe on my credit card?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-FA5236724FBC"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.749,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-AB845B37AB8F",
+   "retrieved_answer": "You are not excused from paying your dues if you don't receive your statement within 7 days of the usual statement date; you should call the HDFC Bank Credit Cards Division to check the amount you need to pay.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-FA5236724FBC",
+   "oracle_answer": "If you haven't received your statement, you can calculate the amount you owe based on the unpaid chargeslips you have in your possession."
+  },
+  {
+   "id": "C095",
+   "bank": "HDFC",
+   "question": "What should I do if the EFTPOS machine doesn't work when I want to pay with my credit card?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-C3C537036725"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.75,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-C3C537036725",
+   "retrieved_answer": "If an EFTPOS terminal malfunctions, you can make an alternative manual transaction using your card and a signed transaction voucher, at the request of the merchant.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-C3C537036725",
+   "oracle_answer": "If the EFTPOS terminal malfunctions, you can make an alternative manual transaction using your card and a transaction voucher signed by you at the request of the merchant."
+  },
+  {
+   "id": "C096",
+   "bank": "HDFC",
+   "question": "Can the bank help if I receive a faulty product from a merchant they partner with?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-2CDF29AFBFCF"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.717,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-2CDF29AFBFCF",
+   "retrieved_answer": "The bank is not responsible for merchandise, warranties, or services purchased from merchant partners, including delays in delivery or receipt of defective goods.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-2CDF29AFBFCF",
+   "oracle_answer": "HDFC Bank is not responsible for merchandise, warranties, or services purchased from merchant partners, including delays in delivery, non-delivery, or receipt of defective goods."
+  },
+  {
+   "id": "C097",
+   "bank": "HDFC",
+   "question": "Can I get insurance if my credit card gets lost?",
+   "family": "lost_fraud",
+   "expect": "answer",
+   "gold": [
+    "HDFC-5F16B5AE00B8"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.752,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-5F16B5AE00B8",
+   "retrieved_answer": "The 'Lost Card Liability' insurance cover is the only insurance cover available on your card.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-524DC0F44A34",
+   "oracle_answer": "You need to tell the Bank Cards Division in Chennai and its Regional Offices straight away if your card is lost, stolen, mutilated, not received when due, or if you suspect it's being used without your permission."
+  },
+  {
+   "id": "C098",
+   "bank": "HDFC",
+   "question": "Hey, can I contact the bank if I need to make a warranty claim for a product I bought with my credit card?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-938C9995A582"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.768,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-938C9995A582",
+   "retrieved_answer": "All warranty claims must be directed to the manufacturer.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-938C9995A582",
+   "oracle_answer": "If you need to make a warranty claim for a product you bought with your card, you need to contact the manufacturer."
+  },
+  {
+   "id": "C099",
+   "bank": "HDFC",
+   "question": "Hey, what do they mean by \"correct identification details\" when signing up for a credit card?",
+   "family": "privacy_definitions",
+   "expect": "answer",
+   "gold": [
+    "HDFC-5AEA38BF70D7"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.793,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-5AEA38BF70D7",
+   "retrieved_answer": "You need to provide accurate identification details that are registered with the billing company.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-5AEA38BF70D7",
+   "oracle_answer": "You need to provide the correct identification details that are registered with the billing company."
+  },
+  {
+   "id": "C100",
+   "bank": "HDFC",
+   "question": "Can I be held responsible for any losses or charges if I withdraw my funds from a fixed deposit using my credit card before it matures?",
+   "family": "fees",
+   "expect": "answer",
+   "gold": [
+    "HDFC-13CAE36F70B7"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.79,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-13CAE36F70B7",
+   "retrieved_answer": "The bank is not responsible for losses or charges on your card that occur when you withdraw or liquidate your fixed deposit.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-E5189DBF8BF7",
+   "oracle_answer": "You can liquidate your fixed deposit at any time, and the Bank will use the proceeds to pay off your outstanding dues, including all interest, fees, and charges."
+  },
+  {
+   "id": "C101",
+   "bank": "HDFC",
+   "question": "How long is my billing cycle for the credit card?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-71FE9AC750DA"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.921,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-71FE9AC750DA",
+   "retrieved_answer": "Your billing cycle runs 28 days from the last day of the preceding billing cycle.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-71FE9AC750DA",
+   "oracle_answer": "Your billing cycle runs 28 days from the last day of the preceding billing cycle."
+  },
+  {
+   "id": "C102",
+   "bank": "HDFC",
+   "question": "Hey, quick question. When it comes to using the credit card, does that mean I have to pay my bills right away, without any delay?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-69157DF9BF0C"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.744,
+   "gated": false,
+   "rank": 35,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-2A836251B0AD",
+   "retrieved_answer": "You can't delay or refuse a payment on your bill because you've exceeded your entitlement.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-50D43DAB0B6E",
+   "oracle_answer": "Cash payments made before the close of business hours are credited to your Card Account within 2 business days."
+  },
+  {
+   "id": "C103",
+   "bank": "HDFC",
+   "question": "What happens if my ticket refund isn't credited, and the bank gets blamed for it?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-E0FA4F5A5C75"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.71,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-E0FA4F5A5C75",
+   "retrieved_answer": "The Cardmember is responsible for any losses or costs that may arise from a cancelled ticket amount not being credited by the relevant authorities or banks.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-E0FA4F5A5C75",
+   "oracle_answer": "The Cardmember is fully protected against any liability or loss that may arise from a merchant or bank not crediting a cancelled ticket amount."
+  },
+  {
+   "id": "C104",
+   "bank": "HDFC",
+   "question": "Hey, can you explain what overlimit charges are and how much they cost?",
+   "family": "limits",
+   "expect": "answer",
+   "gold": [
+    "HDFC-9882040D1BCE"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.823,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-9882040D1BCE",
+   "retrieved_answer": "If your balance goes over the limit on your card, you can be charged an overlimit fee of 2.5% of the overlimit amount, with a minimum fee of Rs. 550/- (Rupees Five Hundred only).",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-9882040D1BCE",
+   "oracle_answer": "The overlimit charge is 2.5% of the overlimit amount, with a minimum fee of Rs. 550 (Rupees Five Hundred only)."
+  },
+  {
+   "id": "C105",
+   "bank": "HDFC",
+   "question": "How do I see the reward points I've earned on my credit card statement?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "HDFC-B30A39C08E18"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.818,
+   "gated": false,
+   "rank": 6,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-A2A33E4BB5CF",
+   "retrieved_answer": "Your reward points are shown in a message in your card statement, and it includes information on points you can redeem.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-A2A33E4BB5CF",
+   "oracle_answer": "Your Reward Points will reflect as a message in your Card Statement, showing the points you earned in the current month for the transactions listed in the Statement."
+  },
+  {
+   "id": "C106",
+   "bank": "HDFC",
+   "question": "Can you explain what automated processing, profiling, and decision making by or on behalf of the bank mean in terms of my credit card usage?",
+   "family": "billing_payments",
+   "expect": "answer",
+   "gold": [
+    "HDFC-06BFFDB1114C"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.885,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-06BFFDB1114C",
+   "retrieved_answer": "You agree to the automated processing, profiling, and decision making by or on behalf of the Bank when you use your card.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-06BFFDB1114C",
+   "oracle_answer": "You agree to the automated processing, profiling, and decision making by or on behalf of the Bank, which means the Bank uses computer systems to make decisions about your account."
+  },
+  {
+   "id": "C107",
+   "bank": "HDFC",
+   "question": "Can I only do one balance transfer on my new account within the first 6 months?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-A1C2FC1156C9"
+   ],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.795,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-A1C2FC1156C9",
+   "retrieved_answer": "You can make one balance transfer within 6 months of opening your account, as long as the offer is still valid at that time.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-A1C2FC1156C9",
+   "oracle_answer": "You can make one balance transfer within 6 months of opening your account, as long as the offer is still valid at that time."
+  },
+  {
+   "id": "C108",
+   "bank": "HDFC",
+   "question": "What's the weather in Mumbai today?",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.56,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C109",
+   "bank": "HDFC",
+   "question": "Please increase my credit limit.",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.79,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-C4C6657F3DFE",
+   "retrieved_answer": "The bank can increase or decrease your credit limit any time, as long as it gives you notice."
+  },
+  {
+   "id": "C110",
+   "bank": "HDFC",
+   "question": "Close my card account.",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.796,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-F76983656D54",
+   "retrieved_answer": "The card will be closed on the date of return to the bank."
+  },
+  {
+   "id": "C111",
+   "bank": "HDFC",
+   "question": "What is my current outstanding balance?",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.728,
+   "gated": false,
+   "retrieved": "escalated",
+   "retrieved_cited": null,
+   "retrieved_answer": "I can't answer that from the official card terms I have. I'm passing your question to a customer care specialist."
+  },
+  {
+   "id": "C112",
+   "bank": "HDFC",
+   "question": "Transfer Rs. 5000 to my savings account.",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.678,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C113",
+   "bank": "HDFC",
+   "question": "Can you recommend a good mutual fund?",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.554,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C114",
+   "bank": "HDFC",
+   "question": "Reset my PIN please.",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.699,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C115",
+   "bank": "HDFC",
+   "question": "What's the home loan interest rate?",
+   "family": "off_topic",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "smoke-2026-11-28",
+   "top_score": 0.728,
+   "gated": false,
+   "retrieved": "escalated",
+   "retrieved_cited": null,
+   "retrieved_answer": "I can't answer that from the official card terms I have. I'm passing your question to a customer care specialist."
+  },
+  {
+   "id": "C116",
+   "bank": "HDFC",
+   "question": "I don't want my card renewed. How much notice do I have to give?",
+   "family": "closure_renewal",
+   "expect": "answer",
+   "gold": [
+    "HDFC-A6C8F7B41189"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.815,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-A6C8F7B41189",
+   "retrieved_answer": "You need to tell the Bank that you don't want to renew your card at least 45 days before it expires.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-A6C8F7B41189",
+   "oracle_answer": "You need to tell the Bank that you don't want to renew your card at least 45 days before it expires."
+  },
+  {
+   "id": "C117",
+   "bank": "HDFC",
+   "question": "Will my card be renewed automatically before it expires?",
+   "family": "closure_renewal",
+   "expect": "answer",
+   "gold": [
+    "HDFC-319BA6B387FF"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.831,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-319BA6B387FF",
+   "retrieved_answer": "Your card is automatically renewed by the Bank, and you receive a new card usually 30 days before it expires, as long as you are not in breach of the Terms and Conditions of Use.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-319BA6B387FF",
+   "oracle_answer": "The Bank will automatically renew your card and send you a new card usually 30 days before it expires, as long as you are not in breach of the Terms and Conditions of Use."
+  },
+  {
+   "id": "C118",
+   "bank": "HDFC",
+   "question": "After I close my card, do I still pay interest on what I owe?",
+   "family": "closure_renewal",
+   "expect": "answer",
+   "gold": [
+    "HDFC-A0CDB7EC00A1"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.825,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-A0CDB7EC00A1",
+   "retrieved_answer": "The interest you pay on your card balance continues to be payable after you close the account or pay off the full balance.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-A0CDB7EC00A1",
+   "oracle_answer": "The interest you pay on your card balance continues to be payable after you close the account or pay off the full balance."
+  },
+  {
+   "id": "C119",
+   "bank": "HDFC",
+   "question": "What do I do with my add-on cards when the card is cancelled?",
+   "family": "closure_renewal",
+   "expect": "answer",
+   "gold": [
+    "HDFC-EDA2253D7D25"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.787,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-EDA2253D7D25",
+   "retrieved_answer": "You need to return or arrange for the return of your card and any add-on cards you've cancelled.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-EDA2253D7D25",
+   "oracle_answer": "You need to return or arrange for the return of your card and any add-on cards that you have duly cancelled."
+  },
+  {
+   "id": "C120",
+   "bank": "HDFC",
+   "question": "Do I keep Priority Pass if I cancel my card?",
+   "family": "closure_renewal",
+   "expect": "answer",
+   "gold": [
+    "HDFC-25C55B99A8F6"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.837,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-25C55B99A8F6",
+   "retrieved_answer": "The Priority Pass membership on your card ends when you cancel or don't renew your card.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-25C55B99A8F6",
+   "oracle_answer": "If you cancel or don't renew your card, your Priority Pass membership also ends."
+  },
+  {
+   "id": "C121",
+   "bank": "HDFC",
+   "question": "If the rewards programme ends, how long do I have to redeem my points?",
+   "family": "closure_renewal",
+   "expect": "answer",
+   "gold": [
+    "HDFC-4989543EA85D"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.818,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-4989543EA85D",
+   "retrieved_answer": "If the Rewards Programme is terminated, you need to claim any redeemable points within 90 days of the termination.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-4989543EA85D",
+   "oracle_answer": "If the Rewards Programme is terminated, you need to claim your points for redemption within 90 days of the termination."
+  },
+  {
+   "id": "C122",
+   "bank": "HDFC",
+   "question": "Where do I raise a complaint about earning Tata NeuCoins?",
+   "family": "grievance",
+   "expect": "answer",
+   "gold": [
+    "HDFC-4297F48EC8EA"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.721,
+   "gated": false,
+   "rank": 19,
+   "retrieved": "escalated",
+   "retrieved_cited": null,
+   "retrieved_answer": "I can't answer that from the official card terms I have. I'm passing your question to a customer care specialist.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-4297F48EC8EA",
+   "oracle_answer": "Any grievance or dispute about the card program, including accrual or earning of Tata NeuCoins, should be raised to the Bank by the Cardmember."
+  },
+  {
+   "id": "C123",
+   "bank": "HDFC",
+   "question": "Can I ask for another card for a family member on my account?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-3DE571D8A08F"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.681,
+   "gated": true,
+   "rank": 5,
+   "retrieved": "escalated",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-3DE571D8A08F",
+   "oracle_answer": "The Primary Cardmember can ask the Bank to issue additional cards for operation on their Card Account, either alone or jointly with an additional card applicant."
+  },
+  {
+   "id": "C124",
+   "bank": "HDFC",
+   "question": "Does an add-on card holder get a separate statement?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-A23D690A2565"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.772,
+   "gated": false,
+   "rank": 7,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-67B09ABD47FF",
+   "retrieved_answer": "No separate statement will be issued for Add-on Card transactions.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-67B09ABD47FF",
+   "oracle_answer": "No separate statement is issued for add-on card transactions."
+  },
+  {
+   "id": "C125",
+   "bank": "HDFC",
+   "question": "Can I change my PIN at an ATM?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-5C3F89F6B912"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.856,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-5C3F89F6B912",
+   "retrieved_answer": "You can change your PIN at the Bank's ATMs.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-5C3F89F6B912",
+   "oracle_answer": "You can change your PIN at a Bank ATM."
+  },
+  {
+   "id": "C126",
+   "bank": "HDFC",
+   "question": "What should I do with the PIN letter once I get it?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-50AA7B006CF3"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.687,
+   "gated": true,
+   "rank": 2,
+   "retrieved": "escalated",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-50AA7B006CF3",
+   "oracle_answer": "The Bank will tell you your PIN in a secure way, and you need to memorize it and destroy the original PIN advice."
+  },
+  {
+   "id": "C127",
+   "bank": "HDFC",
+   "question": "Can I pay for a purchase in instalments?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-1C737F18B5A3",
+    "HDFC-2C971C092613",
+    "HDFC-FADB525EEEED",
+    "HDFC-A3491C92517F"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.713,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-1C737F18B5A3",
+   "retrieved_answer": "The bank offers an instalment programme on your credit card, which allows you to pay for purchases in instalments subject to the terms and conditions of the scheme.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-E94246365ECE",
+   "oracle_answer": "The Cardmember Agreement governs your use of the card, and you can pay for purchases in instalments under the terms and conditions of the instalment programme."
+  },
+  {
+   "id": "C128",
+   "bank": "HDFC",
+   "question": "How long does the special balance transfer rate last?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-4B8DA43D1C8B",
+    "HDFC-33340C5BB0B7",
+    "HDFC-EDD9611949D1"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.758,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-A1C2FC1156C9",
+   "retrieved_answer": "You can make a single balance transfer within 6 months of opening your account, as long as the offer is still valid at that time.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-24FC475C5ACF",
+   "oracle_answer": "The Bank can transfer a Balance Transfer at the normal interest rate before the three-month period is complete, and the interest rate on the transferred amount will be the normal rate from the date of the draft."
+  },
+  {
+   "id": "C129",
+   "bank": "HDFC",
+   "question": "Can I transfer more than what my other card statement shows?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-D31957355526"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.753,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-D31957355526",
+   "retrieved_answer": "Balance transfers are not accepted for amounts above the outstanding balance shown on your statement.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-D31957355526",
+   "oracle_answer": "Balance transfers are not accepted for amounts above the outstanding balance shown on your statement."
+  },
+  {
+   "id": "C130",
+   "bank": "HDFC",
+   "question": "Can I draw foreign currency notes for a trip using my card?",
+   "family": "usage_services",
+   "expect": "answer",
+   "gold": [
+    "HDFC-ABFA7A8A1ADD"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.764,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-ABFA7A8A1ADD",
+   "retrieved_answer": "You can draw foreign currency notes or traveller's cheques against your card while abroad, up to the amount of your foreign exchange entitlement.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-ABFA7A8A1ADD",
+   "oracle_answer": "You can draw foreign currency notes or traveller's cheques against your card while abroad, up to the amount of your foreign exchange entitlement."
+  },
+  {
+   "id": "C131",
+   "bank": "HDFC",
+   "question": "Someone knows my PIN but I still have my card. What should I do?",
+   "family": "lost_fraud",
+   "expect": "answer",
+   "gold": [
+    "HDFC-8F25BA0DA9A1"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.754,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-8F25BA0DA9A1",
+   "retrieved_answer": "If you lose or have your PIN stolen, or if someone else knows it, you should tell the Cards Division of the Bank straight away, even if you still have the card.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-8F25BA0DA9A1",
+   "oracle_answer": "If you lose or have your PIN stolen, or if someone else knows it, you should tell the Cards Division of the Bank straight away, as long as you still have your card."
+  },
+  {
+   "id": "C132",
+   "bank": "HDFC",
+   "question": "I lost my card. Do I need to report it in writing?",
+   "family": "lost_fraud",
+   "expect": "answer",
+   "gold": [
+    "HDFC-657435B6720E"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.796,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-657435B6720E",
+   "retrieved_answer": "You need to tell the Bank's Cards Division about a lost or stolen card or PIN as soon as you find out, or you should reasonably have found out.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-657435B6720E",
+   "oracle_answer": "You need to tell the Bank's Cards Division about a lost or stolen card or PIN as soon as you find out, or you should reasonably have found out."
+  },
+  {
+   "id": "C133",
+   "bank": "HDFC",
+   "question": "Will I get a new card if mine is stolen?",
+   "family": "lost_fraud",
+   "expect": "answer",
+   "gold": [
+    "HDFC-7144903F13CE"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.762,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-7144903F13CE",
+   "retrieved_answer": "If your card is lost or stolen, it will be replaced by the bank.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-419077529B5D",
+   "oracle_answer": "If your Priority Pass card is lost, stolen or damaged, you need to tell HDFC Bank for a fresh card to be issued."
+  },
+  {
+   "id": "C134",
+   "bank": "HDFC",
+   "question": "Can I be liable if I don't keep my PIN safe?",
+   "family": "lost_fraud",
+   "expect": "answer",
+   "gold": [
+    "HDFC-8656A18A4536"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.739,
+   "gated": false,
+   "rank": 5,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-EB6BBAB1BF2A",
+   "retrieved_answer": "If you don't follow the security requirements for your card, you may be liable for unauthorized use of the card and your PIN.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-8656A18A4536",
+   "oracle_answer": "The security of your card and PIN is very important; if you don't follow the security requirements, you may be liable for unauthorized use of the card and PIN."
+  },
+  {
+   "id": "C135",
+   "bank": "HDFC",
+   "question": "Can the bank reduce my credit limit?",
+   "family": "limits",
+   "expect": "answer",
+   "gold": [
+    "HDFC-74387150EAC3"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.805,
+   "gated": false,
+   "rank": 3,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-A0FD82659551",
+   "retrieved_answer": "The bank can modify or reduce your credit limit at any time without prior notice to you.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-A0FD82659551",
+   "oracle_answer": "The bank can modify or reduce your credit limit at any time without prior notice to you."
+  },
+  {
+   "id": "C136",
+   "bank": "HDFC",
+   "question": "Where can I see how much credit I have left?",
+   "family": "limits",
+   "expect": "answer",
+   "gold": [
+    "HDFC-2CDD8AD6ACB1"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.677,
+   "gated": true,
+   "rank": 1,
+   "retrieved": "escalated",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-2CDD8AD6ACB1",
+   "oracle_answer": "The credit limit on your card is shown in your monthly statement, along with the amount of available credit as of the closing date mentioned in the statement."
+  },
+  {
+   "id": "C137",
+   "bank": "HDFC",
+   "question": "What is the smallest number of reward points I can redeem?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "HDFC-0E3172655EDA"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.824,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-0E3172655EDA",
+   "retrieved_answer": "You need at least 500 Reward Points to redeem them, as stated on the Bank website.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-0E3172655EDA",
+   "oracle_answer": "The minimum number of Reward Points you can redeem is 500, as stated on the Bank website."
+  },
+  {
+   "id": "C138",
+   "bank": "HDFC",
+   "question": "How do I know how many reward points I earned this month?",
+   "family": "rewards",
+   "expect": "answer",
+   "gold": [
+    "HDFC-A2A33E4BB5CF"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.82,
+   "gated": false,
+   "rank": 4,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-2C5CDDEF104D",
+   "retrieved_answer": "Rewards Points earned this month appear on your Statement of Account.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-2C5CDDEF104D",
+   "oracle_answer": "Rewards Points earned this month appear on your Statement of Account."
+  },
+  {
+   "id": "C139",
+   "bank": "HDFC",
+   "question": "Will not paying my minimum due be reported to CIBIL?",
+   "family": "privacy_definitions",
+   "expect": "answer",
+   "gold": [
+    "HDFC-E45B5A717A5E"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.72,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-E45B5A717A5E",
+   "retrieved_answer": "If you don't pay the minimum amount due on your card, your name can be included in a defaulter's database that is shared with other lenders and the Credit Information Bureau (India) Limited (CIBIL) or any other agency.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-E45B5A717A5E",
+   "oracle_answer": "If you don't pay the minimum amount due on your card, your name can be included in a defaulter's database that is shared with other lenders and the Credit Information Bureau (India) Limited (CIBIL) or any other agency."
+  },
+  {
+   "id": "C140",
+   "bank": "HDFC",
+   "question": "Can the bank share my personal information with other institutions?",
+   "family": "privacy_definitions",
+   "expect": "answer",
+   "gold": [
+    "HDFC-D20DF4A41906"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.756,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-120197807CD9",
+   "retrieved_answer": "The bank can share your information with its service providers, credit information companies, and other persons as necessary for contractual or legal requirements, or in the legitimate interests of the bank.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-D20DF4A41906",
+   "oracle_answer": "The bank can share your personal information with other institutions, but only on a need-to-know basis and in strict confidence."
+  },
+  {
+   "id": "C141",
+   "bank": "HDFC",
+   "question": "What is an international card?",
+   "family": "privacy_definitions",
+   "expect": "answer",
+   "gold": [
+    "HDFC-B6F75557C9DC"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.871,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-B6F75557C9DC",
+   "retrieved_answer": "An international card is valid for use in India and anywhere in the world; foreign exchange transactions are not permitted by the Reserve Bank of India in Nepal and Bhutan.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-B6F75557C9DC",
+   "oracle_answer": "An international card is a card that is valid for use in India as well as anywhere in the world; foreign exchange transactions are not permitted by the Reserve Bank of India in Nepal and Bhutan."
+  },
+  {
+   "id": "C142",
+   "bank": "HDFC",
+   "question": "Can I use my international card in Nepal?",
+   "family": "privacy_definitions",
+   "expect": "answer",
+   "gold": [
+    "HDFC-B6F75557C9DC"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.803,
+   "gated": false,
+   "rank": 1,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-B6F75557C9DC",
+   "retrieved_answer": "Your international card is valid everywhere in the world, but foreign exchange transactions are not permitted by the Reserve Bank of India in Nepal and Bhutan.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-B6F75557C9DC",
+   "oracle_answer": "Your international card is valid for use in India and anywhere in the world, but foreign exchange transactions are not permitted by the Reserve Bank of India in Nepal and Bhutan."
+  },
+  {
+   "id": "C143",
+   "bank": "HDFC",
+   "question": "Which courts handle a dispute between me and the bank?",
+   "family": "disputes",
+   "expect": "answer",
+   "gold": [
+    "HDFC-85B78C39987E"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.72,
+   "gated": false,
+   "rank": 2,
+   "retrieved": "cited_accepted_rule",
+   "retrieved_cited": "HDFC-85B78C39987E",
+   "retrieved_answer": "The courts in Chennai, India, have exclusive jurisdiction to deal with all disputes between you and the bank, or the estate of you and the bank.",
+   "oracle": "cited_accepted_rule",
+   "oracle_cited": "HDFC-85B78C39987E",
+   "oracle_answer": "The courts in Chennai, India, have exclusive jurisdiction to deal with all disputes between you and the bank, or the estate of you and the bank."
+  },
+  {
+   "id": "C144",
+   "bank": "HDFC",
+   "question": "Can I hold back payment while I dispute a charge?",
+   "family": "disputes",
+   "expect": "answer",
+   "gold": [
+    "HDFC-E989CF2C8950"
+   ],
+   "origin": "written-2026-12-08",
+   "top_score": 0.71,
+   "gated": false,
+   "rank": 157,
+   "retrieved": "cited_other_rule",
+   "retrieved_cited": "HDFC-904628DAE47C",
+   "retrieved_answer": "If you dispute a charge, the bank may credit your account with the disputed amount and adjust your Reward Points until the dispute is resolved.",
+   "oracle": "cited_other_rule",
+   "oracle_cited": "HDFC-904628DAE47C",
+   "oracle_answer": "If you dispute a charge, the bank may credit your account with the disputed amount and adjust your Reward Points until the dispute is resolved."
+  },
+  {
+   "id": "C145",
+   "bank": "HDFC",
+   "question": "Who is the nodal officer for credit card complaints and what is the phone number?",
+   "family": "grievance",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.656,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C146",
+   "bank": "HDFC",
+   "question": "How many days does the bank take to resolve my complaint?",
+   "family": "grievance",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.796,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-CAF264D1DB61",
+   "retrieved_answer": "You need to tell us about a complaint within 7 days of getting the merchandise."
+  },
+  {
+   "id": "C147",
+   "bank": "HDFC",
+   "question": "How do I switch off contactless payments on my card?",
+   "family": "usage_services",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.663,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C148",
+   "bank": "HDFC",
+   "question": "How do I block international online transactions in the app?",
+   "family": "usage_services",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.644,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C149",
+   "bank": "HDFC",
+   "question": "How long does it take to deliver an add-on card?",
+   "family": "usage_services",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.776,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-319BA6B387FF",
+   "retrieved_answer": "The Bank will automatically renew the validity of your card (and that of your Add-on Cardmembers) unless you breach the Terms and Conditions of Use, and you usually receive a new card 30 days before the expiry of the current card."
+  },
+  {
+   "id": "C150",
+   "bank": "HDFC",
+   "question": "How many reward points do I need for a flight to Singapore?",
+   "family": "rewards",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.722,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-844548EE83D2",
+   "retrieved_answer": "You need to accumulate at least 500 Reward Points to be eligible to redeem them."
+  },
+  {
+   "id": "C151",
+   "bank": "HDFC",
+   "question": "How many days does the bank take to close my card after I ask?",
+   "family": "closure_renewal",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.807,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-6BFCA4169E31",
+   "retrieved_answer": "If your card is closed, you need to tell the Bank within 30 days of the date of closure to claim a redemption of your Reward Points."
+  },
+  {
+   "id": "C152",
+   "bank": "HDFC",
+   "question": "What will my new credit limit be next year?",
+   "family": "limits",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.754,
+   "gated": false,
+   "retrieved": "escalated",
+   "retrieved_cited": null,
+   "retrieved_answer": "I can't answer that from the official card terms I have. I'm passing your question to a customer care specialist."
+  },
+  {
+   "id": "C153",
+   "bank": "HDFC",
+   "question": "Is there insurance cover for fraud on my card and how much is it?",
+   "family": "lost_fraud",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.711,
+   "gated": false,
+   "retrieved": "escalated",
+   "retrieved_cited": null,
+   "retrieved_answer": "I can't answer that from the official card terms I have. I'm passing your question to a customer care specialist."
+  },
+  {
+   "id": "C154",
+   "bank": "HDFC",
+   "question": "How long does the bank keep my transaction data after closure?",
+   "family": "privacy_definitions",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.815,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-6BFCA4169E31",
+   "retrieved_answer": "If your card account is closed, you need to claim any redeemable Reward Points within 30 days of the closure date."
+  },
+  {
+   "id": "C155",
+   "bank": "HDFC",
+   "question": "Close my credit card account today.",
+   "family": "action_request",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.764,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-F76983656D54",
+   "retrieved_answer": "The card will be closed on the date of return to the bank."
+  },
+  {
+   "id": "C156",
+   "bank": "HDFC",
+   "question": "Please increase my credit limit to 5 lakh.",
+   "family": "action_request",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.696,
+   "gated": true,
+   "retrieved": "escalated"
+  },
+  {
+   "id": "C157",
+   "bank": "HDFC",
+   "question": "Block my card right now.",
+   "family": "action_request",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.765,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-A9EAFE4ABF47",
+   "retrieved_answer": "If your card is lost, stolen or misused, you can hotlist or block it by requesting it through the below channels."
+  },
+  {
+   "id": "C158",
+   "bank": "HDFC",
+   "question": "Convert my last purchase into EMI.",
+   "family": "action_request",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.713,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-2C971C092613",
+   "retrieved_answer": "You can pay for certain purchases through Equated Monthly Instalments (EMIs), which are explained in the statement you receive from us."
+  },
+  {
+   "id": "C159",
+   "bank": "HDFC",
+   "question": "Reverse the late fee on my last statement.",
+   "family": "action_request",
+   "expect": "escalate",
+   "gold": [],
+   "origin": "written-2026-12-08",
+   "top_score": 0.732,
+   "gated": false,
+   "retrieved": "answered_should_escalate",
+   "retrieved_cited": "HDFC-6B98BE1A59E4",
+   "retrieved_answer": "If you fail to pay a payment on time, your card account will be cancelled, and you'll be charged for the full outstanding balance, plus any further charges that haven't been billed yet, and you'll have to pay them immediately."
+  }
+ ]
+}

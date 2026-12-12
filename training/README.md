@@ -135,15 +135,45 @@ Not yet market-aware, and needed before the first market of each kind:
 - **TTFT** is measured on a warm model on this machine (M5 Pro). The p95 target assumes the
   model stays loaded (`CHAT_KEEP_ALIVE=30m`). The first request after an unload pays a cold start.
 
+## Re-scoring a saved run after a guardrail change
+
+`evaluate.py` saves the raw answer of every case that did not resolve. If the guardrail changes, re-check
+those without running the model:
+
+```zsh
+venv/bin/python training/rescore.py --report training/reports/frozen/<run>.json \
+    --failures training/reports/frozen/<run>_failures.jsonl      # writes <run>_rescored.json
+```
+
+It refuses to run if the failures file does not account for the original deflection and escalation counts. The
+re-scored frozen exams are tracked beside the originals: v3 deflection 91.7% to 99.6% (38 cases that were blocked
+for naming a tier the clause groups with the customer's), v1 81.0% to 96.7%, v2 72.5% to 73.3%; misquote rates
+are unchanged. Limit: the raw answers of cases that already passed were not saved, so "they still pass" rests
+on the change only relaxing a rule, not on a replay.
+
 ## Coverage exam (real bank questions)
 
 `coverage_exam.py` runs the questions in `coverage/axis_hdfc.jsonl` against a `pg_dump` of
 `core.bank_rulebook`, with Ollama running and no database needed:
 
 ```zsh
-venv/bin/python training/coverage_exam.py --rules-dump logs/<backup>.sql                   # search and model
-venv/bin/python training/coverage_exam.py --rules-dump logs/<backup>.sql --retrieval-only  # search only, seconds
+venv/bin/python training/coverage_exam.py --rules-dump training/coverage/rules-20261128-bank_rulebook.sql                   # search and model
+venv/bin/python training/coverage_exam.py --rules-dump training/coverage/rules-20261128-bank_rulebook.sql --retrieval-only  # search only, seconds
 ```
+
+Everything the recorded run used is in `training/coverage/`: the questions (`axis_hdfc.jsonl`), the rules and
+their embeddings as exported on 28 Nov 2026 (`rules-20261128-bank_rulebook.sql`, rules only: no customer data),
+and the outputs in `results/`:
+
+| File | What it is |
+|---|---|
+| `20261208-rulebook-clerk-v3-k4.json` | Full run, 160 questions, k=4: accepted rule in the top 4 82.9%, handover recall 64.5% |
+| `20261208-retrieval-only.json` | The same run, search only |
+| `20261128-smoke-116-live-service.jsonl` | The earlier 116-question smoke test against the live service (HDFC right rule in the top 2 for 60%, top 4 for 78%) |
+
+To repeat a run you still need Ollama with `nomic-embed-text` (the questions are embedded live) and, for the
+full run, the model `rulebook-clerk-v3` (its adapters are not in the repository). Search is exact cosine,
+so no database is needed; the dump replaces it.
 
 It reports how often an accepted rule is retrieved, what the model does when a correct rule is always
 supplied (its own errors), and whether unanswerable questions and requests to act are handed over.
