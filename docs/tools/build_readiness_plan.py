@@ -762,7 +762,7 @@ def build():
                   ["", "Voice input", "Speak a question instead of typing it (4.12)", "Self-hosted speech recognition; accuracy exam; languages (M-05)"],
                   ["", "Spend summary", "Opted-in customers get totals and highlights each statement cycle (4.12)", "Personalisation (step 2); consent; DPIA update"],
                   ["", "3. Actions", "Block a card, raise a dispute", "Confirmation, step-up authentication, extended audit"],
-                  ["Platform: agentic", "Release 1: staff-assist pilot (D-26), running the back-office agents", "Agent runtime and harness running the intake, assurance and triage agents (7.6)", "Pilot first; go-live only after its exit review (M-14, M-21)"],
+                  ["Platform: agentic", "Release 1: back-office agents", "Agent runtime and harness running the intake, assurance and triage agents (7.6)", "Needed for customer go-live; the staff-assist pilot (D-26, 9.2) runs before it without the platform core (M-14, M-21)"],
                   ["", "Release 2: bounded answer agent", "Complex and multi-part questions answered by an agent with read-only tools; shadow, then canary, after go-live", "Platform core in production; agent model and exams (M-25, M-26); D-18"],
                   ["", "Release 3: customer-facing actions", "The answer agent extended to the customer's own data, then to actions with confirmation and a guardrail for actions (every action checked by code before it runs)", "Steps 2 and 3 above; D-17; model-risk revalidation"],
                   ["", "Release 4: other banking domains", "Domain packs beyond cards (loans, deposits) and builder tools for the bank's teams", "D-17; the bank's demand"],
@@ -1529,7 +1529,7 @@ def build():
                   ["Run traces", "Every prompt, tool call, output and approval recorded for audit and replay", tag("To build (M-14)", GREY)],
                   ["Evaluation gate", "Agents tested before publishing and compared with human decisions afterwards", tag("To build (M-14, M-21)", GREY)]],
                  [42 * mm, W - 82 * mm, 40 * mm], bold_first_col=True),
-           P("Release 1 is the staff-assist pilot (D-26), which runs the back-office agents; release 2 adds the answer agent, which makes the core part of the customer "
+           P("Platform release 1 runs the back-office agents and is part of customer go-live; the staff-assist pilot (D-26, 9.2) comes first and runs without it; release 2 adds the answer agent, which makes the core part of the customer "
              "path, so its availability and latency count towards the service targets. It is built on the same PostgreSQL and inside the bank's environment, "
              "with no third-party agent framework on the core path (AD-5). The platform design document will specify it in "
              "detail.", "small")]

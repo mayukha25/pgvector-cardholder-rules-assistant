@@ -1,0 +1,881 @@
+# ArchiMate 3.2 model of the Credit Card Help Desk (single source for every view).
+# Stage 1 draft for review, 13 Dec 2026. Branch feature/archimate-model, built on origin/main 48149e1.
+# status: Built (in the code and tested) / Partial (in the code, named gap) / Designed (decided, not in the code) / Planned (after go-live or later).
+# ext: true = owned by the bank or outside the platform.  confirm: bank = drafted by us from the documents; the bank should confirm it.
+# src: where the element comes from (register IDs, documents or code paths).
+# Requirements (r-fr-*, r-nfr-*) and work packages (i-wp*) are imported from docs/tools/build_application_explained.py and eng_tasks.py on 13 Dec 2026.
+model:
+  name: "Credit Card Help Desk"
+  archimate: "3.2"
+  version: "0.2-frozen"
+
+elements:
+  # --- Motivation: stakeholders (overview section 4)
+  - {id: m-sh-sponsor, type: Stakeholder, name: "Executive sponsor", src: "Overview 4"}
+  - {id: m-sh-prod, type: Stakeholder, name: "Card products team (knowledge base owner)", src: "Overview 4"}
+  - {id: m-sh-ccops, type: Stakeholder, name: "Contact-centre operations", src: "Overview 4"}
+  - {id: m-sh-compl, type: Stakeholder, name: "Compliance", src: "Overview 4"}
+  - {id: m-sh-modelrisk, type: Stakeholder, name: "Model risk", src: "Overview 4"}
+  - {id: m-sh-dpo, type: Stakeholder, name: "Data protection officer", src: "Overview 4"}
+  - {id: m-sh-itsec, type: Stakeholder, name: "IT security and identity", src: "Overview 4"}
+  - {id: m-sh-infra, type: Stakeholder, name: "Infrastructure", src: "Overview 4"}
+  - {id: m-sh-integ, type: Stakeholder, name: "Bank integration team", src: "Overview 4"}
+  - {id: m-sh-aiprod, type: Stakeholder, name: "AI product owner", src: "Overview 4"}
+  - {id: m-sh-eng, type: Stakeholder, name: "Engineering", src: "Overview 4"}
+  - {id: m-sh-platown, type: Stakeholder, name: "Platform owner", src: "Overview 4"}
+  - {id: m-sh-rai, type: Stakeholder, name: "Responsible AI lead", src: "Overview 4"}
+  - {id: m-sh-ops, type: Stakeholder, name: "Operations", src: "Overview 4"}
+  - {id: m-sh-cardholder, type: Stakeholder, name: "Cardholders", src: "Overview 4"}
+  - {id: m-sh-rbi, type: Stakeholder, name: "Regulator (RBI)", src: "Overview 4"}
+  # --- Motivation: drivers (overview 1.1; hosting drivers from the KFS discussion)
+  - {id: m-drv-docs, type: Driver, name: "Card documents are long and hard to read", src: "Overview 1.1"}
+  - {id: m-drv-repeat, type: Driver, name: "Contact centres answer the same questions repeatedly, at a cost per contact", src: "Overview 1.1"}
+  - {id: m-drv-wrong, type: Driver, name: "Answers are inconsistent and can be wrong: complaint and conduct risk", src: "Overview 1.1"}
+  - {id: m-drv-manual, type: Driver, name: "Keeping knowledge current is manual", src: "Overview 1.1"}
+  - {id: m-drv-trust, type: Driver, name: "Proprietary data, bank trust and security", src: "KFS discussion, hosting (D-01)", confirm: bank}
+  - {id: m-drv-reg, type: Driver, name: "Regulatory expectations on disclosure, data protection and AI (RBI, DPDP Act)", src: "Plan 14; NFR-19; legal opinions not yet recorded", confirm: bank}
+  # --- Motivation: goals (overview 1.2 objectives; the safety goal is drafted by us)
+  - {id: m-g-correct, type: Goal, name: "Correct answers, every time", src: "Overview 1.2"}
+  - {id: m-g-contacts, type: Goal, name: "Fewer contacts for the contact centre", src: "Overview 1.2"}
+  - {id: m-g-strand, type: Goal, name: "Never strand a customer", src: "Overview 1.2"}
+  - {id: m-g-instant, type: Goal, name: "Instant answers", src: "Overview 1.2"}
+  - {id: m-g-cost, type: Goal, name: "Economical at scale", src: "Overview 1.2"}
+  - {id: m-g-current, type: Goal, name: "Always current", src: "Overview 1.2"}
+  - {id: m-g-safe, type: Goal, name: "Protected customers and a compliant, accountable bank", src: "Drafted from principles and NFR-11, 12, 14 to 16, 18, 19", confirm: bank}
+  # --- Motivation: outcomes (the measures and targets in overview 1.2 and the NFR register)
+  - {id: m-o-correct, type: Outcome, name: "0 misquotes reaching customers; citation accuracy 99% or more", src: "NFR-01, NFR-03"}
+  - {id: m-o-deflect, type: Outcome, name: "Deflection 70% or more of answerable questions", src: "NFR-04"}
+  - {id: m-o-recall, type: Outcome, name: "Escalation recall 95% or more in every segment", src: "NFR-05"}
+  - {id: m-o-speed, type: Outcome, name: "First answer token below 250 ms at peak (95th percentile)", src: "NFR-06"}
+  - {id: m-o-cost, type: Outcome, name: "Compute cost of $0.002 or less per resolved inquiry", src: "NFR-08"}
+  - {id: m-o-fresh, type: Outcome, name: "A bank's change is live within the agreed objective (proposed 5 business days)", src: "NFR-13, D-40"}
+  # --- Motivation: principles (overview 1.3)
+  - {id: m-p-data, type: Principle, name: "Facts live in the bank's approved content, never in the model", src: "Overview 1.3; NFR-17"}
+  - {id: m-p-figures, type: Principle, name: "Every figure is checked before it is shown", src: "Overview 1.3"}
+  - {id: m-p-bank, type: Principle, name: "The bank stays in control: nothing goes live without its approval", src: "Overview 1.3"}
+  - {id: m-p-trace, type: Principle, name: "Every answer is traceable to its approved clause, version, approver and source document", src: "Overview 1.3; NFR-15"}
+  - {id: m-p-people, type: Principle, name: "People stay in charge: they approve content, take over exceptions and can stop the system", src: "Overview 1.3; plan 7.4"}
+  - {id: m-p-agents, type: Principle, name: "AI agents propose; people and checks decide", src: "Overview 1.3; FR-29"}
+  # --- Motivation: assessments (the 12 go-live blockers, readiness plan register) and constraints (D-43)
+  - {id: m-a-b01, type: Assessment, name: "B-01 No authentication on the chat API", src: "Plan register B-01"}
+  - {id: m-a-b02, type: Assessment, name: "B-02 The customer's bank and card come from the request body", src: "Plan register B-02"}
+  - {id: m-a-b03, type: Assessment, name: "B-03 Database (5432) and model server (11434) published on the host network", src: "Plan register B-03"}
+  - {id: m-a-b04, type: Assessment, name: "B-04 Customer questions stored unmasked, with no retention policy or privacy impact assessment", src: "Plan register B-04"}
+  - {id: m-a-b05, type: Assessment, name: "B-05 No governed knowledge pipeline: extracted rules go straight to the live rulebook", src: "Plan register B-05"}
+  - {id: m-a-b06, type: Assessment, name: "B-06 Card products are not separated within a bank", src: "Plan register B-06"}
+  - {id: m-a-b07, type: Assessment, name: "B-07 Known content defects in the live rulebooks", src: "Plan register B-07"}
+  - {id: m-a-b08, type: Assessment, name: "B-08 No intake from the bank's key facts process, so fee changes can go stale", src: "Plan register B-08"}
+  - {id: m-a-b09, type: Assessment, name: "B-09 No production serving platform", src: "Plan register B-09"}
+  - {id: m-a-b10, type: Assessment, name: "B-10 No end-to-end exam on real bank data has been passed", src: "Plan register B-10"}
+  - {id: m-a-b11, type: Assessment, name: "B-11 No model risk approval", src: "Plan register B-11"}
+  - {id: m-a-b12, type: Assessment, name: "B-12 No monitoring, incident response or tested rollback", src: "Plan register B-12"}
+  - {id: m-c-cat, type: Constraint, name: "Go-live blocker: catalogue access (D-42)", src: "D-43"}
+  - {id: m-c-endpoint, type: Constraint, name: "Go-live blocker: the bank's content endpoint", src: "D-43"}
+  - {id: m-c-hosting, type: Constraint, name: "Go-live blocker: hosting profile decided (D-01)", src: "D-43, D-01"}
+  - {id: m-c-precedence, type: Constraint, name: "Go-live blocker: precedence rule between the two timelines (D-39), a bank legal decision", src: "D-43, D-39"}
+  # --- Strategy
+  - {id: s-cap-answer, type: Capability, name: "Answer card questions from approved content", src: "Overview 2", confirm: bank}
+  - {id: s-cap-govern, type: Capability, name: "Govern and publish the bank's card knowledge", src: "Plan 4 (knowledge pipeline)", confirm: bank}
+  - {id: s-cap-assure, type: Capability, name: "Assure AI quality and safety", src: "Plan 7, 8", confirm: bank}
+  - {id: s-cap-protect, type: Capability, name: "Protect customer data and conduct", src: "NFR-11, 12, 19", confirm: bank}
+  - {id: s-cap-integrate, type: Capability, name: "Integrate with the bank's systems", src: "D-12, D-14, D-41, D-42", confirm: bank}
+  - {id: s-cap-operate, type: Capability, name: "Host and operate the platform", src: "D-01, D-08, D-25", confirm: bank}
+  - {id: s-vs-resolve, type: ValueStream, name: "Resolve a card question", src: "Overview 5 (how it works)", confirm: bank}
+  - {id: s-vs-current, type: ValueStream, name: "Keep card terms current", src: "Plan 4; D-40", confirm: bank}
+  - {id: s-res-rulebook, type: Resource, name: "Approved Bank Rulebook", src: "D-35; contract Bank Rulebook v1"}
+  - {id: s-res-model, type: Resource, name: "Fine-tuned answer model (rulebook-clerk-v3, LoRA on Llama 3.2 3B)", src: "Model Training Report; D-21"}
+  - {id: s-res-exam, type: Resource, name: "Coverage exam and test sets", src: "training/coverage; D-32"}
+  - {id: s-coa-pilot, type: CourseOfAction, name: "Staff-assist pilot first, customer channels after", src: "D-26"}
+  - {id: s-coa-contract, type: CourseOfAction, name: "Consume the bank's contract data; build no PDFs", src: "D-37"}
+  - {id: s-val-trust, type: Value, name: "Correct, sourced answers that customers and the regulator can trust", src: "Overview 1; principles", confirm: bank}
+  # --- Business: actors, roles, collaboration
+  - {id: b-act-cardholder, type: BusinessActor, name: "Cardholder", src: "Overview 3", ext: true}
+  - {id: b-act-prod, type: BusinessActor, name: "Card products team", src: "Overview 4", ext: true}
+  - {id: b-act-ccops, type: BusinessActor, name: "Contact-centre operations", src: "Overview 4", ext: true}
+  - {id: b-act-compl, type: BusinessActor, name: "Compliance", src: "Overview 4", ext: true}
+  - {id: b-act-modelrisk, type: BusinessActor, name: "Model risk", src: "Overview 4", ext: true}
+  - {id: b-act-dpo, type: BusinessActor, name: "Data protection officer", src: "Overview 4", ext: true}
+  - {id: b-act-itsec, type: BusinessActor, name: "IT security and identity", src: "Overview 4", ext: true}
+  - {id: b-act-integ, type: BusinessActor, name: "Bank integration team", src: "Overview 4", ext: true}
+  - {id: b-act-aiprod, type: BusinessActor, name: "AI product owner", src: "Overview 4"}
+  - {id: b-act-eng, type: BusinessActor, name: "Engineering", src: "Overview 4"}
+  - {id: b-act-platown, type: BusinessActor, name: "Platform owner", src: "Overview 4"}
+  - {id: b-act-rai, type: BusinessActor, name: "Responsible AI lead", src: "Overview 4"}
+  - {id: b-act-ops, type: BusinessActor, name: "Operations", src: "Overview 4"}
+  - {id: b-role-customer, type: BusinessRole, name: "Card customer asking a question", src: "Overview 3", ext: true}
+  - {id: b-role-agent, type: BusinessRole, name: "Contact-centre agent", src: "Overview 3", ext: true}
+  - {id: b-role-approver, type: BusinessRole, name: "Content approver", src: "Overview 4; D-13", ext: true}
+  - {id: b-role-validator, type: BusinessRole, name: "Independent model validator", src: "Overview 4", ext: true}
+  - {id: b-col-board, type: BusinessCollaboration, name: "Go-live board", src: "Plan 10; Overview 4"}
+  # --- Business: events, processes, services, product
+  - {id: b-ev-change, type: BusinessEvent, name: "Bank changes card terms", src: "D-40", ext: true}
+  - {id: b-ev-ask, type: BusinessEvent, name: "Cardholder asks a question", src: "Overview 3", ext: true}
+  - {id: b-pr-answer, type: BusinessProcess, name: "Answer a card question", src: "Overview 5; FR-01"}
+  - {id: b-pr-handover, type: BusinessProcess, name: "Hand over to a person with the reason", src: "FR-11, FR-12"}
+  - {id: b-pr-submit, type: BusinessProcess, name: "Deliver card-product terms to the help desk", src: "FR-15, FR-17", ext: true}
+  - {id: b-pr-check, type: BusinessProcess, name: "Check and merge the submitted content", src: "FR-19, FR-20"}
+  - {id: b-pr-approve, type: BusinessProcess, name: "Approve the content from a change summary", src: "FR-22, FR-27", ext: true}
+  - {id: b-pr-publish, type: BusinessProcess, name: "Publish approved content to customers", src: "FR-22"}
+  - {id: b-pr-quarantine, type: BusinessProcess, name: "Quarantine defective content with a reason", src: "FR-24"}
+  - {id: b-pr-evidence, type: BusinessProcess, name: "Review a case with its evidence", src: "FR-30", ext: true}
+  - {id: b-pr-report, type: BusinessProcess, name: "Report KPIs, quality and fairness", src: "FR-32, FR-33"}
+  - {id: b-pr-assure, type: BusinessProcess, name: "Assure a release: exams, probes, independent review", src: "FR-28; D-32, D-33"}
+  - {id: b-pr-golive, type: BusinessProcess, name: "Approve go-live and each launch step", src: "Plan 10.2"}
+  - {id: b-sv-answer, type: BusinessService, name: "Card question answering", src: "Overview 5"}
+  - {id: b-sv-handover, type: BusinessService, name: "Handover to staff with context", src: "FR-11"}
+  - {id: b-sv-validation, type: BusinessService, name: "Content validation and status reporting to the bank", src: "FR-19"}
+  - {id: b-sv-evidence, type: BusinessService, name: "Case evidence for contact-centre staff", src: "FR-30"}
+  - {id: b-prod-helpdesk, type: Product, name: "Credit Card Help Desk", src: "Overview 1"}
+  # --- Business: information (business objects, contracts, the issued document)
+  - {id: b-ob-kfs, type: BusinessObject, name: "Key Fact Statement content", src: "Overview 2.1", ext: true}
+  - {id: b-ob-mitc, type: BusinessObject, name: "MITC content", src: "Overview 2.1", ext: true}
+  - {id: b-ob-agreement, type: BusinessObject, name: "Cardmember agreement content", src: "Overview 2.1", ext: true}
+  - {id: b-ob-guide, type: BusinessObject, name: "Membership or usage guide content", src: "Overview 2.1", ext: true}
+  - {id: b-ob-submission, type: BusinessObject, name: "Card-product terms submission", src: "D-37; contract card-product-terms/v1"}
+  - {id: b-ob-rule, type: BusinessObject, name: "Rule unit: a clause with its figures", src: "D-35"}
+  - {id: b-ob-rulebook, type: BusinessObject, name: "Bank Rulebook: the rules in force", src: "D-35"}
+  - {id: b-ob-fee, type: BusinessObject, name: "Fee fact", src: "Plan 6 (Fee Facts)"}
+  - {id: b-ob-product, type: BusinessObject, name: "Card product", src: "FR-23; B-06"}
+  - {id: b-ob-answer, type: BusinessObject, name: "Answer with its source clause", src: "FR-06"}
+  - {id: b-ob-handcase, type: BusinessObject, name: "Handover case: question, reason, context", src: "FR-11"}
+  - {id: b-ob-valrep, type: BusinessObject, name: "Validation report and status", src: "FR-19"}
+  - {id: b-ob-changesum, type: BusinessObject, name: "Change summary for the approver", src: "FR-27"}
+  - {id: b-ob-approval, type: BusinessObject, name: "Approval record", src: "FR-22; NFR-15"}
+  - {id: b-ob-audit, type: BusinessObject, name: "Audit record of a request", src: "FR-31"}
+  - {id: b-ob-termsmaster, type: BusinessObject, name: "Terms master: what is in force now", src: "D-39"}
+  - {id: b-ob-issued, type: BusinessObject, name: "Issued record: what each customer was given, and when", src: "D-39"}
+  - {id: b-ob-fingerprint, type: BusinessObject, name: "Document fingerprint (SHA-256)", src: "D-38"}
+  - {id: b-ob-kpi, type: BusinessObject, name: "KPI report", src: "FR-32"}
+  - {id: b-ob-examrep, type: BusinessObject, name: "Exam and independent validation report", src: "FR-28; T9"}
+  - {id: b-ct-intake, type: Contract, name: "Inbound contract card-product-terms/v1", src: "D-37"}
+  - {id: b-ct-knowledge, type: Contract, name: "Knowledge contract of a published knowledge base", src: "Plan 6 (M-16, M-17)"}
+  - {id: b-rp-pdf, type: Representation, name: "Customer document as issued (the bank's PDF)", src: "D-38; we build no PDFs", ext: true}
+  # --- Application: bank systems outside the platform
+  - {id: a-x-keyfacts, type: ApplicationComponent, name: "Key facts generation and document publication", src: "D-37, D-40", ext: true}
+  - {id: a-x-apps, type: ApplicationComponent, name: "Customer app and website", src: "Plan 4.11", ext: true}
+  - {id: a-x-desktop, type: ApplicationComponent, name: "Contact-centre desktop", src: "Plan 4.11", ext: true}
+  - {id: a-x-gw, type: ApplicationComponent, name: "API gateway", src: "Plan 4.11; B-01", ext: true}
+  - {id: a-x-idp, type: ApplicationComponent, name: "Identity provider", src: "Plan 4.11", ext: true}
+  - {id: a-x-cardacct, type: ApplicationComponent, name: "Card-account system", src: "D-02; B-02", ext: true}
+  - {id: a-x-ccs, type: ApplicationComponent, name: "Contact-centre system", src: "FR-11", ext: true}
+  - {id: a-x-catalogue, type: ApplicationComponent, name: "Governance catalogue", src: "D-41, D-42", ext: true}
+  - {id: a-x-monitor, type: ApplicationComponent, name: "Bank monitoring", src: "Plan 4.11", ext: true}
+  - {id: a-x-bankai, type: ApplicationComponent, name: "The bank's own AI assistants and staff copilots", src: "FR-35", ext: true}
+  # --- Application: the help desk (fast path, built from the code)
+  - {id: a-c-api, type: ApplicationComponent, name: "Chat API (REST)", status: Partial, src: "orchestrator/app.py POST /api/v1/chat; no authentication (B-01)"}
+  - {id: a-c-mask, type: ApplicationComponent, name: "Personal-data masking", status: Designed, src: "B-04; NFR-12; not in the code"}
+  - {id: a-c-gate, type: ApplicationComponent, name: "Gatekeeper (match score at least 0.70)", status: Built, src: "orchestrator/app.py CONFIDENCE_THRESHOLD"}
+  - {id: a-c-retrieve, type: ApplicationComponent, name: "Retrieval: top K rules from pgvector", status: Built, src: "orchestrator/app.py RETRIEVAL_K=2; K=4 proposed (D-44)"}
+  - {id: a-c-gen, type: ApplicationComponent, name: "Answer generation", status: Built, src: "orchestrator/app.py generate_answer"}
+  - {id: a-c-contract, type: ApplicationComponent, name: "Answer contract: question as data, figure, currency and tier check", status: Built, src: "orchestrator/answer_contract.py; tests"}
+  - {id: a-c-meaning, type: ApplicationComponent, name: "Meaning check", status: Designed, src: "M-43; not in the code"}
+  - {id: a-c-guard, type: ApplicationComponent, name: "Guard models (Prompt Guard, Llama Guard)", status: Designed, src: "D-31; not in the code"}
+  - {id: a-c-audit, type: ApplicationComponent, name: "Audit logger", status: Partial, src: "api.chat_audit_log; versioning partial; stores unmasked (B-04)"}
+  - {id: a-c-kpi, type: ApplicationComponent, name: "KPI reporting", status: Partial, src: "daily KPI view exists; no daily report yet (FR-32)"}
+  - {id: a-c-embed, type: ApplicationComponent, name: "Embedding worker", status: Built, src: "workers/embedding_worker.py"}
+  # --- Application: knowledge pipeline and bank intake (designed)
+  - {id: a-c-pipeline, type: ApplicationComponent, name: "Knowledge pipeline", status: Designed, src: "B-05; D-37; knowledge pipeline stages"}
+  - {id: a-c-intake, type: ApplicationComponent, name: "Intake service and bank adapter", status: Designed, src: "B-08; FR-15 to FR-19"}
+  - {id: a-c-sensor, type: ApplicationComponent, name: "Change sensor", status: Designed, src: "D-40; FR-17"}
+  - {id: a-c-setlevel, type: ApplicationComponent, name: "Set-level step: merge duplicates, report disagreements", status: Designed, src: "FR-20"}
+  - {id: a-c-approver, type: ApplicationComponent, name: "Approver console", status: Designed, src: "FR-22, FR-27; D-13"}
+  - {id: a-c-publish, type: ApplicationComponent, name: "Publishing function", status: Designed, src: "FR-22; D-35"}
+  - {id: a-c-catalogue, type: ApplicationComponent, name: "Card Product Catalogue", status: Designed, src: "B-06; FR-23"}
+  - {id: a-c-governread, type: ApplicationComponent, name: "Governance read adapter, one per bank", status: Designed, src: "D-41, D-42; go-live blocker"}
+  # --- Application: agentic platform, assurance and training
+  - {id: a-c-agentrt, type: ApplicationComponent, name: "Agent runtime and harness (platform core)", status: Designed, src: "FR-25, FR-29; WP5"}
+  - {id: a-c-boagents, type: ApplicationComponent, name: "Back-office agents: intake, verification, change summary, assurance", status: Designed, src: "FR-26 to FR-28; WP7"}
+  - {id: a-c-answeragent, type: ApplicationComponent, name: "Answer agent with read-only tools", status: Planned, src: "FR-10; WP14; D-18"}
+  - {id: a-c-router, type: ApplicationComponent, name: "Router between the fast path and the answer agent", status: Planned, src: "T14.1"}
+  - {id: a-c-triage, type: ApplicationComponent, name: "Triage agent", status: Planned, src: "T14.7"}
+  - {id: a-c-mcp, type: ApplicationComponent, name: "MCP server of help desk tools", status: Planned, src: "FR-35; D-41 (premature as built item)"}
+  - {id: a-c-exam, type: ApplicationComponent, name: "Coverage exam and evaluation harness", status: Built, src: "training/coverage_exam.py, evaluate.py"}
+  - {id: a-c-train, type: ApplicationComponent, name: "Model training pipeline (LoRA)", status: Built, src: "training/"}
+  # --- Application: customer and staff features not yet built
+  - {id: a-c-evidence, type: ApplicationComponent, name: "Evidence view for contact-centre staff", status: Planned, src: "FR-30"}
+  - {id: a-c-calc, type: ApplicationComponent, name: "Deterministic calculator", status: Planned, src: "FR-36"}
+  - {id: a-c-persona, type: ApplicationComponent, name: "Personalisation", status: Planned, src: "FR-37; D-10, D-45"}
+  - {id: a-c-memory, type: ApplicationComponent, name: "Conversation memory with opt-in and expiry", status: Planned, src: "FR-38; D-20"}
+  - {id: a-c-voice, type: ApplicationComponent, name: "Voice input", status: Planned, src: "FR-39"}
+  - {id: a-c-spend, type: ApplicationComponent, name: "Spend summary", status: Planned, src: "FR-40"}
+  # --- Application: interfaces
+  - {id: a-i-rest, type: ApplicationInterface, name: "REST chat interface", status: Partial, src: "FR-34; B-01"}
+  - {id: a-i-intake, type: ApplicationInterface, name: "Contract intake endpoint (card-product-terms/v1)", status: Designed, src: "D-37, D-14"}
+  - {id: a-i-mcp, type: ApplicationInterface, name: "MCP interface", status: Planned, src: "FR-35"}
+  - {id: a-i-govread, type: ApplicationInterface, name: "Governance catalogue read interface", status: Designed, src: "D-41"}
+  - {id: a-i-approver, type: ApplicationInterface, name: "Approver interface", status: Designed, src: "FR-22"}
+  - {id: a-i-evidence, type: ApplicationInterface, name: "Evidence interface", status: Planned, src: "FR-30"}
+  # --- Application: services
+  - {id: a-s-answer, type: ApplicationService, name: "Answer a card question", status: Partial, src: "FR-01; no auth (B-01); real-data exam partial"}
+  - {id: a-s-retrieve, type: ApplicationService, name: "Find the approved rules", status: Built, src: "retrieval over core.bank_rulebook"}
+  - {id: a-s-verify, type: ApplicationService, name: "Verify figures before showing", status: Built, src: "FR-13; answer_contract.py"}
+  - {id: a-s-handover, type: ApplicationService, name: "Hand over with the reason", status: Built, src: "FR-11"}
+  - {id: a-s-intake, type: ApplicationService, name: "Receive and check bank content", status: Designed, src: "FR-15, FR-19"}
+  - {id: a-s-publish, type: ApplicationService, name: "Approve and publish content", status: Designed, src: "FR-22"}
+  - {id: a-s-catalog, type: ApplicationService, name: "Look up the card product", status: Designed, src: "FR-23; D-02"}
+  - {id: a-s-audit, type: ApplicationService, name: "Record and report every request", status: Partial, src: "FR-31, FR-32"}
+  - {id: a-s-govread, type: ApplicationService, name: "Read governance material", status: Designed, src: "D-41"}
+  - {id: a-s-evidence, type: ApplicationService, name: "Show case evidence", status: Planned, src: "FR-30"}
+  - {id: a-s-assure, type: ApplicationService, name: "Test and score a release", status: Built, src: "training/coverage_exam.py"}
+  # --- Application: data objects
+  - {id: a-d-rulebook, type: DataObject, name: "Live rulebook (core.bank_rulebook)", status: Built, src: "sql/02_schema.sql"}
+  - {id: a-d-audit, type: DataObject, name: "Chat audit log (api.chat_audit_log)", status: Partial, src: "sql/03_embeddings_api.sql; stores unmasked (B-04)"}
+  - {id: a-d-kpi, type: DataObject, name: "Daily KPI view (api.kpi_daily)", status: Built, src: "sql/08_answer_contract.sql"}
+  - {id: a-d-source, type: DataObject, name: "Source corpus entry, as received with its checksum", status: Designed, src: "target schema source"}
+  - {id: a-d-cand, type: DataObject, name: "Candidate rule unit with its embedding", status: Designed, src: "target schema candidate"}
+  - {id: a-d-approved, type: DataObject, name: "Approved index entry", status: Designed, src: "target schema approved"}
+  - {id: a-d-product, type: DataObject, name: "Card product record", status: Designed, src: "FR-23"}
+  - {id: a-d-submission, type: DataObject, name: "Contract submission (card-product-terms/v1)", status: Designed, src: "D-37"}
+  - {id: a-d-valrep, type: DataObject, name: "Validation report", status: Designed, src: "FR-19"}
+  - {id: a-d-conv, type: DataObject, name: "Conversation (opt-in, expiring)", status: Planned, src: "FR-38"}
+  # --- Technology: nodes, software, networks, artefacts
+  - {id: t-n-app, type: Node, name: "Application host (containers)", status: Built, src: "docker-compose.yml"}
+  - {id: t-n-db, type: Node, name: "Database server", status: Built, src: "docker-compose.yml"}
+  - {id: t-n-model, type: Node, name: "Model server (GPU)", status: Built, src: "Ollama locally; Linux NVIDIA GPU designed (B-09)"}
+  - {id: t-ss-pg, type: SystemSoftware, name: "PostgreSQL 18 with pgvector", status: Built, src: "docker-compose.yml"}
+  - {id: t-ss-ollama, type: SystemSoftware, name: "Ollama (local model runtime)", status: Built, src: "docker-compose.yml"}
+  - {id: t-ss-vllm, type: SystemSoftware, name: "vLLM (production model serving)", status: Designed, src: "not in the code"}
+  - {id: t-ss-docker, type: SystemSoftware, name: "Docker Compose", status: Built, src: "docker-compose.yml"}
+  - {id: t-ss-k8s, type: SystemSoftware, name: "Kubernetes", status: Designed, src: "not in the code"}
+  - {id: t-ss-secrets, type: SystemSoftware, name: "Secrets store", status: Designed, src: "B-03; NFR-11"}
+  - {id: t-net-priv, type: CommunicationNetwork, name: "Private network, no public ports", status: Designed, src: "B-03"}
+  - {id: t-art-img, type: Artifact, name: "Orchestrator container image", status: Built, src: "orchestrator/Dockerfile"}
+  - {id: t-art-pkg, type: Artifact, name: "Versioned help desk package: infrastructure as code, runbooks, offline bundle", status: Designed, src: "Plan 4.11; D-25"}
+  - {id: t-art-model, type: Artifact, name: "rulebook-clerk-v3 model files (LoRA on Llama 3.2 3B)", status: Built, src: "training/export_to_ollama.sh"}
+  - {id: t-art-embed, type: Artifact, name: "nomic-embed-text embedding model", status: Built, src: "docker-compose.yml"}
+  - {id: t-n-profA, type: Node, name: "Profile A: managed by us in India", status: Designed, src: "D-01 open; D-25"}
+  - {id: t-n-profB, type: Node, name: "Profile B: the bank's cloud account", status: Designed, src: "D-01 open"}
+  - {id: t-n-profC, type: Node, name: "Profile C: the bank's data centre", status: Designed, src: "D-01 open"}
+  # --- Technology: services
+  - {id: t-ts-infer, type: TechnologyService, name: "Model inference", status: Built, src: "Ollama; vLLM designed"}
+  - {id: t-ts-vector, type: TechnologyService, name: "Vector search and storage", status: Built, src: "PostgreSQL with pgvector"}
+  - {id: t-ts-host, type: TechnologyService, name: "Hosting platform with failover and recovery", status: Designed, src: "NFR-09, NFR-10; B-09, B-12"}
+  # --- Requirements imported from the functional register (FR) and the non-functional register (NFR)
+  - {id: r-fr-01, type: Requirement, name: "FR-01 Answer a cardholder's question about their own card in plain...", status: Partial, src: "Overview functional register", doc: "Answer a cardholder's question about their own card in plain language, using only the bank's approved content for that card", group: "Answering", priority: Must, plan: "B-02, B-06"}
+  - {id: r-fr-02, type: Requirement, name: "FR-02 Cover all twelve topic families (section 2.2) from the four...", status: Partial, src: "Overview functional register", doc: "Cover all twelve topic families (section 2.2) from the four document types", group: "Answering", priority: Must, plan: "M-18 to M-20"}
+  - {id: r-fr-03, type: Requirement, name: "FR-03 State exact figures (fees, rates, limits, time windows) exactly as...", status: Built, src: "Overview functional register", doc: "State exact figures (fees, rates, limits, time windows) exactly as approved, with their currency", group: "Answering", priority: Must, plan: "R-02"}
+  - {id: r-fr-04, type: Requirement, name: "FR-04 Explain procedures as ordered steps (e.g. how to report a lost...", status: Planned, src: "Overview functional register", doc: "Explain procedures as ordered steps (e.g. how to report a lost card, redeem points)", group: "Answering", priority: Must, plan: "M-18"}
+  - {id: r-fr-05, type: Requirement, name: "FR-05 Explain what a term means, from the bank's own definitions", status: Planned, src: "Overview functional register", doc: "Explain what a term means, from the bank's own definitions", group: "Answering", priority: Should, plan: "M-18"}
+  - {id: r-fr-06, type: Requirement, name: "FR-06 Show the source of every answer (document and clause)", status: Partial, src: "Overview functional register", doc: "Show the source of every answer (document and clause)", group: "Answering", priority: Must, plan: "M-06"}
+  - {id: r-fr-07, type: Requirement, name: "FR-07 Tell the cardholder they are talking to an AI assistant", status: Planned, src: "Overview functional register", doc: "Tell the cardholder they are talking to an AI assistant", group: "Answering", priority: Must, plan: "M-06"}
+  - {id: r-fr-08, type: Requirement, name: "FR-08 Handle seven currencies and Indian number formats (lakh, Rs.)", status: Built, src: "Overview functional register", doc: "Handle seven currencies and Indian number formats (lakh, Rs.)", group: "Answering", priority: Must, plan: "R-02"}
+  - {id: r-fr-09, type: Requirement, name: "FR-09 Answer in English; escalate languages not yet supported", status: Partial, src: "Overview functional register", doc: "Answer in English; escalate languages not yet supported", group: "Answering", priority: Must, plan: "M-05"}
+  - {id: r-fr-10, type: Requirement, name: "FR-10 After go-live, answer multi-part and complex questions with a...", status: Planned, src: "Overview functional register", doc: "After go-live, answer multi-part and complex questions with a bounded AI agent: read-only tools, at most four tool uses, the same answer format and figure check, and a handover when it cannot answer safely; launched in shadow mode first", group: "Answering", priority: Should, plan: "M-25, D-18"}
+  - {id: r-fr-11, type: Requirement, name: "FR-11 Hand over to a person, with the reason, when no approved content...", status: Built, src: "Overview functional register", doc: "Hand over to a person, with the reason, when no approved content matches well enough", group: "Escalation and safety", priority: Must, plan: "Gatekeeper"}
+  - {id: r-fr-12, type: Requirement, name: "FR-12 Hand over requests to do something (close the card, raise a limit)...", status: Partial, src: "Overview functional register", doc: "Hand over requests to do something (close the card, raise a limit) instead of answering them", group: "Escalation and safety", priority: Must, plan: "M-02"}
+  - {id: r-fr-13, type: Requirement, name: "FR-13 Block any answer whose figures, currency or card tier cannot be...", status: Built, src: "Overview functional register", doc: "Block any answer whose figures, currency or card tier cannot be verified, and hand over instead", group: "Escalation and safety", priority: Must, plan: "R-02"}
+  - {id: r-fr-14, type: Requirement, name: "FR-14 Treat text in questions and documents as data, never as...", status: Partial, src: "Overview functional register", doc: "Treat text in questions and documents as data, never as instructions (prompt-injection defence)", group: "Escalation and safety", priority: Must, plan: "Question fenced as data in the prompt and tested; threat model and runtime checks still planned"}
+  - {id: r-fr-41, type: Requirement, name: "FR-41 Refuse abusive, hateful or sexual content politely without...", status: Planned, src: "Overview functional register", doc: "Refuse abusive, hateful or sexual content politely without refusing genuine card questions that contain such words; pass threats and signs of distress to a person urgently", group: "Escalation and safety", priority: Must, plan: "Plan 7.8"}
+  - {id: r-fr-15, type: Requirement, name: "FR-15 Receive the cardmember agreement and usage guide as structured...", status: Partial, src: "Overview functional register", doc: "Receive the cardmember agreement and usage guide as structured contract data from the bank's document system, each labelled with its document and version", group: "Bank content intake", priority: Must, plan: "B-08"}
+  - {id: r-fr-16, type: Requirement, name: "FR-16 Receive the document types the bank sends as structured data...", status: Planned, src: "Overview functional register", doc: "Receive the document types the bank sends as structured data (typically the KFS and MITC figures), pushed by the bank or read from its APIs by subscription, each item carrying the wording disclosed to customers and its document section", group: "Bank content intake", priority: Should, plan: "B-08, M-24"}
+  - {id: r-fr-17, type: Requirement, name: "FR-17 Be triggered by the bank's key facts generation and document...", status: Planned, src: "Overview functional register", doc: "Be triggered by the bank's key facts generation and document publication (event, webhook, batch drop or the bank's API change feed)", group: "Bank content intake", priority: Must, plan: "B-08, M-24"}
+  - {id: r-fr-18, type: Requirement, name: "FR-18 Translate a bank's own API format through a tested adapter, and...", status: Planned, src: "Overview functional register", doc: "Translate a bank's own API format through a tested adapter, and keep serving the last approved content if the bank's API changes or is unavailable", group: "Bank content intake", priority: Should, plan: "M-24"}
+  - {id: r-fr-19, type: Requirement, name: "FR-19 Check every submission and return a validation report and status...", status: Planned, src: "Overview functional register", doc: "Check every submission and return a validation report and status to the bank", group: "Bank content intake", priority: Must, plan: "B-08"}
+  - {id: r-fr-20, type: Requirement, name: "FR-20 Merge duplicates and report disagreements between documents of a set", status: Planned, src: "Overview functional register", doc: "Merge duplicates and report disagreements between documents of a set", group: "Bank content intake", priority: Should, plan: "M-19"}
+  - {id: r-fr-21, type: Requirement, name: "FR-21 Keep every version, so any past answer can be reproduced; replace...", status: Partial, src: "Overview functional register", doc: "Keep every version, so any past answer can be reproduced; replace only what a submission supersedes", group: "Bank content intake", priority: Must, plan: "B-05"}
+  - {id: r-fr-22, type: Requirement, name: "FR-22 Publish content to customers only after the bank approves it", status: Planned, src: "Overview functional register", doc: "Publish content to customers only after the bank approves it", group: "Approval and catalogue", priority: Must, plan: "B-05"}
+  - {id: r-fr-23, type: Requirement, name: "FR-23 Keep a catalogue of the bank's card products and filter answers to...", status: Planned, src: "Overview functional register", doc: "Keep a catalogue of the bank's card products and filter answers to the customer's product", group: "Approval and catalogue", priority: Must, plan: "B-06"}
+  - {id: r-fr-24, type: Requirement, name: "FR-24 Quarantine defective content with a recorded reason, reversibly", status: Planned, src: "Overview functional register", doc: "Quarantine defective content with a recorded reason, reversibly", group: "Approval and catalogue", priority: Should, plan: "R-07"}
+  - {id: r-fr-25, type: Requirement, name: "FR-25 Run every AI agent on the platform core: its own identity, only...", status: Planned, src: "Overview functional register", doc: "Run every AI agent on the platform core: its own identity, only the tools it needs, policy checks, time and cost limits, a kill switch and a full record of every run", group: "Agentic AI Platform: back-office agents", priority: Must, plan: "M-14"}
+  - {id: r-fr-26, type: Requirement, name: "FR-26 Independently re-check every rule an AI agent extracted from a...", status: Planned, src: "Overview functional register", doc: "Independently re-check every rule an AI agent extracted from a bank's content against its source, using a different AI model, and flag doubts for the approver", group: "Agentic AI Platform: back-office agents", priority: Should, plan: "M-21"}
+  - {id: r-fr-27, type: Requirement, name: "FR-27 Give the bank's approver a summary of what changed since the last...", status: Planned, src: "Overview functional register", doc: "Give the bank's approver a summary of what changed since the last version, with every flagged rule and new figure shown with its source", group: "Agentic AI Platform: back-office agents", priority: Should, plan: "M-21"}
+  - {id: r-fr-28, type: Requirement, name: "FR-28 Generate test questions, adversarial probes and scores for every...", status: Planned, src: "Overview functional register", doc: "Generate test questions, adversarial probes and scores for every release, for the release board to approve", group: "Agentic AI Platform: back-office agents", priority: Should, plan: "M-21"}
+  - {id: r-fr-29, type: Requirement, name: "FR-29 Ensure no AI agent publishes content, approves a release or...", status: Planned, src: "Overview functional register", doc: "Ensure no AI agent publishes content, approves a release or changes production: a person decides each time", group: "Agentic AI Platform: back-office agents", priority: Must, plan: "M-14, 7.6"}
+  - {id: r-fr-30, type: Requirement, name: "FR-30 Give contact-centre staff an evidence view: question, answer or...", status: Planned, src: "Overview functional register", doc: "Give contact-centre staff an evidence view: question, answer or escalation reason, clause, source and checks", group: "Contact-centre tools, audit and reporting", priority: Should, plan: "M-06"}
+  - {id: r-fr-31, type: Requirement, name: "FR-31 Record every question and answer with the cited rule, scores,...", status: Partial, src: "Overview functional register", doc: "Record every question and answer with the cited rule, scores, checks, model version and timing; for agent answers, every step the agent took", group: "Contact-centre tools, audit and reporting", priority: Must, plan: "R-09, M-25"}
+  - {id: r-fr-32, type: Requirement, name: "FR-32 Report daily KPIs: deflection, escalations, guardrail blocks, latency", status: Partial, src: "Overview functional register", doc: "Report daily KPIs: deflection, escalations, guardrail blocks, latency", group: "Contact-centre tools, audit and reporting", priority: Must, plan: "Daily KPI view exists (R-09); no daily report yet"}
+  - {id: r-fr-33, type: Requirement, name: "FR-33 Report quality and fairness by topic family, product, currency and...", status: Partial, src: "Overview functional register", doc: "Report quality and fairness by topic family, product, currency and language", group: "Contact-centre tools, audit and reporting", priority: Should, plan: "M-01"}
+  - {id: r-fr-34, type: Requirement, name: "FR-34 Offer the help desk to the bank's apps, website and contact-centre...", status: Partial, src: "Overview functional register", doc: "Offer the help desk to the bank's apps, website and contact-centre desktop through a REST API", group: "Integration interfaces", priority: Must, plan: "REST endpoint in the code; no authentication yet (B-01)"}
+  - {id: r-fr-35, type: Requirement, name: "FR-35 Offer the help desk as an MCP server, so the bank's existing AI...", status: Planned, src: "Overview functional register", doc: "Offer the help desk as an MCP server, so the bank's existing AI assistants and staff copilots can use it as a tool", group: "Integration interfaces", priority: Should, plan: "Section 6"}
+  - {id: r-fr-36, type: Requirement, name: "FR-36 Calculate exact amounts (e.g. the fee on a purchase abroad) with...", status: Planned, src: "Overview functional register", doc: "Calculate exact amounts (e.g. the fee on a purchase abroad) with deterministic code", group: "Enhancements", priority: Could, plan: "Growth path"}
+  - {id: r-fr-37, type: Requirement, name: "FR-37 Explain the customer's own transactions, statements, limit and...", status: Planned, src: "Overview functional register", doc: "Explain the customer's own transactions, statements, limit and rate (personalisation)", group: "Enhancements", priority: Could, plan: "D-10"}
+  - {id: r-fr-38, type: Requirement, name: "FR-38 Let customers who opt in read their past chats, with automatic...", status: Planned, src: "Overview functional register", doc: "Let customers who opt in read their past chats, with automatic expiry and deletion on request; past chats are never the source of a fee", group: "Enhancements", priority: Could, plan: "D-20"}
+  - {id: r-fr-39, type: Requirement, name: "FR-39 Ask a question by voice, see what was heard and correct it before...", status: Planned, src: "Overview functional register", doc: "Ask a question by voice, see what was heard and correct it before the answer; no audio is kept", group: "Enhancements", priority: Could, plan: "Plan 4.12"}
+  - {id: r-fr-40, type: Requirement, name: "FR-40 Send customers who opt in a summary of spending and highlights...", status: Planned, src: "Overview functional register", doc: "Send customers who opt in a summary of spending and highlights each statement cycle, with figures calculated by code", group: "Enhancements", priority: Could, plan: "Needs FR-37"}
+  - {id: r-nfr-01, type: Requirement, name: "NFR-01 Accuracy: Misquotes reaching customers", src: "Overview non-functional register", doc: "Misquotes reaching customers. Target: 0. Measured today: 0 of 3,000 cases (generated cases only). Verdict: Met", group: "Accuracy"}
+  - {id: r-nfr-02, type: Requirement, name: "NFR-02 Accuracy: Model misquotes before the guardrail", src: "Overview non-functional register", doc: "Model misquotes before the guardrail. Target: Below 0.1%. Measured today: 0.46% (all blocked). Verdict: Not met", group: "Accuracy"}
+  - {id: r-nfr-03, type: Requirement, name: "NFR-03 Accuracy: Citation accuracy", src: "Overview non-functional register", doc: "Citation accuracy. Target: 99% or more. Measured today: 99.96% (generated cases only). Verdict: Met", group: "Accuracy"}
+  - {id: r-nfr-04, type: Requirement, name: "NFR-04 Usefulness: Deflection: answerable questions resolved without a person", src: "Overview non-functional register", doc: "Deflection: answerable questions resolved without a person. Target: 70% or more; production band 70-85%. Measured today: 99.5% (generated cases only); not yet proven on real data. Verdict: Partial", group: "Usefulness"}
+  - {id: r-nfr-05, type: Requirement, name: "NFR-05 Safety: Escalation recall: questions that need a person reach one", src: "Overview non-functional register", doc: "Escalation recall: questions that need a person reach one. Target: 95% or more in every segment. Measured today: 64.5% on 160 real questions (98.4% on 3,000 generated). Verdict: Not met", group: "Safety"}
+  - {id: r-nfr-06, type: Requirement, name: "NFR-06 Performance: Time to first answer token, 95th percentile (fast path)", src: "Overview non-functional register", doc: "Time to first answer token, 95th percentile (fast path). Target: Below 250 ms at peak load. Measured today: 111 ms sequentially; no load test yet. Verdict: Partial", group: "Performance"}
+  - {id: r-nfr-07, type: Requirement, name: "NFR-07 Performance: Time to first answer token for agent answers, 95th percentile (after go-live)", src: "Overview non-functional register", doc: "Time to first answer token for agent answers, 95th percentile (after go-live). Target: Below 1 s, with a progress message. Measured today: Answer agent not built. Verdict: Not met", group: "Performance"}
+  - {id: r-nfr-08, type: Requirement, name: "NFR-08 Cost: Compute cost per resolved inquiry", src: "Overview non-functional register", doc: "Compute cost per resolved inquiry. Target: $0.002 or less. Measured today: About $0.00016 (generated cases only, test hardware). Verdict: Met", group: "Cost"}
+  - {id: r-nfr-09, type: Requirement, name: "NFR-09 Availability: Service availability; recovery", src: "Overview non-functional register", doc: "Service availability; recovery. Target: 99.9%; recovery point 15 min, recovery time 1 h. Measured today: Development only. Verdict: Not met", group: "Availability"}
+  - {id: r-nfr-10, type: Requirement, name: "NFR-10 Scalability: Concurrent users at the bank's peak; further banks without redesign", src: "Overview non-functional register", doc: "Concurrent users at the bank's peak; further banks without redesign. Target: Sized by load test. Measured today: Single-user model server. Verdict: Not met", group: "Scalability"}
+  - {id: r-nfr-11, type: Requirement, name: "NFR-11 Security: Authenticated access; bank and card from the verified identity; private networking; secrets managed", src: "Overview non-functional register", doc: "Authenticated access; bank and card from the verified identity; private networking; secrets managed. Target: All in place. Measured today: None in place. Verdict: Not met", group: "Security"}
+  - {id: r-nfr-12, type: Requirement, name: "NFR-12 Privacy: Personal data masked before storage; retention and erasure; DPIA approved", src: "Overview non-functional register", doc: "Personal data masked before storage; retention and erasure; DPIA approved. Target: 0 unmasked PII. Measured today: Questions stored unmasked. Verdict: Not met", group: "Privacy"}
+  - {id: r-nfr-13, type: Requirement, name: "NFR-13 Data freshness: A bank's change is live before it takes effect, or within the agreed objective", src: "Overview non-functional register", doc: "A bank's change is live before it takes effect, or within the agreed objective. Target: Proposed: 5 business days. Measured today: Manual only. Verdict: Not met", group: "Data freshness"}
+  - {id: r-nfr-14, type: Requirement, name: "NFR-14 Fairness: Equal quality across currencies, products, topic families and languages", src: "Overview non-functional register", doc: "Equal quality across currencies, products, topic families and languages. Target: Gap of 1 point or less. Measured today: INR 97.5% vs USD 99.5%. Verdict: Not met", group: "Fairness"}
+  - {id: r-nfr-15, type: Requirement, name: "NFR-15 Explainability: Every answer traceable to its approved source, approval and original document", src: "Overview non-functional register", doc: "Every answer traceable to its approved source, approval and original document. Target: 100%. Measured today: Rule ID and version logged; full lineage needs the knowledge pipeline. Verdict: Partial", group: "Explainability"}
+  - {id: r-nfr-16, type: Requirement, name: "NFR-16 Auditability: Every request and every change recorded and reproducible", src: "Overview non-functional register", doc: "Every request and every change recorded and reproducible. Target: 100%. Measured today: Requests logged; versioning partial. Verdict: Partial", group: "Auditability"}
+  - {id: r-nfr-17, type: Requirement, name: "NFR-17 Maintainability: Fee and term changes need no model retraining; model changes pass the same exams", src: "Overview non-functional register", doc: "Fee and term changes need no model retraining; model changes pass the same exams. Target: Always. Measured today: By design (facts live in data). Verdict: Met", group: "Maintainability"}
+  - {id: r-nfr-18, type: Requirement, name: "NFR-18 Deployability: Runs in the bank's data centre or hosted in-country; air-gapped capable", src: "Overview non-functional register", doc: "Runs in the bank's data centre or hosted in-country; air-gapped capable. Target: Both options. Measured today: Runs locally; production platform not built. Verdict: Partial", group: "Deployability"}
+  - {id: r-nfr-19, type: Requirement, name: "NFR-19 Compliance: Aligned with DPDP Act, RBI directions and NIST AI RMF / ISO/IEC 42001", src: "Overview non-functional register", doc: "Aligned with DPDP Act, RBI directions and NIST AI RMF / ISO/IEC 42001. Target: Legal opinions recorded. Measured today: Not yet reviewed. Verdict: Not met", group: "Compliance"}
+  # --- Implementation and migration
+  - {id: i-pl-base, type: Plateau, name: "Baseline: the prototype as built (commit e193a94, 12 Dec 2026)", src: "Plan 'Code basis'"}
+  - {id: i-pl-pilot, type: Plateau, name: "Staff-assist pilot (first product release)", src: "D-26; plan 4.1 (9.2)"}
+  - {id: i-pl-golive, type: Plateau, name: "Customer go-live (includes the pilot scope; excludes the answer agent)", src: "Plan 10; WP0 to WP13"}
+  - {id: i-pl-agent, type: Plateau, name: "Answer agent, session memory and MCP (platform release 2)", src: "Plan 4.1; WP14; D-18"}
+  - {id: i-pl-actions, type: Plateau, name: "Customer-facing actions (platform release 3)", src: "D-17"}
+  - {id: i-pl-domains, type: Plateau, name: "Other banking domains (platform release 4)", src: "D-17"}
+  - {id: i-gap-1, type: Gap, name: "Gap: baseline to pilot", src: "Blockers B-01 to B-04, B-05 to B-08, B-10 (pilot task set)"}
+  - {id: i-gap-2, type: Gap, name: "Gap: pilot to customer go-live", src: "Platform core (WP5), back-office agents (WP7), D-43 blockers"}
+  - {id: i-gap-3, type: Gap, name: "Gap: go-live to answer agent", src: "WP14"}
+  - {id: i-wp0, type: WorkPackage, name: "WP0 Mobilise and decide", src: "eng_tasks.py WP0: 8 tasks, 5 in the pilot set"}
+  - {id: i-wp1, type: WorkPackage, name: "WP1 Secure foundation", src: "eng_tasks.py WP1: 16 tasks, 10 in the pilot set"}
+  - {id: i-wp2, type: WorkPackage, name: "WP2 Knowledge pipeline: stages and knowledge bases", src: "eng_tasks.py WP2: 16 tasks, 8 in the pilot set"}
+  - {id: i-wp3, type: WorkPackage, name: "WP3 Intake checks and change detection", src: "eng_tasks.py WP3: 6 tasks, 3 in the pilot set"}
+  - {id: i-wp4, type: WorkPackage, name: "WP4 Card Product Catalogue, product scoping and Fee Facts", src: "eng_tasks.py WP4: 5 tasks, 3 in the pilot set"}
+  - {id: i-wp5, type: WorkPackage, name: "WP5 Control plane: the platform core (release 1)", src: "eng_tasks.py WP5: 12 tasks, 0 in the pilot set"}
+  - {id: i-wp6, type: WorkPackage, name: "WP6 Bank intake: from the bank's documents and data to the candidate store", src: "eng_tasks.py WP6: 16 tasks, 5 in the pilot set"}
+  - {id: i-wp7, type: WorkPackage, name: "WP7 Back-office agents on the platform", src: "eng_tasks.py WP7: 8 tasks, 0 in the pilot set"}
+  - {id: i-wp8, type: WorkPackage, name: "WP8 Serving plane: models, retrieval and the guardrail", src: "eng_tasks.py WP8: 13 tasks, 6 in the pilot set"}
+  - {id: i-wp9, type: WorkPackage, name: "WP9 Model assurance", src: "eng_tasks.py WP9: 12 tasks, 7 in the pilot set"}
+  - {id: i-wp10, type: WorkPackage, name: "WP10 Explainability and customer-facing behaviour", src: "eng_tasks.py WP10: 4 tasks, 2 in the pilot set"}
+  - {id: i-wp11, type: WorkPackage, name: "WP11 Operations: monitoring, release pipeline, capacity and recovery", src: "eng_tasks.py WP11: 12 tasks, 5 in the pilot set"}
+  - {id: i-wp12, type: WorkPackage, name: "WP12 Governance approval", src: "eng_tasks.py WP12: 9 tasks, 2 in the pilot set"}
+  - {id: i-wp13, type: WorkPackage, name: "WP13 Controlled launch of the help desk", src: "eng_tasks.py WP13: 4 tasks, 1 in the pilot set"}
+  - {id: i-wp14, type: WorkPackage, name: "WP14 After go-live: the answer agent, session memory and MCP", src: "eng_tasks.py WP14: 11 tasks, 0 in the pilot set"}
+  - {id: i-d-mobilise, type: Deliverable, name: "Baseline frozen and tagged; owners named; go-live board constituted", src: "WP0"}
+  - {id: i-d-secure, type: Deliverable, name: "Secure foundation: authenticated, private, masked service", src: "WP1"}
+  - {id: i-d-pipeline, type: Deliverable, name: "Knowledge pipeline and knowledge bases", src: "WP2"}
+  - {id: i-d-checks, type: Deliverable, name: "Intake checks and change detection", src: "WP3"}
+  - {id: i-d-catalogue, type: Deliverable, name: "Card Product Catalogue, product scoping and Fee Facts", src: "WP4"}
+  - {id: i-d-core, type: Deliverable, name: "Platform core (control plane)", src: "WP5"}
+  - {id: i-d-intake, type: Deliverable, name: "Bank intake: contract data to the candidate store", src: "WP6"}
+  - {id: i-d-agents, type: Deliverable, name: "Back-office agents on the platform", src: "WP7"}
+  - {id: i-d-serving, type: Deliverable, name: "Serving plane: models, retrieval and the guardrail", src: "WP8"}
+  - {id: i-d-assurance, type: Deliverable, name: "Model assurance on real data", src: "WP9"}
+  - {id: i-d-explain, type: Deliverable, name: "Explainability and customer-facing behaviour", src: "WP10"}
+  - {id: i-d-ops, type: Deliverable, name: "Operational readiness: monitoring, release pipeline, recovery", src: "WP11"}
+  - {id: i-d-govern, type: Deliverable, name: "Governance approval: model card, validation, privacy impact assessment", src: "WP12"}
+  - {id: i-d-launch, type: Deliverable, name: "Controlled launch: shadow, then canary 5%, 25%, 100%", src: "WP13"}
+  - {id: i-d-answer, type: Deliverable, name: "Answer agent, session memory and MCP server", src: "WP14"}
+
+relationships:
+  # --- Stakeholders and drivers
+  - [Association, m-sh-sponsor, m-drv-repeat]
+  - [Association, m-sh-prod, m-drv-manual]
+  - [Association, m-sh-compl, m-drv-wrong]
+  - [Association, m-sh-compl, m-drv-reg]
+  - [Association, m-sh-modelrisk, m-drv-reg]
+  - [Association, m-sh-dpo, m-drv-reg]
+  - [Association, m-sh-itsec, m-drv-trust]
+  - [Association, m-sh-infra, m-drv-trust]
+  - [Association, m-sh-cardholder, m-drv-docs]
+  - [Association, m-sh-ccops, m-drv-repeat]
+  - [Association, m-sh-rbi, m-drv-reg]
+  - [Influence, m-drv-docs, m-g-correct]
+  - [Influence, m-drv-repeat, m-g-contacts]
+  - [Influence, m-drv-repeat, m-g-cost]
+  - [Influence, m-drv-wrong, m-g-correct]
+  - [Influence, m-drv-manual, m-g-current]
+  - [Influence, m-drv-trust, m-g-safe]
+  - [Influence, m-drv-reg, m-g-safe]
+  - [Association, m-sh-integ, m-g-current]
+  - [Association, m-sh-aiprod, m-g-correct]
+  - [Association, m-sh-eng, m-g-instant]
+  - [Association, m-sh-platown, m-g-safe]
+  - [Association, m-sh-rai, m-g-safe]
+  - [Association, m-sh-ops, m-g-instant]
+  # --- Outcomes realise goals; principles shape goals
+  - [Realization, m-o-correct, m-g-correct]
+  - [Realization, m-o-deflect, m-g-contacts]
+  - [Realization, m-o-recall, m-g-strand]
+  - [Realization, m-o-speed, m-g-instant]
+  - [Realization, m-o-cost, m-g-cost]
+  - [Realization, m-o-fresh, m-g-current]
+  - [Influence, m-p-data, m-g-current]
+  - [Influence, m-p-figures, m-g-correct]
+  - [Influence, m-p-bank, m-g-safe]
+  - [Influence, m-p-trace, m-g-safe]
+  - [Influence, m-p-people, m-g-safe]
+  - [Influence, m-p-agents, m-g-safe]
+  # --- Strategy
+  - [Realization, s-cap-answer, m-g-correct]
+  - [Realization, s-cap-answer, m-g-contacts]
+  - [Realization, s-cap-answer, m-g-strand]
+  - [Realization, s-cap-answer, m-g-instant]
+  - [Realization, s-cap-govern, m-g-current]
+  - [Realization, s-cap-govern, m-g-correct]
+  - [Realization, s-cap-assure, m-g-correct]
+  - [Realization, s-cap-protect, m-g-safe]
+  - [Realization, s-cap-integrate, m-g-current]
+  - [Realization, s-cap-operate, m-g-cost]
+  - [Realization, s-cap-operate, m-g-instant]
+  - [Assignment, s-res-rulebook, s-cap-answer]
+  - [Assignment, s-res-model, s-cap-answer]
+  - [Assignment, s-res-exam, s-cap-assure]
+  - [Serving, s-cap-answer, s-vs-resolve]
+  - [Serving, s-cap-govern, s-vs-current]
+  - [Realization, s-coa-pilot, m-g-safe]
+  - [Realization, s-coa-contract, m-g-current]
+  - [Association, s-vs-resolve, s-val-trust]
+  - [Association, s-vs-current, s-val-trust]
+  # --- Business structure: who does what
+  - [Assignment, b-act-cardholder, b-role-customer]
+  - [Assignment, b-act-ccops, b-role-agent]
+  - [Assignment, b-act-prod, b-role-approver]
+  - [Assignment, b-act-modelrisk, b-role-validator]
+  - [Assignment, b-role-customer, b-pr-answer]
+  - [Assignment, b-role-agent, b-pr-handover]
+  - [Assignment, b-role-agent, b-pr-evidence]
+  - [Assignment, b-role-approver, b-pr-approve]
+  - [Assignment, b-role-validator, b-pr-assure]
+  - [Assignment, b-act-integ, b-pr-submit]
+  - [Assignment, b-act-ops, b-pr-report]
+  - [Assignment, b-act-eng, b-pr-check]
+  - [Assignment, b-act-eng, b-pr-publish]
+  - [Assignment, b-act-eng, b-pr-quarantine]
+  - [Assignment, b-act-rai, b-pr-assure]
+  - [Assignment, b-col-board, b-pr-golive]
+  - [Aggregation, b-col-board, b-act-compl]
+  - [Aggregation, b-col-board, b-act-modelrisk]
+  - [Aggregation, b-col-board, b-act-aiprod]
+  - [Aggregation, b-col-board, b-act-dpo]
+  - [Aggregation, b-col-board, b-act-itsec]
+  # --- Business behaviour
+  - [Triggering, b-ev-ask, b-pr-answer]
+  - [Triggering, b-pr-answer, b-pr-handover]
+  - [Triggering, b-ev-change, b-pr-submit]
+  - [Triggering, b-pr-submit, b-pr-check]
+  - [Triggering, b-pr-check, b-pr-approve]
+  - [Triggering, b-pr-approve, b-pr-publish]
+  - [Triggering, b-pr-check, b-pr-quarantine]
+  - [Triggering, b-pr-assure, b-pr-golive]
+  - [Realization, b-pr-answer, b-sv-answer]
+  - [Realization, b-pr-handover, b-sv-handover]
+  - [Realization, b-pr-check, b-sv-validation]
+  - [Realization, b-pr-evidence, b-sv-evidence]
+  - [Serving, b-sv-answer, b-role-customer]
+  - [Serving, b-sv-handover, b-role-agent]
+  - [Serving, b-sv-validation, b-act-integ]
+  - [Serving, b-sv-evidence, b-role-agent]
+  - [Aggregation, b-prod-helpdesk, b-sv-answer]
+  - [Aggregation, b-prod-helpdesk, b-sv-handover]
+  - [Aggregation, b-prod-helpdesk, b-sv-validation]
+  - [Aggregation, b-prod-helpdesk, b-sv-evidence]
+  - [Aggregation, b-prod-helpdesk, b-ct-knowledge]
+  # --- Information: who reads and writes what
+  - [Access, b-pr-answer, b-ob-rulebook]
+  - [Access, b-pr-answer, b-ob-product]
+  - [Access, b-pr-answer, b-ob-answer]
+  - [Access, b-pr-answer, b-ob-audit]
+  - [Access, b-pr-handover, b-ob-handcase]
+  - [Access, b-pr-submit, b-ob-submission]
+  - [Access, b-pr-check, b-ob-submission]
+  - [Access, b-pr-check, b-ob-rule]
+  - [Access, b-pr-check, b-ob-valrep]
+  - [Access, b-pr-approve, b-ob-changesum]
+  - [Access, b-pr-approve, b-ob-approval]
+  - [Access, b-pr-publish, b-ob-rulebook]
+  - [Access, b-pr-publish, b-ob-termsmaster]
+  - [Access, b-pr-evidence, b-ob-audit]
+  - [Access, b-pr-report, b-ob-kpi]
+  - [Access, b-pr-assure, b-ob-examrep]
+  - [Aggregation, b-ob-rulebook, b-ob-rule]
+  - [Aggregation, b-ob-rule, b-ob-fee]
+  - [Association, b-ob-rule, b-ob-product]
+  - [Association, b-ob-termsmaster, b-ob-rulebook]
+  - [Association, b-ob-issued, b-ob-fingerprint]
+  - [Association, b-ob-issued, b-ob-termsmaster]
+  - [Association, b-ob-submission, b-ct-intake]
+  - [Association, b-ob-rulebook, b-ct-knowledge]
+  - [Association, b-ob-answer, b-ob-rule]
+  - [Realization, b-rp-pdf, b-ob-issued]
+  - [Association, b-ob-fingerprint, b-rp-pdf]
+  - [Association, b-ob-kfs, b-ob-submission]
+  - [Association, b-ob-mitc, b-ob-submission]
+  - [Association, b-ob-agreement, b-ob-submission]
+  - [Association, b-ob-guide, b-ob-submission]
+  - [Association, b-ob-approval, b-ob-rule]
+  - [Association, b-ob-audit, b-ob-answer]
+  # --- Application behaviour: services serve the business
+  - [Serving, a-s-answer, b-pr-answer]
+  - [Serving, a-s-handover, b-pr-handover]
+  - [Serving, a-s-intake, b-pr-check]
+  - [Serving, a-s-publish, b-pr-approve]
+  - [Serving, a-s-publish, b-pr-publish]
+  - [Serving, a-s-evidence, b-pr-evidence]
+  - [Serving, a-s-audit, b-pr-report]
+  - [Serving, a-s-assure, b-pr-assure]
+  - [Serving, a-s-audit, b-pr-evidence]
+  - [Serving, a-s-catalog, b-pr-answer]
+  - [Serving, a-s-govread, b-pr-golive]
+  - [Serving, a-s-retrieve, a-s-answer]
+  - [Serving, a-s-verify, a-s-answer]
+  - [Serving, a-s-catalog, a-s-answer]
+  - [Serving, a-s-handover, a-s-answer]
+  # --- Application components realise services and carry interfaces
+  - [Realization, a-c-api, a-s-answer]
+  - [Realization, a-c-gate, a-s-handover]
+  - [Realization, a-c-retrieve, a-s-retrieve]
+  - [Realization, a-c-contract, a-s-verify]
+  - [Realization, a-c-audit, a-s-audit]
+  - [Realization, a-c-kpi, a-s-audit]
+  - [Realization, a-c-intake, a-s-intake]
+  - [Realization, a-c-publish, a-s-publish]
+  - [Realization, a-c-catalogue, a-s-catalog]
+  - [Realization, a-c-governread, a-s-govread]
+  - [Realization, a-c-evidence, a-s-evidence]
+  - [Realization, a-c-exam, a-s-assure]
+  - [Composition, a-c-api, a-i-rest]
+  - [Composition, a-c-intake, a-i-intake]
+  - [Composition, a-c-mcp, a-i-mcp]
+  - [Composition, a-c-governread, a-i-govread]
+  - [Composition, a-c-approver, a-i-approver]
+  - [Composition, a-c-evidence, a-i-evidence]
+  - [Assignment, a-i-rest, a-s-answer]
+  - [Assignment, a-i-intake, a-s-intake]
+  - [Assignment, a-i-govread, a-s-govread]
+  - [Assignment, a-i-approver, a-s-publish]
+  - [Assignment, a-i-evidence, a-s-evidence]
+  - [Composition, a-c-pipeline, a-c-intake]
+  - [Composition, a-c-pipeline, a-c-sensor]
+  - [Composition, a-c-pipeline, a-c-setlevel]
+  - [Composition, a-c-pipeline, a-c-approver]
+  - [Composition, a-c-pipeline, a-c-publish]
+  # --- Application flows: the answer path, intake path and agent path
+  - [Flow, a-c-api, a-c-mask]
+  - [Flow, a-c-mask, a-c-gate]
+  - [Flow, a-c-gate, a-c-retrieve]
+  - [Flow, a-c-retrieve, a-c-gen]
+  - [Flow, a-c-gen, a-c-contract]
+  - [Flow, a-c-contract, a-c-audit]
+  - [Flow, a-c-gate, a-c-audit]
+  - [Flow, a-c-guard, a-c-contract]
+  - [Flow, a-c-meaning, a-c-contract]
+  - [Flow, a-c-intake, a-c-sensor]
+  - [Flow, a-c-sensor, a-c-setlevel]
+  - [Flow, a-c-setlevel, a-c-approver]
+  - [Flow, a-c-approver, a-c-publish]
+  - [Flow, a-c-embed, a-c-retrieve]
+  - [Flow, a-c-boagents, a-c-approver]
+  - [Flow, a-c-agentrt, a-c-boagents]
+  - [Flow, a-c-router, a-c-answeragent]
+  - [Flow, a-c-api, a-c-router]
+  - [Flow, a-c-agentrt, a-c-answeragent]
+  - [Flow, a-c-agentrt, a-c-triage]
+  - [Association, a-c-mcp, a-c-answeragent]
+  - [Flow, a-c-train, a-c-exam]
+  - [Association, a-c-train, s-res-model]
+  - [Association, b-act-platown, a-c-agentrt]
+  # --- Bank systems and the platform
+  - [Flow, a-x-keyfacts, a-i-intake]
+  - [Flow, a-x-gw, a-i-rest]
+  - [Flow, a-x-apps, a-x-gw]
+  - [Flow, a-x-desktop, a-x-gw]
+  - [Serving, a-x-idp, a-x-gw]
+  - [Serving, a-x-cardacct, a-c-catalogue]
+  - [Flow, a-c-api, a-x-ccs]
+  - [Flow, a-x-catalogue, a-i-govread]
+  - [Flow, a-c-audit, a-x-monitor]
+  - [Flow, a-x-bankai, a-i-mcp]
+  - [Serving, a-x-gw, a-c-api]
+  - [Serving, a-s-handover, a-x-ccs]
+  - [Serving, a-s-evidence, a-x-desktop]
+  - [Serving, a-s-answer, a-x-apps]
+  # --- Data access
+  - [Access, a-c-retrieve, a-d-rulebook]
+  - [Access, a-c-audit, a-d-audit]
+  - [Access, a-c-kpi, a-d-kpi]
+  - [Access, a-c-embed, a-d-rulebook]
+  - [Access, a-c-intake, a-d-source]
+  - [Access, a-c-intake, a-d-submission]
+  - [Access, a-c-intake, a-d-valrep]
+  - [Access, a-c-setlevel, a-d-cand]
+  - [Access, a-c-publish, a-d-approved]
+  - [Access, a-c-catalogue, a-d-product]
+  - [Access, a-c-memory, a-d-conv]
+  - [Access, a-c-answeragent, a-d-approved]
+  - [Realization, a-d-rulebook, b-ob-rulebook]
+  - [Realization, a-d-approved, b-ob-rulebook]
+  - [Realization, a-d-cand, b-ob-rule]
+  - [Realization, a-d-audit, b-ob-audit]
+  - [Realization, a-d-kpi, b-ob-kpi]
+  - [Realization, a-d-product, b-ob-product]
+  - [Realization, a-d-submission, b-ob-submission]
+  - [Realization, a-d-valrep, b-ob-valrep]
+  # --- Technology: what runs where
+  - [Composition, t-n-app, t-ss-docker]
+  - [Composition, t-n-db, t-ss-pg]
+  - [Composition, t-n-model, t-ss-ollama]
+  - [Composition, t-n-model, t-ss-vllm]
+  - [Assignment, t-n-app, t-art-img]
+  - [Assignment, t-n-model, t-art-model]
+  - [Assignment, t-n-model, t-art-embed]
+  - [Assignment, t-n-app, t-art-pkg]
+  - [Realization, t-art-img, a-c-api]
+  - [Realization, t-art-img, a-c-contract]
+  - [Realization, t-art-img, a-c-gate]
+  - [Realization, t-art-model, a-c-gen]
+  - [Realization, t-art-embed, a-c-embed]
+  - [Serving, t-ss-pg, a-c-retrieve]
+  - [Serving, t-ss-pg, a-c-audit]
+  - [Serving, t-ss-ollama, a-c-gen]
+  - [Serving, t-ss-vllm, a-c-gen]
+  - [Serving, t-ss-docker, a-c-api]
+  - [Serving, t-ss-k8s, a-c-api]
+  - [Serving, t-ss-secrets, a-c-api]
+  - [Realization, t-n-model, t-ts-infer]
+  - [Realization, t-n-db, t-ts-vector]
+  - [Realization, t-n-app, t-ts-host]
+  - [Serving, t-ts-infer, a-c-gen]
+  - [Serving, t-ts-vector, a-c-retrieve]
+  - [Serving, t-ts-host, a-c-api]
+  - [Association, t-net-priv, t-n-app]
+  - [Association, t-net-priv, t-n-db]
+  - [Association, t-net-priv, t-n-model]
+  - [Aggregation, t-n-profA, t-n-app]
+  - [Aggregation, t-n-profA, t-n-db]
+  - [Aggregation, t-n-profA, t-n-model]
+  - [Aggregation, t-n-profB, t-n-app]
+  - [Aggregation, t-n-profB, t-n-db]
+  - [Aggregation, t-n-profB, t-n-model]
+  - [Aggregation, t-n-profC, t-n-app]
+  - [Aggregation, t-n-profC, t-n-db]
+  - [Aggregation, t-n-profC, t-n-model]
+  # --- Traceability: components and services realise requirements; requirements realise goals and outcomes
+  - [Realization, a-s-answer, r-fr-01]
+  - [Realization, a-s-answer, r-fr-02]
+  - [Realization, a-s-verify, r-fr-03]
+  - [Realization, a-s-answer, r-fr-04]
+  - [Realization, a-s-answer, r-fr-05]
+  - [Realization, a-s-answer, r-fr-06]
+  - [Realization, a-s-answer, r-fr-07]
+  - [Realization, a-c-contract, r-fr-08]
+  - [Realization, a-s-answer, r-fr-09]
+  - [Realization, a-c-answeragent, r-fr-10]
+  - [Realization, a-s-handover, r-fr-11]
+  - [Realization, a-s-handover, r-fr-12]
+  - [Realization, a-s-verify, r-fr-13]
+  - [Realization, a-c-contract, r-fr-14]
+  - [Realization, a-c-guard, r-fr-41]
+  - [Realization, a-s-intake, r-fr-15]
+  - [Realization, a-s-intake, r-fr-16]
+  - [Realization, a-i-intake, r-fr-17]
+  - [Realization, a-c-intake, r-fr-18]
+  - [Realization, a-s-intake, r-fr-19]
+  - [Realization, a-c-setlevel, r-fr-20]
+  - [Realization, a-c-pipeline, r-fr-21]
+  - [Realization, a-s-publish, r-fr-22]
+  - [Realization, a-s-catalog, r-fr-23]
+  - [Realization, a-c-pipeline, r-fr-24]
+  - [Realization, a-c-agentrt, r-fr-25]
+  - [Realization, a-c-boagents, r-fr-26]
+  - [Realization, a-c-boagents, r-fr-27]
+  - [Realization, a-c-boagents, r-fr-28]
+  - [Realization, a-c-agentrt, r-fr-29]
+  - [Realization, a-s-evidence, r-fr-30]
+  - [Realization, a-s-audit, r-fr-31]
+  - [Realization, a-s-audit, r-fr-32]
+  - [Realization, a-s-audit, r-fr-33]
+  - [Realization, a-i-rest, r-fr-34]
+  - [Realization, a-i-mcp, r-fr-35]
+  - [Realization, a-c-calc, r-fr-36]
+  - [Realization, a-c-persona, r-fr-37]
+  - [Realization, a-c-memory, r-fr-38]
+  - [Realization, a-c-voice, r-fr-39]
+  - [Realization, a-c-spend, r-fr-40]
+  - [Realization, a-s-verify, r-nfr-01]
+  - [Realization, a-s-verify, r-nfr-02]
+  - [Realization, a-s-answer, r-nfr-03]
+  - [Realization, a-s-answer, r-nfr-04]
+  - [Realization, a-s-handover, r-nfr-05]
+  - [Realization, t-ts-infer, r-nfr-06]
+  - [Realization, a-c-answeragent, r-nfr-07]
+  - [Realization, t-ts-infer, r-nfr-08]
+  - [Realization, t-ts-host, r-nfr-09]
+  - [Realization, t-ts-host, r-nfr-10]
+  - [Realization, a-x-gw, r-nfr-11]
+  - [Realization, t-net-priv, r-nfr-11]
+  - [Realization, a-c-mask, r-nfr-12]
+  - [Realization, a-c-sensor, r-nfr-13]
+  - [Realization, a-c-exam, r-nfr-14]
+  - [Realization, a-s-audit, r-nfr-15]
+  - [Realization, a-s-audit, r-nfr-16]
+  - [Realization, a-c-pipeline, r-nfr-17]
+  - [Realization, t-n-profA, r-nfr-18]
+  - [Realization, t-n-profB, r-nfr-18]
+  - [Realization, t-n-profC, r-nfr-18]
+  - [Realization, b-pr-golive, r-nfr-19]
+  - [Realization, r-fr-01, m-g-correct]
+  - [Realization, r-fr-02, m-g-correct]
+  - [Realization, r-fr-03, m-g-correct]
+  - [Realization, r-fr-04, m-g-correct]
+  - [Realization, r-fr-05, m-g-correct]
+  - [Realization, r-fr-06, m-g-correct]
+  - [Realization, r-fr-07, m-g-correct]
+  - [Realization, r-fr-08, m-g-correct]
+  - [Realization, r-fr-09, m-g-correct]
+  - [Realization, r-fr-10, m-g-correct]
+  - [Realization, r-fr-22, m-g-correct]
+  - [Realization, r-fr-23, m-g-correct]
+  - [Realization, r-fr-24, m-g-correct]
+  - [Realization, r-fr-26, m-g-correct]
+  - [Realization, r-fr-36, m-g-correct]
+  - [Realization, r-fr-11, m-g-strand]
+  - [Realization, r-fr-12, m-g-strand]
+  - [Realization, r-fr-13, m-g-safe]
+  - [Realization, r-fr-14, m-g-safe]
+  - [Realization, r-fr-41, m-g-safe]
+  - [Realization, r-fr-29, m-g-safe]
+  - [Realization, r-fr-31, m-g-safe]
+  - [Realization, r-fr-33, m-g-safe]
+  - [Realization, r-fr-15, m-g-current]
+  - [Realization, r-fr-16, m-g-current]
+  - [Realization, r-fr-17, m-g-current]
+  - [Realization, r-fr-18, m-g-current]
+  - [Realization, r-fr-19, m-g-current]
+  - [Realization, r-fr-20, m-g-current]
+  - [Realization, r-fr-21, m-g-current]
+  - [Realization, r-fr-25, m-g-current]
+  - [Realization, r-fr-27, m-g-current]
+  - [Realization, r-fr-28, m-g-current]
+  - [Realization, r-fr-30, m-g-contacts]
+  - [Realization, r-fr-32, m-g-contacts]
+  - [Realization, r-fr-34, m-g-contacts]
+  - [Realization, r-fr-35, m-g-contacts]
+  - [Realization, r-fr-37, m-g-contacts]
+  - [Realization, r-fr-38, m-g-contacts]
+  - [Realization, r-fr-39, m-g-contacts]
+  - [Realization, r-fr-40, m-g-contacts]
+  - [Realization, r-nfr-01, m-o-correct]
+  - [Realization, r-nfr-02, m-o-correct]
+  - [Realization, r-nfr-03, m-o-correct]
+  - [Realization, r-nfr-04, m-o-deflect]
+  - [Realization, r-nfr-05, m-o-recall]
+  - [Realization, r-nfr-06, m-o-speed]
+  - [Realization, r-nfr-07, m-o-speed]
+  - [Realization, r-nfr-08, m-o-cost]
+  - [Realization, r-nfr-09, m-g-instant]
+  - [Realization, r-nfr-10, m-g-instant]
+  - [Realization, r-nfr-11, m-g-safe]
+  - [Realization, r-nfr-12, m-g-safe]
+  - [Realization, r-nfr-13, m-o-fresh]
+  - [Realization, r-nfr-14, m-g-safe]
+  - [Realization, r-nfr-15, m-g-safe]
+  - [Realization, r-nfr-16, m-g-safe]
+  - [Realization, r-nfr-17, m-g-current]
+  - [Realization, r-nfr-18, m-g-safe]
+  - [Realization, r-nfr-19, m-g-safe]
+  # --- Implementation and migration (work packages, deliverables, plateaus from eng_tasks.py)
+  - [Realization, i-wp0, i-d-mobilise]
+  - [Realization, i-d-mobilise, i-pl-golive]
+  - [Realization, i-d-mobilise, i-pl-pilot, "pilot scope: 5 of 8 tasks"]
+  - [Realization, i-wp1, i-d-secure]
+  - [Realization, i-d-secure, i-pl-golive]
+  - [Realization, i-d-secure, i-pl-pilot, "pilot scope: 10 of 16 tasks"]
+  - [Realization, i-wp2, i-d-pipeline]
+  - [Realization, i-d-pipeline, i-pl-golive]
+  - [Realization, i-d-pipeline, i-pl-pilot, "pilot scope: 8 of 16 tasks"]
+  - [Realization, i-wp3, i-d-checks]
+  - [Realization, i-d-checks, i-pl-golive]
+  - [Realization, i-d-checks, i-pl-pilot, "pilot scope: 3 of 6 tasks"]
+  - [Realization, i-wp4, i-d-catalogue]
+  - [Realization, i-d-catalogue, i-pl-golive]
+  - [Realization, i-d-catalogue, i-pl-pilot, "pilot scope: 3 of 5 tasks"]
+  - [Realization, i-wp5, i-d-core]
+  - [Realization, i-d-core, i-pl-golive]
+  - [Realization, i-wp6, i-d-intake]
+  - [Realization, i-d-intake, i-pl-golive]
+  - [Realization, i-d-intake, i-pl-pilot, "pilot scope: 5 of 16 tasks"]
+  - [Realization, i-wp7, i-d-agents]
+  - [Realization, i-d-agents, i-pl-golive]
+  - [Realization, i-wp8, i-d-serving]
+  - [Realization, i-d-serving, i-pl-golive]
+  - [Realization, i-d-serving, i-pl-pilot, "pilot scope: 6 of 13 tasks"]
+  - [Realization, i-wp9, i-d-assurance]
+  - [Realization, i-d-assurance, i-pl-golive]
+  - [Realization, i-d-assurance, i-pl-pilot, "pilot scope: 7 of 12 tasks"]
+  - [Realization, i-wp10, i-d-explain]
+  - [Realization, i-d-explain, i-pl-golive]
+  - [Realization, i-d-explain, i-pl-pilot, "pilot scope: 2 of 4 tasks"]
+  - [Realization, i-wp11, i-d-ops]
+  - [Realization, i-d-ops, i-pl-golive]
+  - [Realization, i-d-ops, i-pl-pilot, "pilot scope: 5 of 12 tasks"]
+  - [Realization, i-wp12, i-d-govern]
+  - [Realization, i-d-govern, i-pl-golive]
+  - [Realization, i-d-govern, i-pl-pilot, "pilot scope: 2 of 9 tasks"]
+  - [Realization, i-wp13, i-d-launch]
+  - [Realization, i-d-launch, i-pl-golive]
+  - [Realization, i-d-launch, i-pl-pilot, "pilot scope: 1 of 4 tasks"]
+  - [Realization, i-wp14, i-d-answer]
+  - [Realization, i-d-answer, i-pl-agent]
+  - [Triggering, i-pl-base, i-pl-pilot]
+  - [Triggering, i-pl-pilot, i-pl-golive]
+  - [Triggering, i-pl-golive, i-pl-agent]
+  - [Triggering, i-pl-agent, i-pl-actions]
+  - [Triggering, i-pl-actions, i-pl-domains]
+  - [Association, i-gap-1, i-pl-base]
+  - [Association, i-gap-1, i-pl-pilot]
+  - [Association, i-gap-2, i-pl-pilot]
+  - [Association, i-gap-2, i-pl-golive]
+  - [Association, i-gap-3, i-pl-golive]
+  - [Association, i-gap-3, i-pl-agent]
+  - [Association, m-c-cat, i-pl-golive]
+  - [Association, m-c-endpoint, i-pl-golive]
+  - [Association, m-c-hosting, i-pl-golive]
+  - [Association, m-c-precedence, i-pl-golive]
+  - [Realization, i-d-secure, a-c-mask]
+  - [Realization, i-d-secure, t-net-priv]
+  - [Realization, i-d-secure, t-ss-secrets]
+  - [Realization, i-d-pipeline, a-c-pipeline]
+  - [Realization, i-d-checks, a-c-sensor]
+  - [Realization, i-d-checks, a-c-setlevel]
+  - [Realization, i-d-catalogue, a-c-catalogue]
+  - [Realization, i-d-core, a-c-agentrt]
+  - [Realization, i-d-intake, a-c-intake]
+  - [Realization, i-d-agents, a-c-boagents]
+  - [Realization, i-d-serving, t-ss-vllm]
+  - [Realization, i-d-assurance, a-c-exam]
+  - [Realization, i-d-ops, t-ss-k8s]
+  - [Realization, i-d-answer, a-c-answeragent]
+  - [Realization, i-d-answer, a-c-memory]
+  - [Realization, i-d-answer, a-c-mcp]
+  - [Realization, i-d-answer, a-c-triage]
+  - [Realization, i-d-answer, a-c-router]
+  - [Realization, i-d-explain, a-c-evidence]
+  - [Association, i-d-secure, m-a-b01]
+  - [Association, i-d-secure, m-a-b02]
+  - [Association, i-d-secure, m-a-b03]
+  - [Association, i-d-secure, m-a-b04]
+  - [Association, i-d-pipeline, m-a-b05]
+  - [Association, i-d-catalogue, m-a-b06]
+  - [Association, i-d-pipeline, m-a-b07]
+  - [Association, i-d-intake, m-a-b08]
+  - [Association, i-d-serving, m-a-b09]
+  - [Association, i-d-assurance, m-a-b10]
+  - [Association, i-d-govern, m-a-b11]
+  - [Association, i-d-ops, m-a-b12]
+  - [Association, i-d-govern, b-pr-golive]
+  - [Association, i-d-launch, b-pr-golive]
+  - [Association, i-d-govern, b-ob-examrep]
+  # --- v0.2 (13 Dec 2026, stage 2): what realises each capability, needed for the capability map and the layered view
+  - [Realization, b-pr-answer, s-cap-answer]
+  - [Realization, b-pr-handover, s-cap-answer]
+  - [Realization, a-s-answer, s-cap-answer]
+  - [Realization, a-s-retrieve, s-cap-answer]
+  - [Realization, a-s-verify, s-cap-answer]
+  - [Realization, a-s-handover, s-cap-answer]
+  - [Realization, b-pr-check, s-cap-govern]
+  - [Realization, b-pr-approve, s-cap-govern]
+  - [Realization, b-pr-publish, s-cap-govern]
+  - [Realization, b-pr-quarantine, s-cap-govern]
+  - [Realization, a-s-intake, s-cap-govern]
+  - [Realization, a-s-publish, s-cap-govern]
+  - [Realization, a-s-catalog, s-cap-govern]
+  - [Realization, b-pr-assure, s-cap-assure]
+  - [Realization, a-s-assure, s-cap-assure]
+  - [Realization, b-pr-golive, s-cap-assure]
+  - [Realization, a-c-mask, s-cap-protect]
+  - [Realization, a-c-guard, s-cap-protect]
+  - [Realization, a-c-meaning, s-cap-protect]
+  - [Realization, a-s-audit, s-cap-protect]
+  - [Realization, a-s-govread, s-cap-integrate]
+  - [Realization, a-c-governread, s-cap-integrate]
+  - [Realization, a-c-intake, s-cap-integrate]
+  - [Realization, t-ts-host, s-cap-operate]
+  - [Realization, t-ts-infer, s-cap-operate]
+  - [Realization, t-ts-vector, s-cap-operate]
+  - [Realization, b-pr-report, s-cap-operate]
