@@ -213,6 +213,73 @@ def legend_block():
               "so no symbol has to be recognised.", "small")]
 
 
+SYS = [i for i in E if i.startswith(("a-c-", "a-i-", "a-d-", "a-s-", "t-"))]
+
+
+def plain(text):
+    """A short 'in plain words' box that opens a section for readers who do not work with software."""
+    return P("<b>In plain words.</b> " + text, "callout")
+
+
+def progress_sentence():
+    c = Counter(E[i]["status"] for i in SYS)
+    return (f"Of the {len(SYS)} software and technology parts in the model, <b>{c['Built']}</b> are built and tested, <b>{c['Partial']}</b> are partly built, "
+            f"<b>{c['Designed']}</b> are designed but not yet in the code, and <b>{c['Planned']}</b> are planned for after go-live.")
+
+
+def blockers():
+    return "; ".join(nm(c).replace("Go-live blocker: ", "") for c in by_prefix("m-c-"))
+
+
+def glance_a():
+    outs = [nm(o) for o in by_prefix("m-o-")]
+    return [h1("At a glance"),
+            P("The help desk is a service that answers a credit-card customer's question about their own card, in plain language, using only the bank's approved documents. "
+              "When it is not sure, it passes the customer to a person. This page is the whole story in brief; the rest of the document gives the detail."),
+            h2("How one answer is produced"),
+            *bullets(["A customer asks a question, or a contact-centre agent asks it for them (the first release is for staff, then customers).",
+                      "The help desk looks for the approved rule that matches the question.",
+                      "If no rule matches well enough, it stops and hands over to a person, with the reason and the context.",
+                      "Otherwise it writes a short answer, and separate checks confirm every figure, currency and card type against the rule.",
+                      "The answer shows the clause it came from, and the request is recorded so it can be audited."]),
+            h2("How we will know it works"),
+            *bullets(outs),
+            h2("How far it has got"),
+            P(progress_sentence() + " The core of answering (finding the rule, the match test, checking the figures) is built. Still to build: protection of customers' personal data, the "
+              "safety checks, the pipeline that keeps the rules in step with the bank's approved terms, and the platform for back-office helpers."),
+            h2("What we need from the bank"),
+            P(f"Four items block the customer launch: {blockers()}. In addition, {sum(1 for e in E.values() if e.get('confirm'))} items in this model were drafted by us and need the bank's confirmation (section 8)."),
+            P("<b>Reading tip.</b> Each section opens with an 'In plain words' box. Terms are explained in the glossary at the end (Appendix B).", "small"),
+            PageBreak()]
+
+
+def glance_b():
+    parts = [("a-c-api", "The front door: receives the question from the bank's app or desktop."),
+             ("a-c-mask", "Hides personal details in a question before it is stored."),
+             ("a-c-gate", "Stops the answer if no approved rule matches well enough."),
+             ("a-c-retrieve", "Finds the closest approved rules by meaning, not just by matching words."),
+             ("a-c-gen", "The AI model that words the answer from those rules."),
+             ("a-c-contract", "Ordinary code that checks the figure, currency and card type before the customer sees the answer."),
+             ("a-c-audit", "Records every request so it can be audited."),
+             ("a-c-pipeline", "Takes the bank's updated card terms through checks and a person's approval into the rulebook."),
+             ("a-c-agentrt", "A shared base on which AI helpers prepare back-office work for people to approve.")]
+    rows = [["Part", "What it does, in plain words", "Status"]] + [[nm(i), t, st(i)] for i, t in parts]
+    return [h1("At a glance"),
+            P("The help desk works like a careful reference librarian. It does not answer from memory. It finds the relevant page of the bank's approved rulebook, writes a short answer "
+              "from that page, has a checker confirm every number, and keeps a log. If it cannot find a good page, it calls a person."),
+            h2("The main parts"),
+            tbl(rows, [0.30, 0.53, 0.17], bold_first_col=True),
+            h2("How far it has got"),
+            P(progress_sentence() + " The status words are explained under the legend in section 1."),
+            h2("The biggest gaps today"),
+            *bullets(["The chat service has no sign-in check yet (finding B-01).", "Customers' questions are stored without hiding personal details (B-04).",
+                      "The pipeline that keeps rules current and approved is designed but not built (B-05).",
+                      "The production setup (a production model server (vLLM), Kubernetes, a locked vault for passwords) is designed but not built."]),
+            P("<b>Reading tip.</b> Each section opens with an 'In plain words' box. Technical terms are explained in the glossary at the end (Appendix B); "
+              "the tables keep the exact names and code references engineers need.", "small"),
+            PageBreak()]
+
+
 # ===============================================================================================================
 # Document A: Business and Information Architecture
 # ===============================================================================================================
@@ -225,10 +292,12 @@ def doc_a():
                  "and how it rolls out. Written so that executives and business leads can follow the whole picture and see where each of their "
                  "concerns is met; the Application and Technology Architecture takes the same model down to components and servers. Every picture "
                  "is one view of a single ArchiMate model, an industry standard for drawing how a business and its technology fit together.",
-                 control_rows("1.0", "first issue", "Application and Technology Architecture (same model, engineering view) · Product Overview · Solution Architecture · "
+                 control_rows("1.1", "plain-language layers added (at-a-glance page, 'in plain words' boxes, glossary); content otherwise unchanged", "Application and Technology Architecture (same model, engineering view) · Product Overview · Solution Architecture · "
                               "Architecture Decision Records · Production Readiness and Go-Live Plan · Engineering Implementation Guide"),
-                 "1 How to read this document · 2 Why we are building it · 3 What the bank gets · 4 How the work flows · 5 The information the help desk holds · "
+                 "At a glance · 1 How to read this document · 2 Why we are building it · 3 What the bank gets · 4 How the work flows · 5 The information the help desk holds · "
                  "6 Rollout · 7 From goal to server: what a change touches · 8 What the bank needs to confirm · Appendix A Requirements and what realises them · Appendix B Glossary")
+
+    st_ += glance_a()
 
     # ------------------------------------------------------------------ 1
     st_ += [h1("1. How to read this document"),
@@ -253,6 +322,7 @@ def doc_a():
 
     # ------------------------------------------------------------------ 2
     st_ += [CondPageBreak(60 * mm), h1("2. Why we are building it")]
+    st_ += [plain("Customers find card documents long, so they ask the contact centre the same things again and again. The help desk answers from the bank's approved documents only, shows where each answer came from, and hands over to a person when unsure. This section says who is affected, what pushes the project, and how success is measured.")]
     st_ += [P("Card documents are long and hard to read, so the same questions reach the contact centre again and again, at a cost per contact. Answers "
               "given by hand or by a general-purpose chatbot can be inconsistent or wrong, which is a complaint and conduct risk. Keeping the "
               "bank's knowledge current is manual. The help desk answers a cardholder's question about their own card in plain language, "
@@ -279,7 +349,7 @@ def doc_a():
     st_ += [h2("2.5 The two strategic choices")]
     rows = [["Choice", "What it means", "Source"]]
     meaning = {"s-coa-pilot": "The first release is a staff-assist pilot: contact-centre staff use the help desk before customers do. Customer channels follow.",
-               "s-coa-contract": "The help desk receives the bank's card-product terms as contract data from the bank's own key-facts process. It builds no customer PDFs of its own and does not read PDFs as its input."}
+               "s-coa-contract": "The help desk receives the bank's card-product terms as contract data from the bank's own key-facts process, as contract data (a structured data file in an agreed format). It builds no customer PDFs of its own and does not read PDFs as its input."}
     for c in by_prefix("s-coa-"):
         rows.append([nm(c), meaning[c], E[c]["src"]])
     st_ += [tbl(rows, [0.28, 0.58, 0.14], bold_first_col=True),
@@ -287,6 +357,7 @@ def doc_a():
 
     # ------------------------------------------------------------------ 3
     st_ += [CondPageBreak(60 * mm), h1("3. What the bank gets: capabilities")]
+    st_ += [plain("A capability is a job the bank becomes able to do, whatever software does it. The picture has six boxes, one per capability, each holding the work and the software that make it real. The table shows how much of each exists today.")]
     st_ += [P("A capability is something the bank can do once the help desk is in place, whatever the technology. There are six. "
               "Each box in the picture holds the business processes and services that make the capability real, and the software and "
               "technology services underneath. The line under each capability name states the goals it serves.")]
@@ -310,6 +381,7 @@ def doc_a():
 
     # ------------------------------------------------------------------ 4
     st_ += [CondPageBreak(60 * mm), h1("4. How the work flows: processes, people and services")]
+    st_ += [plain("A process is a sequence of steps. Two matter most: answering a customer, and keeping the answers in step with the bank's latest approved terms. In both, people stay in charge: a person approves every change, and a person decides each launch step.")]
     st_ += [P("Two processes matter most. One answers a cardholder; the other keeps what the help desk knows in step with what the bank has approved. "
               "People stay in charge of the second: a person approves every change, and a person decides each launch step.")]
     st_ += [h2("4.1 Answering a question")]
@@ -328,7 +400,7 @@ def doc_a():
     st_ += [tbl(process_rows(["b-pr-answer", "b-pr-handover"]), [0.2, 0.17, 0.18, 0.22, 0.23], bold_first_col=True)]
     st_ += [h2("4.2 Keeping card terms current")]
     st_ += [P("The bank changes a card term. Its key-facts process delivers the new card-product terms as contract data. The help desk checks and merges them, "
-              "reports problems back to the bank, and quarantines defective content with a reason instead of using it. A content approver approves the change "
+              "reports problems back to the bank, and sets defective content aside (quarantine) with a reason instead of using it. A content approver approves the change "
               "from a short change summary, and only then is it published. Separately, every release is assured (exams, probes, independent review) "
               "and a go-live board approves go-live and each launch step.")]
     st_ += figure("v3b-process-knowledge")
@@ -347,11 +419,12 @@ def doc_a():
 
     # ------------------------------------------------------------------ 5
     st_ += [CondPageBreak(60 * mm), h1("5. The information the help desk holds")]
+    st_ += [plain("'Information' means the things the business talks about: a clause, a rule, an answer, an audit record. The table says where the help desk's software keeps each one. A dash means the model does not record a software store for it (the bank may hold it).")]
     st_ += [P("This is the business view of the information, not a database design (the database tables appear in the Application and Technology Architecture). "
               "The story of one rule: the bank submits card-product terms (Key Fact Statement, MITC, cardmember agreement and usage guide content). "
               "The help desk checks and splits them into <b>rule units</b>, each a clause with its figures. Approved rule units form the <b>Bank Rulebook</b>, "
               "the rules in force. An <b>answer</b> always points back to its source clause, and every request leaves an <b>audit record</b>. "
-              "The bank's own <b>terms master</b> and <b>issued record</b> say what is in force and what each customer was given, and a fingerprint (SHA-256) ties the issued record to the exact document.")]
+              "The bank's own <b>terms master</b> and <b>issued record</b> say what is in force and what each customer was given, and a fingerprint (a short code that changes if even one character of the document changes) ties the issued record to the exact document.")]
     st_ += figure("v9-information")
     rows = [["Business information", "Held in (software data)", "Source"]]
     for o in by_prefix("b-ob-"):
@@ -364,6 +437,7 @@ def doc_a():
 
     # ------------------------------------------------------------------ 6
     st_ += [CondPageBreak(60 * mm), h1("6. Rollout: from the prototype to go-live and beyond")]
+    st_ += [plain("The rollout is a staircase. Each step ends in something usable. First, contact-centre staff try the help desk in a pilot, before any customer does. Customer go-live comes next, then later extensions. Four items from the bank must be settled before customers can use it.")]
     st_ += [P("Rollout is described in plateaus: stable states the programme moves through. Each stage lists the work packages whose deliverables first appear in it. "
               "Four decisions or inputs from the bank block customer go-live. They are shown on the go-live stage.")]
     st_ += figure("v8-migration")
@@ -403,6 +477,7 @@ def doc_a():
 
     # ------------------------------------------------------------------ 7
     st_ += [CondPageBreak(60 * mm), h1("7. From goal to server: what a change touches")]
+    st_ += [plain("This section answers the question 'if we change this program or server, which business job and which goal is affected?'. The picture stacks goals, business, software and servers so you can follow a line from the bottom to the top.")]
     st_ += [P("This view stacks the layers, with goals at the top and servers at the bottom, for the answering path and the publishing step. Follow a line up to see what an element "
               "supports; follow it down to see what it depends on. It is the one view that shows why a technical choice matters to a business goal.")]
     st_ += figure("v6-layered-impact")
@@ -419,6 +494,7 @@ def doc_a():
 
     # ------------------------------------------------------------------ 8
     st_ += [CondPageBreak(60 * mm), h1("8. What the bank needs to confirm")]
+    st_ += [plain("Some of this model is our draft, not the bank's own wording. For each row below, please answer: agree, change, or drop.")]
     st_ += [P("These elements were drafted by us from the design documents. Please confirm, correct or reject each one before the model is treated as agreed.")]
     rows = [["Element", "Type", "Why it is drafted"]]
     why = {"Driver": "Our wording, drafted from the design documents", "Goal": "Our wording, drafted from the design documents",
@@ -460,11 +536,21 @@ def doc_a():
                  ["Bank Rulebook", "The set of approved rule units in force."],
                  ["Key Fact Statement, MITC", "Bank documents that state a card's key terms and the most important terms and conditions."],
                  ["Gatekeeper", "The check that stops the help desk answering when its match to an approved rule is below the threshold (0.70)."],
-                 ["Built, Partial, Designed, Planned", "How far a software or technology element has got: in the code and tested; in the code with a named gap; decided but not in the code; after go-live or later."]],
+                 ["Built, Partial, Designed, Planned", "How far a software or technology element has got: in the code and tested; in the code with a named gap; decided but not in the code; after go-live or later."],
+                 ["Contract data", "The card terms as a structured data file in an agreed format (card-product-terms/v1), sent by the bank's key-facts process. It is not a PDF."],
+                 ["Quarantine", "Setting defective content aside, with a reason, instead of using it or throwing it away."],
+                 ["Audit record", "The log entry kept for every request, so that anyone can later see what was asked, what was answered and from which clause."],
+                 ["Handover", "Passing a customer to a contact-centre agent, together with the reason and the question, so the customer does not repeat themselves."],
+                 ["Pilot", "The first release: contact-centre staff use the help desk before customers do."],
+                 ["Canary launch", "Opening to a small share of customers first (5%), then more (25%, then all), so a problem is caught early."],
+                 ["Requirement: FR and NFR", "FR means a functional requirement (what it does). NFR means a non-functional requirement (how well: speed, safety, privacy)."],
+                 ["Blocker (B-01 to B-12)", "A finding from the assessment of the prototype that must be closed before it can be a production service."],
+                 ["Driver, goal, outcome, principle", "ArchiMate words for the 'why': what pushes the project, what we want, how we will measure it, and the rules of behaviour we hold to."],
+                 ["RBI, DPDP Act, DPO", "The Reserve Bank of India (regulator); India's Digital Personal Data Protection Act; the data protection officer."]],
                 [0.28, 0.72], bold_first_col=True)]
 
     path = ROOT / "docs" / "Business-and-Information-Architecture.pdf"
-    Doc(path, "Business and Information Architecture", "1.0").build(st_)
+    Doc(path, "Business and Information Architecture", "1.1").build(st_)
     print("wrote", path)
 
 
@@ -477,19 +563,21 @@ def doc_b():
                 "The software components, data and AI, integration points, and servers of the help desk, and how far each has got. This is the engineering view of the same ArchiMate model "
                 "that the Business and Information Architecture draws on. It states plainly what is built, what is partly built, what is only designed, and what is planned, so that "
                 "nobody mistakes a design for working software.",
-                control_rows("1.0", "first issue", "Business and Information Architecture (same model, business view) · Solution Architecture · Architecture Decision Records · "
+                control_rows("1.1", "plain-language layers added (at-a-glance page, 'in plain words' boxes, glossary); content otherwise unchanged", "Business and Information Architecture (same model, business view) · Solution Architecture · Architecture Decision Records · "
                              "Engineering Implementation Guide · Production Readiness and Go-Live Plan"),
-                "1 How to read this document · 2 Where the software stands · 3 Answering a question · 4 Keeping knowledge current · 5 The agent platform and what comes later · "
-                "6 Data and AI · 7 Integration landscape · 8 Technology and deployment · 9 Layered view · 10 Requirements for engineering · Appendix A Status of every system element")
+                "At a glance · 1 How to read this document · 2 Where the software stands · 3 Answering a question · 4 Keeping knowledge current · 5 The agent platform and what comes later · "
+                "6 Data and AI · 7 Integration landscape · 8 Technology and deployment · 9 Layered view · 10 Requirements for engineering · Appendix A Status of every system element · Appendix B Glossary of technical terms")
     comps = [i for i in E if i.startswith("a-c-")]
     allsys = [i for i in E if i.startswith(("a-c-", "a-i-", "a-d-", "a-s-", "t-"))]
 
+    s_ += glance_b()
     s_ += [h1("1. How to read this document"),
            P("The pictures follow the ArchiMate 3.2 standard, with the layer colours and border styles explained on this page. The element type is printed on every box. "
              "The <b>border</b> is the important part for engineers: thick = Built, thin = Partial, dashed = Designed, dotted = Planned, double = owned by the bank. "
              "For the reasons behind the design, read the Business and Information Architecture and the Architecture Decision Records.")]
     s_ += legend_block()
     s_ += [h1("2. Where the software stands")]
+    s_ += [plain("Every part of the system is given one of four labels: Built (working and tested), Partial (working with a known gap), Designed (decided but not yet written) and Planned (for after launch). The table counts them so nobody mistakes a design for working software.")]
     s_ += [P("Counted from the model, so it matches every picture:")]
     rows = [["Element kind", "Built", "Partial", "Designed", "Planned", "Total"]]
     for label, pref in [("Software components", "a-c-"), ("Interfaces", "a-i-"), ("Application services", "a-s-"), ("Data objects", "a-d-"),
@@ -507,11 +595,12 @@ def doc_b():
            P("The code defaults worth knowing: match threshold <b>0.70</b>; retrieval depth <b>2</b> rules (a depth of 4 is proposed, decision D-44).", "small")]
 
     s_ += [CondPageBreak(60 * mm), h1("3. Answering a question")]
+    s_ += [plain("The question goes in the front door (the Chat API). The help desk looks up approved rules by meaning rather than exact words (that is what pgvector does). If no rule matches well enough (a match score below 0.70 out of 1), it stops and hands over to a person. Otherwise the AI model words an answer, and separate code checks every number before it is shown. Each request is logged.")]
     s_ += [P("The serving path from the bank's channels to an answer and an audit record. Read top to bottom: the bank's apps and desktop reach the Chat API through the bank's API gateway "
              "and identity provider. The Chat API passes the question through masking (designed), the gatekeeper and retrieval, then the model produces an answer which the answer contract "
              "checks before it is returned and logged.")]
     s_ += figure("v4a-app-answering")
-    rows = [["Component", "Status", "Where it is (code or decision)"]]
+    rows = [["Component", "Status", "Where it is (code file or decision number)"]]
     for i in ["a-c-api", "a-c-mask", "a-c-gate", "a-c-retrieve", "a-c-gen", "a-c-contract", "a-c-meaning", "a-c-guard", "a-c-audit", "a-c-kpi", "a-c-embed"]:
         rows.append([nm(i), st(i), E[i]["src"]])
     s_ += [tbl(rows, [0.30, 0.13, 0.57], bold_first_col=True),
@@ -519,6 +608,7 @@ def doc_b():
                 "retention policy (B-04). Two of the safety layers, the guard models and the meaning check, are designed only.")]
 
     s_ += [CondPageBreak(60 * mm), h1("4. Keeping knowledge current")]
+    s_ += [plain("Think of a conveyor belt that takes the bank's updated card terms, checks them, shows a person a short summary of what changed, and only after approval puts them into the live rulebook. None of this is built yet. Today, extracted rules go straight into the live rulebook, which is why it is a go-live blocker.")]
     s_ += [P("The governed pipeline that takes the bank's contract data to approved rules: intake, change sensing, a set-level step that merges duplicates and reports disagreements, "
              "an approver console, and publishing. Everything inside the framed box is part of the knowledge pipeline. All of it is designed and none of it is in the code yet "
              "(blocker B-05). Today extracted rules go straight to the live rulebook.")]
@@ -529,6 +619,7 @@ def doc_b():
     s_ += [tbl(rows, [0.36, 0.13, 0.51], bold_first_col=True)]
 
     s_ += [CondPageBreak(60 * mm), h1("5. The agent platform and what comes later")]
+    s_ += [plain("An agent is an AI program that completes a task by using tools, such as checking a figure. The platform is the shared base they run on. First come back-office agents that prepare work for people to approve. After go-live come an answer agent and the later extras. All of this is designed or planned, not built.")]
     s_ += [P("The programme is building an agent platform: a runtime and harness (platform core) on which back-office agents run the intake, verification, change-summary and assurance work, "
              "with people approving. After go-live, an answer agent with read-only tools, a router between the fast path and the agent, a triage agent, an MCP server so the bank's own "
              "AI assistants can use the help desk's tools, and later enhancements (evidence view, calculator, personalisation, conversation memory, voice, spend summary) are planned.")]
@@ -539,6 +630,7 @@ def doc_b():
     s_ += [tbl(rows, [0.36, 0.13, 0.51], bold_first_col=True)]
 
     s_ += [CondPageBreak(60 * mm), h1("6. Data and AI")]
+    s_ += [plain("Facts live in the bank's approved content, never inside the AI model. The model only phrases the answer; ordinary code checks the figures. An 'embedding' is a set of numbers that captures the meaning of a text so that similar meanings can be found. 'LoRA' is a light-weight way of tuning a model on the bank's own documents.")]
     s_ += [P("Facts live in the bank's approved content, never in the model. The model's job is to phrase an answer from retrieved rules; code checks the figures. "
              "The picture shows the data the serving path reads and writes, the AI and checking components, how the model is built and tested, and what it runs on.")]
     s_ += figure("v5-data-ai")
@@ -558,6 +650,7 @@ def doc_b():
     s_ += [tbl(rows, [0.27, 0.13, 0.33, 0.27], bold_first_col=True)]
 
     s_ += [CondPageBreak(60 * mm), h1("7. Integration landscape")]
+    s_ += [plain("Integration means the places where the help desk plugs into the bank's own systems: the apps customers use, the contact-centre desktop, the sign-in service, and the source of the card terms. Boxes with a double border belong to the bank.")]
     s_ += [P("Every point where the help desk touches the bank. Bank-owned systems have a double border. The help desk offers a REST chat interface today and plans a contract intake endpoint, "
              "a governance catalogue read interface, an approver interface, an evidence interface and an MCP interface.")]
     s_ += figure("v7-integration")
@@ -578,6 +671,7 @@ def doc_b():
     s_ += [tbl(rows, [0.32, 0.46, 0.22], bold_first_col=True)]
 
     s_ += [CondPageBreak(60 * mm), h1("8. Technology and deployment")]
+    s_ += [plain("This is the machinery underneath. Today it runs as containers (packaged programs) on servers. The production design adds a production model server (vLLM), Kubernetes (software that keeps services running and restarts them), a secrets store (a locked vault for passwords and keys) and a private network with no public entry points. Where it runs is one of three profiles, and the choice is still open.")]
     s_ += [P("Today the help desk runs as containers: an application host, a database server with PostgreSQL and pgvector, and a model server running Ollama. "
              "The production design adds vLLM, Kubernetes, a secrets store and a private network with no public ports, and offers three deployment profiles. "
              "The choice of profile is an open decision (D-01) and a go-live blocker.")]
@@ -593,11 +687,13 @@ def doc_b():
            P("All three profiles use the same versioned package (infrastructure as code and runbook), so the choice changes where the help desk runs, not what it is.", "small")]
 
     s_ += [CondPageBreak(60 * mm), h1("9. Layered view")]
+    s_ += [plain("This picture links the machinery at the bottom to the business goal at the top, so you can see why a technical choice matters to the business.")]
     s_ += [P("The layered view ties the technology back to the business goal. For example, a change to PostgreSQL with pgvector reaches 'Find the approved rules' and the "
              "answering process; the Business and Information Architecture lists the impact for four elements.")]
     s_ += figure("v6-layered-impact")
 
     s_ += [CondPageBreak(60 * mm), h1("10. Requirements for engineering")]
+    s_ += [plain("These are the 'how well' requirements: speed, safety, privacy, availability and the like, as opposed to 'what it does'. Each row names the part that delivers it.")]
     s_ += [P("The 19 non-functional requirements and what realises each. Functional requirements and their traceability are in Appendix A of the Business and Information Architecture.")]
     rows = [["Requirement", "Group", "Realised by"]]
     for r_ in [i for i in E if i.startswith("r-nfr")]:
@@ -612,8 +708,33 @@ def doc_b():
         rows.append([nm(i), kind(i), st(i), E[i]["src"]])
     s_ += [tbl(rows, [0.34, 0.20, 0.13, 0.33], bold_first_col=False)]
 
+    s_ += [CondPageBreak(60 * mm), h1("Appendix B. Glossary of technical terms")]
+    s_ += [P("Plain-language meanings for the terms used in this document. The tables elsewhere keep the exact technical names.")]
+    s_ += [tbl([["Term", "Plain meaning"],
+                ["API, Chat API", "A defined way for one program to talk to another. The Chat API is the help desk's front door that receives questions."],
+                ["REST", "A common style of API that works over ordinary web requests."],
+                ["API gateway", "The bank's checkpoint in front of services: it receives calls and checks who is calling."],
+                ["Identity provider", "The bank's sign-in service that says who a customer or staff member is."],
+                ["Container, Docker", "A packaged program with everything it needs, so it runs the same on any server. Docker is the tool that runs them."],
+                ["PostgreSQL, pgvector", "PostgreSQL is the database. pgvector is an add-on that lets it find text by meaning."],
+                ["Embedding", "A list of numbers that captures the meaning of a text, so texts with similar meaning can be found."],
+                ["Retrieval depth (K)", "How many of the closest rules are fetched for each question. Today 2; 4 is proposed (D-44)."],
+                ["Match threshold (0.70)", "The minimum match score between a question and an approved rule. Below it the help desk does not answer."],
+                ["LoRA", "A light-weight way of tuning an AI model on your own documents without retraining all of it."],
+                ["Ollama, vLLM", "Programs that run the AI model on a server. Ollama is used today; vLLM is the production choice (designed)."],
+                ["GPU", "A graphics processor; the kind of chip that runs AI models quickly."],
+                ["Guard models (Prompt Guard, Llama Guard)", "Safety models that screen what customers ask and what the help desk answers."],
+                ["Masking", "Hiding personal details (such as a name or number) before something is stored."],
+                ["Kubernetes", "Software that runs many containers and restarts them if they fail."],
+                ["Secrets store", "A locked vault for passwords and keys, so they are not kept in code or settings."],
+                ["Infrastructure as code", "Describing servers and settings in files, so the same setup can be rebuilt in any environment."],
+                ["MCP", "Model Context Protocol: a standard way for AI assistants to call a service's tools. The bank's own assistants could use the help desk this way (planned)."],
+                ["Agent", "An AI program that completes a task by calling tools, with people approving the results."],
+                ["Audit log", "The permanent record of each request, kept so it can be reviewed."]],
+               [0.30, 0.70], bold_first_col=True)]
+
     path = ROOT / "docs" / "Application-and-Technology-Architecture.pdf"
-    Doc(path, "Application and Technology Architecture", "1.0").build(s_)
+    Doc(path, "Application and Technology Architecture", "1.1").build(s_)
     print("wrote", path)
 
 
