@@ -1,0 +1,116 @@
+# Views of the ArchiMate model. Every view is a selection from model.yaml: nothing is drawn that is not in the model.
+# ids: element ids, glob patterns allowed (m-drv-*).  Relationships are drawn between selected elements only.
+# kind: graph (default) | migration (special layout built from plateaus, deliverables and work packages)
+# hide_rels: relationship types left out of this view to keep it readable.
+# groups: boxes drawn around elements (name + ids).  by_layer: true draws one box per ArchiMate layer.
+# audience: who the view is for (executive / business / engineering).
+
+views:
+  - id: v1-motivation
+    title: "Why we are building it: what drives us, what we want, how we will know, and how we behave"
+    audience: executive
+    kind: motivation
+
+  - id: v2-capability-map
+    title: "What the bank gets: six capabilities, what realises each, and the goals they serve"
+    audience: executive
+    kind: capmap
+
+  - id: v3a-process-answer
+    title: "How a customer question is answered: people, process and services"
+    audience: business
+    rankdir: LR
+    ids: ["b-act-cardholder", "b-role-customer", "b-role-agent", "b-act-ccops", "b-ev-ask", "b-pr-answer", "b-pr-handover", "b-sv-answer", "b-sv-handover",
+          "b-ob-answer", "b-ob-handcase", "b-ob-rule", "b-ob-audit", "a-s-answer", "a-s-retrieve", "a-s-verify", "a-s-handover"]
+    groups:
+      - {name: "People", ids: ["b-act-cardholder", "b-role-customer", "b-role-agent", "b-act-ccops"]}
+      - {name: "Process", ids: ["b-ev-ask", "b-pr-answer", "b-pr-handover"]}
+      - {name: "Services", ids: ["b-sv-answer", "b-sv-handover", "a-s-answer", "a-s-retrieve", "a-s-verify", "a-s-handover"]}
+      - {name: "Information", ids: ["b-ob-answer", "b-ob-handcase", "b-ob-rule", "b-ob-audit"]}
+
+  - id: v3b-process-knowledge
+    title: "How card terms stay current: from the bank's change to a published answer, and who assures it"
+    audience: business
+    rankdir: LR
+    ids: ["b-ev-change", "b-pr-submit", "b-pr-check", "b-pr-approve", "b-pr-publish", "b-pr-quarantine", "b-pr-evidence", "b-pr-report", "b-pr-assure", "b-pr-golive",
+          "b-act-prod", "b-act-compl", "b-act-modelrisk", "b-act-dpo", "b-act-itsec", "b-act-aiprod", "b-act-rai", "b-act-ops", "b-act-integ", "b-act-eng",
+          "b-role-approver", "b-role-validator", "b-col-board", "b-sv-validation", "b-sv-evidence", "b-ob-submission", "b-ob-rulebook"]
+    groups:
+      - {name: "The bank", ids: ["b-ev-change", "b-pr-submit", "b-act-prod", "b-role-approver", "b-pr-approve", "b-pr-evidence", "b-act-integ"]}
+      - {name: "Help desk: knowledge flow", ids: ["b-pr-check", "b-pr-publish", "b-pr-quarantine", "b-sv-validation", "b-sv-evidence", "b-ob-submission", "b-ob-rulebook"]}
+      - {name: "Help desk: assurance and go-live", ids: ["b-pr-assure", "b-pr-golive", "b-pr-report", "b-col-board", "b-role-validator", "b-act-compl", "b-act-modelrisk", "b-act-dpo", "b-act-itsec", "b-act-aiprod", "b-act-rai", "b-act-ops", "b-act-eng"]}
+
+  - id: v4a-app-answering
+    title: "Application cooperation 1 of 3: answering a question (the serving path)"
+    audience: engineering
+    rankdir: TB
+    ids: ["a-x-apps", "a-x-desktop", "a-x-gw", "a-x-idp", "a-x-ccs", "a-x-monitor", "a-c-api", "a-i-rest", "a-c-mask", "a-c-gate", "a-c-retrieve", "a-c-gen", "a-c-contract",
+          "a-c-meaning", "a-c-guard", "a-c-audit", "a-c-kpi", "a-c-embed", "a-d-rulebook", "a-d-audit", "a-d-kpi"]
+    hide_rels: [Realization, Assignment]
+    prune: true
+
+  - id: v4b-app-knowledge
+    title: "Application cooperation 2 of 3: keeping knowledge current (the governed pipeline)"
+    audience: engineering
+    rankdir: TB
+    ids: ["a-x-keyfacts", "a-x-catalogue", "a-i-intake", "a-i-govread", "a-i-approver", "a-c-intake", "a-c-sensor", "a-c-setlevel", "a-c-approver", "a-c-publish", 
+          "a-c-catalogue", "a-c-governread", "a-c-embed", "a-c-boagents", "a-c-agentrt", "a-d-source", "a-d-cand", "a-d-approved", "a-d-product", "a-d-submission", "a-d-valrep", "a-d-rulebook"]
+    hide_rels: [Realization, Assignment, Composition]
+    prune: true
+    groups:
+      - {name: "Knowledge pipeline (contains these parts)", ids: ["a-c-intake", "a-c-sensor", "a-c-setlevel", "a-c-approver", "a-c-publish", "a-i-intake", "a-i-approver"]}
+
+  - id: v4c-app-agents
+    title: "Application cooperation 3 of 3: the agent platform and what comes after go-live"
+    audience: engineering
+    rankdir: LR
+    ids: ["a-x-bankai", "a-x-gw", "a-c-api", "a-i-mcp", "a-i-evidence", "a-c-agentrt", "a-c-boagents", "a-c-answeragent", "a-c-router", "a-c-triage", "a-c-mcp", "a-c-evidence", "a-c-calc",
+          "a-c-persona", "a-c-memory", "a-c-voice", "a-c-spend", "a-c-approver", "a-d-conv"]
+    hide_rels: [Realization, Assignment]
+
+  - id: v5-data-ai
+    title: "Data and AI: the facts, the models that touch them, the checks around the models, and what they run on"
+    audience: engineering
+    rankdir: LR
+    prune: true
+    ids: ["a-d-rulebook", "a-d-audit", "a-d-kpi", "b-ob-rulebook", "b-ob-rule", "b-ob-audit", "b-ob-kpi",
+          "a-c-embed", "a-c-retrieve", "a-c-gate", "a-c-gen", "a-c-contract", "a-c-guard", "a-c-meaning", "a-c-audit", "a-c-kpi", "a-c-train", "a-c-exam",
+          "s-res-model", "t-art-model", "t-art-embed", "t-ss-ollama", "t-ss-vllm", "t-ss-pg", "t-ts-infer", "t-ts-vector", "t-n-model", "t-n-db"]
+    groups:
+      - {name: "Facts and records", ids: ["a-d-rulebook", "a-d-audit", "a-d-kpi", "b-ob-rulebook", "b-ob-rule", "b-ob-audit", "b-ob-kpi"]}
+      - {name: "AI and the checks around it", ids: ["a-c-embed", "a-c-retrieve", "a-c-gate", "a-c-gen", "a-c-contract", "a-c-guard", "a-c-meaning", "a-c-audit", "a-c-kpi"]}
+      - {name: "Model building and testing", ids: ["a-c-train", "a-c-exam", "s-res-model", "t-art-model", "t-art-embed"]}
+      - {name: "Runtime", ids: ["t-ss-ollama", "t-ss-vllm", "t-ss-pg", "t-ts-infer", "t-ts-vector", "t-n-model", "t-n-db"]}
+
+  - id: v6-layered-impact
+    title: "Layered view: from goal to server, and what a change at any layer touches"
+    audience: executive
+    rankdir: BT
+    by_layer: true
+    ids: ["m-g-correct", "m-g-contacts", "m-g-current", "s-cap-answer", "s-cap-govern", "b-pr-answer", "b-pr-handover", "b-pr-publish", "b-sv-answer", "b-sv-handover",
+          "a-s-answer", "a-s-retrieve", "a-s-verify", "a-s-handover", "a-s-publish", "a-c-api", "a-c-gate", "a-c-retrieve", "a-c-gen", "a-c-contract", "a-c-publish", "a-c-embed",
+          "a-d-rulebook", "t-ts-infer", "t-ts-vector", "t-n-db", "t-n-model", "t-ss-pg", "t-ss-ollama"]
+    hide_rels: [Flow, Association]
+
+  - id: v7-integration
+    title: "Integration landscape: the bank's systems and every point where the help desk touches them"
+    audience: engineering
+    rankdir: LR
+    ids: ["a-x-*", "a-i-*", "a-c-api", "a-c-intake", "a-c-governread", "a-c-audit", "a-c-mcp", "a-c-answeragent"]
+    hide_rels: [Realization, Assignment]
+    prune: true
+    groups:
+      - {name: "The bank (outside the platform)", ids: ["a-x-*"]}
+      - {name: "Help desk interfaces", ids: ["a-i-*", "a-c-api", "a-c-intake", "a-c-governread", "a-c-audit", "a-c-mcp", "a-c-answeragent"]}
+
+  - id: v8-migration
+    title: "Rollout: from the prototype to go-live and beyond, with the work that gets us there"
+    audience: executive
+    kind: migration
+
+  - id: v9-information
+    title: "Information model: the business information the help desk holds and how it connects"
+    audience: business
+    rankdir: LR
+    ids: ["b-ob-*", "b-ct-*", "b-rp-pdf", "a-d-rulebook", "a-d-submission", "a-d-valrep", "a-d-audit", "a-d-kpi", "a-d-approved", "a-d-product", "a-d-cand"]
+    hide_rels: [Access]

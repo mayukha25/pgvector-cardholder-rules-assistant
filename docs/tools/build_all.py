@@ -31,9 +31,9 @@ ROOT = plan_mod.ROOT
 W = A4[0] - 36 * mm
 TODAY = date.today().strftime("%d %B %Y")
 DOCS = {
-    "A": dict(name="Architecture", title="Solution Architecture", version="1.4", file="Solution-Architecture.pdf"),
+    "A": dict(name="Architecture", title="Solution Architecture", version="1.5", file="Solution-Architecture.pdf"),
     "R": dict(name="Decision records", title="Architecture Decision Records", version="1.4", file="Architecture-Decision-Records.pdf"),
-    "P": dict(name="Plan", title="Production Readiness and Go-Live Plan", version="4.4", file="Production-Readiness-Plan.pdf"),
+    "P": dict(name="Plan", title="Production Readiness and Go-Live Plan", version="4.5", file="Production-Readiness-Plan.pdf"),
     "O": dict(name="Overview", title="Product Overview", version="2.4", file="CreditHelpdeskApplication-Explained.pdf"),
     "G": dict(name="Engineering guide", title="Engineering Implementation Guide", file="Engineering-Implementation-Guide.pdf"),
 }
@@ -508,7 +508,7 @@ def main():
                  "strategy, the building blocks, how it runs and where it is deployed, the concepts that cut across it, the "
                  "decisions, the quality requirements and the risks. The help desk is the first domain pack on the programme's "
                  "Agentic AI Platform.",
-                 "12 Dec 2026: adds Figures 1 to 12 (diagrams) in place of four hand-drawn figures; adds the code basis and status labels; intake is contract data only (PDF path retired, D-37); knowledge pipeline and stage names aligned; statuses corrected. First issue moved here from the readiness plan v3.22 (sections 2.1 to 2.3, 4, 5, 6, 7.2 to 7.11, 9.3, 10.4, 14 and "
+                 "13 Dec 2026: corrects the platform release 1 wording (back-office agents, needed for go-live, after the staff-assist pilot). 12 Dec 2026: adds Figures 1 to 12 (diagrams) in place of four hand-drawn figures; adds the code basis and status labels; intake is contract data only (PDF path retired, D-37); knowledge pipeline and stage names aligned; statuses corrected. First issue moved here from the readiness plan v3.22 (sections 2.1 to 2.3, 4, 5, 6, 7.2 to 7.11, 9.3, 10.4, 14 and "
                  "the glossary) and the application explainer v1.19 (section 6.1 to 6.3); later edits are listed above",
                  "arc42 (twelve sections), with stakeholders and concerns as in ISO/IEC/IEEE 42010; TOGAF used for method and governance",
                  contents(ARCH)) + assemble("A", ARCH)
@@ -516,7 +516,7 @@ def main():
                  "What it takes to launch the help desk with a first bank: the readiness verdict, the current state, every open "
                  "issue by severity, the releases and roadmap, acceptance criteria, governance, the operating model and the risks.",
                  "restructured. The architecture moved to the Solution Architecture and the decisions to the Architecture Decision "
-                 "Records. 12 Dec 2026: adds Figure 13 (go-live gates); names release 1 as the staff-assist pilot (D-26) in the release table; adds the code basis and status labels; intake reworded as contract data only (D-37); real-data results shown beside generated results; status tags corrected. Earlier history: v3.22 in git",
+                 "Records. 13 Dec 2026: corrects the release table, restoring platform release 1 as the back-office agents needed for go-live, after the staff-assist pilot (D-26), which runs without them. 12 Dec 2026: adds Figure 13 (go-live gates); adds the code basis and status labels; intake reworded as contract data only (D-37); real-data results shown beside generated results; status tags corrected. Earlier history: v3.22 in git",
                  "Go-live plan: verdict, register, roadmap, acceptance, governance, operations, risks",
                  contents(PLAN_NEW)) + assemble("P", PLAN_NEW)
     over = front("O", "Product overview: the application explained",
