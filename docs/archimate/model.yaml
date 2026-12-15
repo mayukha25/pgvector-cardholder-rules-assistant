@@ -7,7 +7,7 @@
 model:
   name: "Credit Card Help Desk"
   archimate: "3.2"
-  version: "0.2-frozen"
+  version: "0.3-frozen"
 
 elements:
   # --- Motivation: stakeholders (overview section 4)
@@ -351,6 +351,39 @@ elements:
   - {id: i-d-govern, type: Deliverable, name: "Governance approval: model card, validation, privacy impact assessment", src: "WP12"}
   - {id: i-d-launch, type: Deliverable, name: "Controlled launch: shadow, then canary 5%, 25%, 100%", src: "WP13"}
   - {id: i-d-answer, type: Deliverable, name: "Answer agent, session memory and MCP server", src: "WP14"}
+
+  # --- v0.3 (15 Dec 2026): frozen design stage 1 (resilience) and stage 2 (struggle signals and handover).
+  # phase = the release in which the item first appears: Pilot (staff-assist pilot) or Go-live (customer go-live). Not in the plan's task counts yet.
+  - {id: m-drv-outage, type: Driver, name: "Cloud provider outages halt businesses that depend on one provider", src: "Design stage 1 (frozen 15 Dec 2026); example: Azure outage of 14 Dec 2026 cancelled 287 IndiGo flights (press reports)"}
+  - {id: m-drv-fatigue, type: Driver, name: "Customers tire of chatbots that cannot understand them or reach a person", src: "Design stage 2 (frozen 15 Dec 2026)"}
+  - {id: m-p-critical, type: Principle, name: "The help desk is never in the critical path of the bank's operations", src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: m-p-degrade, type: Principle, name: "Failures degrade service one step at a time and never silently", src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: m-p-domains, type: Principle, name: "A standby lives in a failure domain independent of the primary's provider", src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: m-p-exit, type: Principle, name: "A person is always one tap away, and nobody repeats themselves", src: "Design stage 2 (frozen 15 Dec 2026)"}
+  - {id: m-p-count, type: Principle, name: "Struggle is detected by counting behaviour, never by guessing feelings", src: "Design stage 2 (frozen 15 Dec 2026)"}
+  - {id: m-o-exit, type: Outcome, name: "Turns to reach a person when one is needed, reported next to deflection", src: "Design stage 2 (frozen 15 Dec 2026)"}
+  - {id: m-o-restore, type: Outcome, name: "Time to drop a level automatically and to bring the standby up: set by the bank (we propose 2 minutes and 1 hour)", src: "Design stage 1 (frozen 15 Dec 2026)", confirm: bank}
+  - {id: a-c-degrade, type: ApplicationComponent, name: "Degradation controller: health checks and level switching", status: Designed, phase: Pilot, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: a-c-clause, type: ApplicationComponent, name: "Clause mode: approved text only, with source and date", status: Designed, phase: Pilot, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: a-c-pocket, type: ApplicationComponent, name: "Pocket rulebook mode: top questions from a signed snapshot", status: Designed, phase: Go-live, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: a-c-switch, type: ApplicationComponent, name: "People-only switch", status: Designed, phase: Pilot, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: a-c-safecard, type: ApplicationComponent, name: "Safe card: phone number and callback, shown by the bank's own channel", status: Designed, phase: Pilot, src: "Design stage 1 (frozen 15 Dec 2026)", confirm: bank}
+  - {id: a-c-adapters, type: ApplicationComponent, name: "Cloud adapters: object storage, secrets, events, sign-in, model host", status: Designed, phase: Go-live, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: a-c-friction, type: ApplicationComponent, name: "Struggle-signal counter (records only in the pilot)", status: Designed, phase: Pilot, src: "Design stage 2 (frozen 15 Dec 2026)"}
+  - {id: a-c-note, type: ApplicationComponent, name: "Handover note builder", status: Designed, phase: Go-live, src: "Design stage 2 (frozen 15 Dec 2026)"}
+  - {id: a-c-quick, type: ApplicationComponent, name: "Tap-to-ask questions and one-line repeat-back", status: Designed, phase: Go-live, src: "Design stage 2 (frozen 15 Dec 2026)"}
+  - {id: a-s-degrade, type: ApplicationService, name: "Keep answering in a reduced mode, or hand everyone to people", status: Designed, phase: Pilot, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: a-d-pocket, type: DataObject, name: "Pocket rulebook: signed, expiring snapshot of the top questions", status: Designed, phase: Go-live, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: a-d-handnote, type: DataObject, name: "Handover note: question, what was tried, rule quoted, reason", status: Designed, phase: Go-live, src: "Design stage 2 (frozen 15 Dec 2026)"}
+  - {id: b-pr-switch, type: BusinessProcess, name: "Switch to people-only service", src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: b-pr-gameday, type: BusinessProcess, name: "Rehearse recovery every quarter (game day)", src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: b-pr-learn, type: BusinessProcess, name: "Review handover reasons weekly and close content gaps", src: "Design stage 2 (frozen 15 Dec 2026)"}
+  - {id: t-n-standby, type: Node, name: "Cold standby site, independent of the primary's provider", status: Designed, phase: Go-live, src: "Design stage 1 (frozen 15 Dec 2026); D-01 open", confirm: bank}
+  - {id: t-ss-mon, type: SystemSoftware, name: "Monitoring hosted outside the primary domain", status: Designed, phase: Go-live, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: t-ts-dns, type: TechnologyService, name: "Secondary DNS provider", status: Designed, phase: Go-live, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: t-ts-stdmodel, type: TechnologyService, name: "Model serving through one standard interface", status: Designed, phase: Go-live, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: t-art-copies, type: Artifact, name: "Copies of images, model files and the knowledge bundle in both domains", status: Designed, phase: Go-live, src: "Design stage 1 (frozen 15 Dec 2026)"}
+  - {id: t-art-portcheck, type: Artifact, name: "Build check: no cloud-provider code in the application", status: Designed, phase: Go-live, src: "Design stage 1 (frozen 15 Dec 2026)"}
 
 relationships:
   # --- Stakeholders and drivers
@@ -879,3 +912,77 @@ relationships:
   - [Realization, t-ts-infer, s-cap-operate]
   - [Realization, t-ts-vector, s-cap-operate]
   - [Realization, b-pr-report, s-cap-operate]
+
+  # --- v0.3 (15 Dec 2026): design stages 1 and 2
+  - [Association, m-sh-infra, m-drv-outage]
+  - [Association, m-sh-ops, m-drv-outage]
+  - [Association, m-sh-itsec, m-drv-outage]
+  - [Association, m-sh-sponsor, m-drv-outage]
+  - [Association, m-sh-ccops, m-drv-fatigue]
+  - [Association, m-sh-cardholder, m-drv-fatigue]
+  - [Association, m-sh-aiprod, m-drv-fatigue]
+  - [Influence, m-drv-outage, m-g-strand]
+  - [Influence, m-drv-fatigue, m-g-strand]
+  - [Influence, m-p-critical, m-g-strand]
+  - [Influence, m-p-degrade, m-g-strand]
+  - [Influence, m-p-domains, m-g-strand]
+  - [Influence, m-p-exit, m-g-strand]
+  - [Influence, m-p-count, m-g-strand]
+  - [Realization, m-o-exit, m-g-strand]
+  - [Realization, m-o-restore, m-g-strand]
+  - [Realization, a-c-degrade, a-s-degrade]
+  - [Realization, a-c-clause, a-s-degrade]
+  - [Realization, a-c-pocket, a-s-degrade]
+  - [Realization, a-c-switch, a-s-degrade]
+  - [Serving, a-s-degrade, a-s-answer]
+  - [Flow, a-c-api, a-c-degrade]
+  - [Flow, a-c-degrade, a-c-clause]
+  - [Flow, a-c-degrade, a-c-pocket]
+  - [Flow, a-c-degrade, a-c-audit]
+  - [Flow, a-c-switch, a-c-api]
+  - [Access, a-c-clause, a-d-rulebook]
+  - [Access, a-c-pocket, a-d-pocket]
+  - [Serving, a-c-safecard, a-x-apps]
+  - [Serving, a-c-adapters, a-c-api]
+  - [Serving, t-ss-secrets, a-c-adapters]
+  - [Association, t-art-portcheck, a-c-adapters]
+  - [Flow, a-c-api, a-c-friction]
+  - [Access, a-c-friction, a-d-audit]
+  - [Flow, a-c-friction, a-c-note]
+  - [Access, a-c-note, a-d-handnote]
+  - [Flow, a-c-note, a-x-ccs]
+  - [Realization, a-c-note, a-s-handover]
+  - [Realization, a-c-friction, a-s-handover]
+  - [Realization, a-c-quick, a-s-answer]
+  - [Realization, a-d-pocket, b-ob-rulebook]
+  - [Realization, a-d-handnote, b-ob-handcase]
+  - [Assignment, b-act-ops, b-pr-switch]
+  - [Assignment, b-act-ops, b-pr-gameday]
+  - [Assignment, b-act-eng, b-pr-gameday]
+  - [Assignment, b-act-ccops, b-pr-learn]
+  - [Assignment, b-act-aiprod, b-pr-learn]
+  - [Triggering, b-pr-handover, b-pr-learn]
+  - [Access, b-pr-learn, b-ob-handcase]
+  - [Serving, a-s-degrade, b-pr-switch]
+  - [Serving, a-s-degrade, b-pr-gameday]
+  - [Serving, a-s-audit, b-pr-learn]
+  - [Realization, b-pr-switch, s-cap-operate]
+  - [Realization, b-pr-gameday, s-cap-operate]
+  - [Realization, b-pr-learn, s-cap-assure]
+  - [Realization, a-s-degrade, s-cap-operate]
+  - [Realization, t-n-standby, t-ts-host]
+  - [Flow, t-n-db, t-n-standby]
+  - [Assignment, t-n-standby, t-art-copies]
+  - [Serving, t-ts-dns, a-c-api]
+  - [Serving, t-ss-mon, a-c-degrade]
+  - [Serving, t-ss-mon, b-act-ops]
+  - [Realization, t-ss-ollama, t-ts-stdmodel]
+  - [Realization, t-ss-vllm, t-ts-stdmodel]
+  - [Serving, t-ts-stdmodel, a-c-gen]
+  - [Realization, a-s-degrade, r-nfr-09]
+  - [Realization, t-n-standby, r-nfr-09]
+  - [Realization, a-c-switch, r-nfr-05]
+  - [Realization, a-c-note, r-fr-11]
+  - [Realization, a-c-friction, r-nfr-05]
+  - [Serving, a-c-quick, b-role-customer]
+  - [Serving, a-c-note, b-role-agent]
