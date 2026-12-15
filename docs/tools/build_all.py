@@ -32,8 +32,8 @@ W = A4[0] - 36 * mm
 TODAY = date.today().strftime("%d %B %Y")
 DOCS = {
     "A": dict(name="Architecture", title="Solution Architecture", version="1.5", file="Solution-Architecture.pdf"),
-    "R": dict(name="Decision records", title="Architecture Decision Records", version="1.4", file="Architecture-Decision-Records.pdf"),
-    "P": dict(name="Plan", title="Production Readiness and Go-Live Plan", version="4.5", file="Production-Readiness-Plan.pdf"),
+    "R": dict(name="Decision records", title="Architecture Decision Records", version="1.5", file="Architecture-Decision-Records.pdf"),
+    "P": dict(name="Plan", title="Production Readiness and Go-Live Plan", version="4.6", file="Production-Readiness-Plan.pdf"),
     "O": dict(name="Overview", title="Product Overview", version="2.4", file="CreditHelpdeskApplication-Explained.pdf"),
     "G": dict(name="Engineering guide", title="Engineering Implementation Guide", file="Engineering-Implementation-Guide.pdf"),
 }
@@ -453,7 +453,7 @@ def decision_records():
     st = front("R", "Architecture decision records",
                "One record per decision for the help desk and its platform: what was decided or is still open, the options, "
                "the reasoning where it was recorded, when to revisit it and the engineering tasks that carry it out.",
-               "12 Dec 2026: adds Figures 7 and 8 at D-40 and D-39; D-40 tier D marked not used (D-37); adds the code basis and status labels; D-37 to D-46 added from the KFS discussion; D-12 superseded by D-37; D-06 terminology updated (decision unchanged). First issue generated from the decision register and the architecture decisions in the readiness plan v3.22; "
+               "15 Dec 2026: D-14 says the bank's own event bus is consumed through the events adapter and asks whether the bank has one. 12 Dec 2026: adds Figures 7 and 8 at D-40 and D-39; D-40 tier D marked not used (D-37); adds the code basis and status labels; D-37 to D-46 added from the KFS discussion; D-12 superseded by D-37; D-06 terminology updated (decision unchanged). First issue generated from the decision register and the architecture decisions in the readiness plan v3.22; "
                "the IDs are unchanged", "One record per decision: status, options, decision, rationale, revisit trigger, tasks",
                "1 How to read and change a record · 2 Index · 3 Programme decisions (D-) · 4 Architecture decisions (AD-)")
     st += [P("1. How to read and change a record", "h1")] + bullets([
@@ -516,7 +516,7 @@ def main():
                  "What it takes to launch the help desk with a first bank: the readiness verdict, the current state, every open "
                  "issue by severity, the releases and roadmap, acceptance criteria, governance, the operating model and the risks.",
                  "restructured. The architecture moved to the Solution Architecture and the decisions to the Architecture Decision "
-                 "Records. 13 Dec 2026: corrects the release table, restoring platform release 1 as the back-office agents needed for go-live, after the staff-assist pilot (D-26), which runs without them. 12 Dec 2026: adds Figure 13 (go-live gates); adds the code basis and status labels; intake reworded as contract data only (D-37); real-data results shown beside generated results; status tags corrected. Earlier history: v3.22 in git",
+                 "Records. 15 Dec 2026: adds risks M-49 (outages) and M-50 (reaching a person) for design stages 1 and 2. 13 Dec 2026: corrects the release table, restoring platform release 1 as the back-office agents needed for go-live, after the staff-assist pilot (D-26), which runs without them. 12 Dec 2026: adds Figure 13 (go-live gates); adds the code basis and status labels; intake reworded as contract data only (D-37); real-data results shown beside generated results; status tags corrected. Earlier history: v3.22 in git",
                  "Go-live plan: verdict, register, roadmap, acceptance, governance, operations, risks",
                  contents(PLAN_NEW)) + assemble("P", PLAN_NEW)
     over = front("O", "Product overview: the application explained",

@@ -285,8 +285,8 @@ LADDER = [["L0 Normal", "Nothing is wrong", "AI wording with checked figures", "
           ["L2 Search or database lost", "Search or database check fails", "The top questions (fees, limits, lost-card steps) from the signed pocket rulebook; everything else goes to a person", "Automatic"],
           ["L3 Help desk unreachable", "No response from the help desk", "A safe card in the bank's own app or site: phone number and callback request", "The bank's channel, on timeout"],
           ["L4 Bank channel or sign-in down", "Outside our control", "Nothing from us; contact-centre staff keep working without the help desk", "Not ours to switch"]]
-NOT_IN_PLAN = ("<b>Plan not yet revised.</b> These items are added to the model and the documents. The task-level plan (152 tasks, 57 in the pilot) and its work-package counts have not been "
-               "revised for them; that happens at the next plan revision.")
+NOT_IN_PLAN = ("<b>In the plan.</b> These items are carried by tasks T11.13 to T11.20 (resilience, risk M-49) and T10.5 to T10.9 "
+               "(struggle signals and handover, risk M-50) in the Engineering Implementation Guide v1.17. With them the plan has 165 tasks, 63 in the pilot.")
 
 
 def stage_table(tag):
@@ -313,7 +313,7 @@ def doc_a():
                  "and how it rolls out. Written so that executives and business leads can follow the whole picture and see where each of their "
                  "concerns is met; the Application and Technology Architecture takes the same model down to components and servers. Every picture "
                  "is one view of a single ArchiMate model, an industry standard for drawing how a business and its technology fit together.",
-                 control_rows("1.2", "design stages 1 and 2 added (resilience; struggle signals and handover), from model v0.3", "Application and Technology Architecture (same model, engineering view) · Product Overview · Solution Architecture · "
+                 control_rows("1.3", "design stages 1 and 2 linked to the revised plan (tasks and risks M-49, M-50); content otherwise as 1.2", "Application and Technology Architecture (same model, engineering view) · Product Overview · Solution Architecture · "
                               "Architecture Decision Records · Production Readiness and Go-Live Plan · Engineering Implementation Guide"),
                  "At a glance · 1 How to read this document · 2 Why we are building it · 3 What the bank gets · 4 How the work flows · 5 The information the help desk holds · "
                  "6 Rollout · 7 From goal to server: what a change touches · 8 What the bank needs to confirm · Appendix A Requirements and what realises them · Appendix B Glossary")
@@ -603,7 +603,7 @@ def doc_a():
                 [0.28, 0.72], bold_first_col=True)]
 
     path = ROOT / "docs" / "Business-and-Information-Architecture.pdf"
-    Doc(path, "Business and Information Architecture", "1.2").build(st_)
+    Doc(path, "Business and Information Architecture", "1.3").build(st_)
     print("wrote", path)
 
 
@@ -616,7 +616,7 @@ def doc_b():
                 "The software components, data and AI, integration points, and servers of the help desk, and how far each has got. This is the engineering view of the same ArchiMate model "
                 "that the Business and Information Architecture draws on. It states plainly what is built, what is partly built, what is only designed, and what is planned, so that "
                 "nobody mistakes a design for working software.",
-                control_rows("1.2", "design stages 1 and 2 added (resilience; struggle signals and handover), from model v0.3", "Business and Information Architecture (same model, business view) · Solution Architecture · Architecture Decision Records · "
+                control_rows("1.3", "design stages 1 and 2 linked to the revised plan (tasks and risks M-49, M-50); content otherwise as 1.2", "Business and Information Architecture (same model, business view) · Solution Architecture · Architecture Decision Records · "
                              "Engineering Implementation Guide · Production Readiness and Go-Live Plan"),
                 "At a glance · 1 How to read this document · 2 Where the software stands · 3 Answering a question · 4 Keeping knowledge current · 5 The agent platform and what comes later · "
                 "6 Data and AI · 7 Integration landscape · 8 Technology and deployment · 9 Layered view · 10 Requirements for engineering · Appendix A Status of every system element · Appendix B Glossary of technical terms")
@@ -819,7 +819,7 @@ def doc_b():
                [0.30, 0.70], bold_first_col=True)]
 
     path = ROOT / "docs" / "Application-and-Technology-Architecture.pdf"
-    Doc(path, "Application and Technology Architecture", "1.2").build(s_)
+    Doc(path, "Application and Technology Architecture", "1.3").build(s_)
     print("wrote", path)
 
 

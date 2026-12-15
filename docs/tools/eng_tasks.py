@@ -69,8 +69,8 @@ WORK_PACKAGES = [
              "Provide the data-flow diagram, data inventory, retention table and masking evidence for the DPIA under the DPDP Act, written with the DPO.",
              "docs/", "T1.6", "DPIA submitted for P5 approval", "B-04"),
             ("T1.10", "Connection pooler",
-             "Put PgBouncer (transaction mode) in front of PostgreSQL; size DB_POOL_MAX per service copy against the pooler's limits; check that prepared statements and session settings (statement_timeout of the mcp_assistant role) still apply.",
-             "docker-compose.yml, orchestrator/app.py", "T1.1", "200 concurrent clients served over a small, fixed number of server connections", "M-22"),
+             "Put PgBouncer (transaction mode) in front of PostgreSQL; size DB_POOL_MAX per service copy against the pooler's limits; check that prepared statements and session settings (statement_timeout of the mcp_assistant role) still apply. Workers that listen for events (the embedding worker and the agent workers) keep direct database connections, because LISTEN/NOTIFY needs a session; only the chat path goes through the pooler.",
+             "docker-compose.yml, orchestrator/app.py", "T1.1", "200 concurrent clients served over a small, fixed number of server connections; the embedding worker still wakes on NOTIFY", "M-22"),
             ("T1.11", "Partition the audit log",
              "Convert api.chat_audit_log to monthly declarative partitions by created_at with automatic creation; migrate existing rows; keep api.kpi_daily working.",
              "new migration; sql/08_answer_contract.sql", "T0.6", "Queries prune partitions; kpi_daily results unchanged", "M-22"),
@@ -419,6 +419,21 @@ WORK_PACKAGES = [
             ("T10.4", "Contact-centre handover",
              "Define the handover interface and build the first adapter: reason code, masked question, matched rules, run id; return a case reference shown to the customer; retries with backoff; a fallback contact text if the case system is down.",
              "new: orchestrator/handover.py, adapters/", "T10.3, T1.6", "An escalation creates a case in a test system; an outage shows the fallback and queues the case", "M-33"),
+            ("T10.5", "Talk-to-a-person button and instant-handover topics",
+             "A 'Talk to a person' control visible from the first message. Lost or stolen card, fraud, disputes, complaints and any request to do something go straight to a person with no further question (design stage 2).",
+             "channel, orchestrator/answer_contract.py", "T10.3", "The control is visible from message 1 in a channel test; each instant-handover topic reaches a person without a further question", "M-50"),
+            ("T10.6", "Struggle-signal counter",
+             "Count simple signals per session: two misses in a row, the same question reworded, the words 'agent' or 'complaint', a long chat with no answer. Any one signal offers a person. In the staff-assist pilot it only records, so the thresholds can be tuned (design stage 2).",
+             "orchestrator/, api.chat_audit_log", "T8.10", "Signals recorded for each session and visible in the evidence view; thresholds tuned on pilot data before customers use it", "M-50"),
+            ("T10.7", "Understand faster",
+             "Use the verified card context; offer tap-to-ask questions; repeat the question back in one line; ask at most one clarifying question and never the same thing twice.",
+             "orchestrator/, channel", "T1.4, T10.3", "Each answer carries the repeat-back; tests show no repeated clarifying question", "M-50"),
+            ("T10.8", "Handover note and wait handling",
+             "Extend the contact-centre handover with a short note: what was asked, what was tried, the rule quoted, the reason. If no agent is free show the wait or book a callback; never loop the customer.",
+             "orchestrator/handover.py", "T10.4, T10.6, T1.6", "The agent's case holds the note; with no agent free the customer sees the wait or books a callback", "M-50"),
+            ("T10.9", "Weekly handover review and the new metric",
+             "Review the reasons for handovers each week to close content gaps; report 'turns to reach a person when one is needed' next to the 70% deflection target so the help desk is not rewarded for keeping people in the chat.",
+             "monitoring, docs/", "T10.6, T11.1", "A weekly list of reasons is reviewed and the metric is on the dashboard", "M-50"),
         ]),
     # ------------------------------------------------------------------------------------------------------ WP11
     dict(
@@ -461,6 +476,30 @@ WORK_PACKAGES = [
             ("T11.10", "Managed sovereign environment",
              "Infrastructure-as-code for an isolated environment per bank in an Indian region; start with a demonstration environment on public documents and synthetic data; choose the provider after checking residency, empanelment and GPU availability at source.",
              "new: deploy/iac/", "T11.9", "Demonstration environment live; no data or model call leaves it (network test)", "M-36"),
+            ("T11.13", "Degradation controller",
+             "Health checks for the model host, search and database, and the help desk's own reachability; drop one level at a time (L0 normal, L1 model host lost, L2 search or database lost, L3 help desk unreachable) automatically in under 2 minutes; every change logged and never silent (design stage 1).",
+             "new: orchestrator/degrade.py", "T8.1, T11.1", "Stopping the model host drops to L1 in under 2 minutes in a drill; every level change is in the audit log", "M-49"),
+            ("T11.14", "Clause mode (L1)",
+             "When the model host is lost, show the exact approved clause with its source and date and a banner; no generated text.",
+             "orchestrator/", "T11.13, T10.1", "With the model host stopped, a question returns the matched clause, source, date and banner and no generated text", "M-49"),
+            ("T11.15", "People-only switch",
+             "A switch, flipped by a named operations role or an error-rate trigger, that sends every question to a person; every use logged.",
+             "orchestrator/, console/", "T11.13, T1.15", "Flipped by the named role and by the trigger in a drill; every use logged", "M-49"),
+            ("T11.16", "Safe card (L3)",
+             "A fixed card with the contact-centre phone number and a callback request, shown by the bank's own channel when the help desk does not respond. The bank decides whether its app or site can host it.",
+             "adapters/ (bank channel)", "T11.13", "The bank's channel shows the card when the help desk times out in a test; the bank has confirmed it can host it", "M-49"),
+            ("T11.17", "Pocket rulebook (L2)",
+             "A signed, expiring snapshot of the top questions (fees, limits, lost-card steps) held with each node, used when search or the database is lost; everything else goes to a person.",
+             "new: orchestrator/pocket.py", "T2.5, T11.13", "With search and database stopped, the top questions are answered from the snapshot; an expired or altered snapshot is refused", "M-49"),
+            ("T11.18", "Independent cold standby",
+             "A cold standby in a place independent of the primary's provider (another region of the same cloud does not count; the bank decides where, D-01): copies of images, model files and the knowledge bundle in both places, a database replica, nothing started until needed.",
+             "infrastructure", "T0.3, T11.9, T1.12", "A rehearsal brings the standby up from the copies alone in under 1 hour with under 5 minutes of audit records lost", "M-49"),
+            ("T11.19", "Portability adapters and build check",
+             "Five adapters (object storage, secrets, events, sign-in, model host), each with two implementations; a build check that fails on cloud-provider code outside the adapters; one standard model-serving interface so Ollama and vLLM swap without code changes.",
+             "new: adapters/; CI", "T11.9", "Each adapter passes the same tests on both implementations; the build check fails on a planted cloud-provider call", "M-49"),
+            ("T11.20", "Hidden-dependency audit and game day",
+             "List and secure what an outage would reveal: DNS (secondary provider), certificates, the image registry, secrets, monitoring outside the primary domain, and the team's own tools (phone and SMS tree). Rehearse quarterly.",
+             "infrastructure, docs/", "T11.3, T11.18", "Audit list signed by Operations; secondary DNS and outside monitoring live; first game-day report", "M-49"),
         ]),
     # ------------------------------------------------------------------------------------------------------ WP12
     dict(
@@ -629,8 +668,8 @@ T4.1 T4.2 T4.3
 T6.5 T6.6 T6.13 T6.14 T6.16
 T8.1 T8.3 T8.4 T8.9 T8.10 T8.11
 T9.1 T9.2 T9.3 T9.7 T9.8 T9.9 T9.10
-T10.1 T10.2
-T11.1 T11.2 T11.9 T11.10 T11.12
+T10.1 T10.2 T10.6 T10.9
+T11.1 T11.2 T11.9 T11.10 T11.12 T11.13 T11.14 T11.15 T11.16
 T12.4 T12.8 T13.4""".split()
 
 # Dependencies of a pilot task that the pilot meets another way.
@@ -648,8 +687,8 @@ PILOT_WAIVED = {
 }
 
 SMALL = set("""T0.1 T0.2 T0.4 T0.5 T0.7 T0.8 T1.1 T1.9 T1.13 T1.14 T1.16 T2.2 T2.7 T3.4 T5.8 T6.3 T7.7 T8.2 T8.3 T8.4 T8.5 T8.6 T8.9
-T9.3 T10.1 T10.3 T11.2 T11.7 T12.1 T12.3 T12.5 T12.6 T12.8 T14.7""".split())
-LARGE = set("""T2.5 T3.3 T5.5 T6.9 T6.10 T6.13 T6.14 T9.1 T9.4 T11.6 T11.9 T13.1 T13.3 T13.4 T14.2 T14.3""".split())
+T9.3 T10.1 T10.3 T10.9 T11.2 T11.7 T11.15 T11.16 T12.1 T12.3 T12.5 T12.6 T12.8 T14.7""".split())
+LARGE = set("""T2.5 T3.3 T5.5 T6.9 T6.10 T6.13 T6.14 T9.1 T9.4 T11.6 T11.9 T11.18 T11.19 T13.1 T13.3 T13.4 T14.2 T14.3""".split())
 
 
 def days(task_id):
