@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <model xmlns="http://www.opengroup.org/xsd/archimate/3.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" identifier="id-model" xsi:schemaLocation="http://www.opengroup.org/xsd/archimate/3.0/ http://www.opengroup.org/xsd/archimate/3.1/archimate3_Diagram.xsd">
-  <name xml:lang="en">Credit Card Help Desk (ArchiMate 3.2, model 0.2-frozen)</name>
+  <name xml:lang="en">Credit Card Help Desk (ArchiMate 3.2, model 0.3-frozen)</name>
   <documentation xml:lang="en">Generated from docs/archimate/model.yaml by export_exchange.py. Status: Built, Partial, Designed, Planned. Items marked 'To confirm' are drafted by us and need the bank's confirmation.</documentation>
   <elements>
     <element identifier="id-m-sh-sponsor" xsi:type="Stakeholder">
@@ -3536,6 +3536,309 @@
         </property>
       </properties>
     </element>
+    <element identifier="id-m-drv-outage" xsi:type="Driver">
+      <name xml:lang="en">Cloud provider outages halt businesses that depend on one provider</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026); example: Azure outage of 14 Dec 2026 cancelled 287 IndiGo flights (press reports)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-m-drv-fatigue" xsi:type="Driver">
+      <name xml:lang="en">Customers tire of chatbots that cannot understand them or reach a person</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 2 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-m-p-critical" xsi:type="Principle">
+      <name xml:lang="en">The help desk is never in the critical path of the bank's operations</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-m-p-degrade" xsi:type="Principle">
+      <name xml:lang="en">Failures degrade service one step at a time and never silently</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-m-p-domains" xsi:type="Principle">
+      <name xml:lang="en">A standby lives in a failure domain independent of the primary's provider</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-m-p-exit" xsi:type="Principle">
+      <name xml:lang="en">A person is always one tap away, and nobody repeats themselves</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 2 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-m-p-count" xsi:type="Principle">
+      <name xml:lang="en">Struggle is detected by counting behaviour, never by guessing feelings</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 2 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-m-o-exit" xsi:type="Outcome">
+      <name xml:lang="en">Turns to reach a person when one is needed, reported next to deflection</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 2 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-m-o-restore" xsi:type="Outcome">
+      <name xml:lang="en">Time to drop a level automatically and to bring the standby up: set by the bank (we propose 2 minutes and 1 hour)</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-confirm">
+          <value xml:lang="en">bank</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-c-degrade" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Degradation controller: health checks and level switching</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-c-clause" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Clause mode: approved text only, with source and date</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-c-pocket" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Pocket rulebook mode: top questions from a signed snapshot</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-c-switch" xsi:type="ApplicationComponent">
+      <name xml:lang="en">People-only switch</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-c-safecard" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Safe card: phone number and callback, shown by the bank's own channel</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-confirm">
+          <value xml:lang="en">bank</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-c-adapters" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Cloud adapters: object storage, secrets, events, sign-in, model host</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-c-friction" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Struggle-signal counter (records only in the pilot)</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 2 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-c-note" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Handover note builder</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 2 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-c-quick" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Tap-to-ask questions and one-line repeat-back</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 2 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-s-degrade" xsi:type="ApplicationService">
+      <name xml:lang="en">Keep answering in a reduced mode, or hand everyone to people</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-d-pocket" xsi:type="DataObject">
+      <name xml:lang="en">Pocket rulebook: signed, expiring snapshot of the top questions</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-a-d-handnote" xsi:type="DataObject">
+      <name xml:lang="en">Handover note: question, what was tried, rule quoted, reason</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 2 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-b-pr-switch" xsi:type="BusinessProcess">
+      <name xml:lang="en">Switch to people-only service</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-b-pr-gameday" xsi:type="BusinessProcess">
+      <name xml:lang="en">Rehearse recovery every quarter (game day)</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-b-pr-learn" xsi:type="BusinessProcess">
+      <name xml:lang="en">Review handover reasons weekly and close content gaps</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 2 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-t-n-standby" xsi:type="Node">
+      <name xml:lang="en">Cold standby site, independent of the primary's provider</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-confirm">
+          <value xml:lang="en">bank</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026); D-01 open</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-t-ss-mon" xsi:type="SystemSoftware">
+      <name xml:lang="en">Monitoring hosted outside the primary domain</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-t-ts-dns" xsi:type="TechnologyService">
+      <name xml:lang="en">Secondary DNS provider</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-t-ts-stdmodel" xsi:type="TechnologyService">
+      <name xml:lang="en">Model serving through one standard interface</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-t-art-copies" xsi:type="Artifact">
+      <name xml:lang="en">Copies of images, model files and the knowledge bundle in both domains</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-t-art-portcheck" xsi:type="Artifact">
+      <name xml:lang="en">Build check: no cloud-provider code in the application</name>
+      <properties>
+        <property propertyDefinitionRef="id-pd-status">
+          <value xml:lang="en">Designed</value>
+        </property>
+        <property propertyDefinitionRef="id-pd-src">
+          <value xml:lang="en">Design stage 1 (frozen 15 Dec 2026)</value>
+        </property>
+      </properties>
+    </element>
   </elements>
   <relationships>
     <relationship identifier="id-rel-1" source="id-m-sh-sponsor" target="id-m-drv-repeat" xsi:type="Association" />
@@ -4073,6 +4376,78 @@
     <relationship identifier="id-rel-509" source="id-t-ts-infer" target="id-s-cap-operate" xsi:type="Realization" />
     <relationship identifier="id-rel-510" source="id-t-ts-vector" target="id-s-cap-operate" xsi:type="Realization" />
     <relationship identifier="id-rel-511" source="id-b-pr-report" target="id-s-cap-operate" xsi:type="Realization" />
+    <relationship identifier="id-rel-512" source="id-m-sh-infra" target="id-m-drv-outage" xsi:type="Association" />
+    <relationship identifier="id-rel-513" source="id-m-sh-ops" target="id-m-drv-outage" xsi:type="Association" />
+    <relationship identifier="id-rel-514" source="id-m-sh-itsec" target="id-m-drv-outage" xsi:type="Association" />
+    <relationship identifier="id-rel-515" source="id-m-sh-sponsor" target="id-m-drv-outage" xsi:type="Association" />
+    <relationship identifier="id-rel-516" source="id-m-sh-ccops" target="id-m-drv-fatigue" xsi:type="Association" />
+    <relationship identifier="id-rel-517" source="id-m-sh-cardholder" target="id-m-drv-fatigue" xsi:type="Association" />
+    <relationship identifier="id-rel-518" source="id-m-sh-aiprod" target="id-m-drv-fatigue" xsi:type="Association" />
+    <relationship identifier="id-rel-519" source="id-m-drv-outage" target="id-m-g-strand" xsi:type="Influence" />
+    <relationship identifier="id-rel-520" source="id-m-drv-fatigue" target="id-m-g-strand" xsi:type="Influence" />
+    <relationship identifier="id-rel-521" source="id-m-p-critical" target="id-m-g-strand" xsi:type="Influence" />
+    <relationship identifier="id-rel-522" source="id-m-p-degrade" target="id-m-g-strand" xsi:type="Influence" />
+    <relationship identifier="id-rel-523" source="id-m-p-domains" target="id-m-g-strand" xsi:type="Influence" />
+    <relationship identifier="id-rel-524" source="id-m-p-exit" target="id-m-g-strand" xsi:type="Influence" />
+    <relationship identifier="id-rel-525" source="id-m-p-count" target="id-m-g-strand" xsi:type="Influence" />
+    <relationship identifier="id-rel-526" source="id-m-o-exit" target="id-m-g-strand" xsi:type="Realization" />
+    <relationship identifier="id-rel-527" source="id-m-o-restore" target="id-m-g-strand" xsi:type="Realization" />
+    <relationship identifier="id-rel-528" source="id-a-c-degrade" target="id-a-s-degrade" xsi:type="Realization" />
+    <relationship identifier="id-rel-529" source="id-a-c-clause" target="id-a-s-degrade" xsi:type="Realization" />
+    <relationship identifier="id-rel-530" source="id-a-c-pocket" target="id-a-s-degrade" xsi:type="Realization" />
+    <relationship identifier="id-rel-531" source="id-a-c-switch" target="id-a-s-degrade" xsi:type="Realization" />
+    <relationship identifier="id-rel-532" source="id-a-s-degrade" target="id-a-s-answer" xsi:type="Serving" />
+    <relationship identifier="id-rel-533" source="id-a-c-api" target="id-a-c-degrade" xsi:type="Flow" />
+    <relationship identifier="id-rel-534" source="id-a-c-degrade" target="id-a-c-clause" xsi:type="Flow" />
+    <relationship identifier="id-rel-535" source="id-a-c-degrade" target="id-a-c-pocket" xsi:type="Flow" />
+    <relationship identifier="id-rel-536" source="id-a-c-degrade" target="id-a-c-audit" xsi:type="Flow" />
+    <relationship identifier="id-rel-537" source="id-a-c-switch" target="id-a-c-api" xsi:type="Flow" />
+    <relationship identifier="id-rel-538" source="id-a-c-clause" target="id-a-d-rulebook" xsi:type="Access" />
+    <relationship identifier="id-rel-539" source="id-a-c-pocket" target="id-a-d-pocket" xsi:type="Access" />
+    <relationship identifier="id-rel-540" source="id-a-c-safecard" target="id-a-x-apps" xsi:type="Serving" />
+    <relationship identifier="id-rel-541" source="id-a-c-adapters" target="id-a-c-api" xsi:type="Serving" />
+    <relationship identifier="id-rel-542" source="id-t-ss-secrets" target="id-a-c-adapters" xsi:type="Serving" />
+    <relationship identifier="id-rel-543" source="id-t-art-portcheck" target="id-a-c-adapters" xsi:type="Association" />
+    <relationship identifier="id-rel-544" source="id-a-c-api" target="id-a-c-friction" xsi:type="Flow" />
+    <relationship identifier="id-rel-545" source="id-a-c-friction" target="id-a-d-audit" xsi:type="Access" />
+    <relationship identifier="id-rel-546" source="id-a-c-friction" target="id-a-c-note" xsi:type="Flow" />
+    <relationship identifier="id-rel-547" source="id-a-c-note" target="id-a-d-handnote" xsi:type="Access" />
+    <relationship identifier="id-rel-548" source="id-a-c-note" target="id-a-x-ccs" xsi:type="Flow" />
+    <relationship identifier="id-rel-549" source="id-a-c-note" target="id-a-s-handover" xsi:type="Realization" />
+    <relationship identifier="id-rel-550" source="id-a-c-friction" target="id-a-s-handover" xsi:type="Realization" />
+    <relationship identifier="id-rel-551" source="id-a-c-quick" target="id-a-s-answer" xsi:type="Realization" />
+    <relationship identifier="id-rel-552" source="id-a-d-pocket" target="id-b-ob-rulebook" xsi:type="Realization" />
+    <relationship identifier="id-rel-553" source="id-a-d-handnote" target="id-b-ob-handcase" xsi:type="Realization" />
+    <relationship identifier="id-rel-554" source="id-b-act-ops" target="id-b-pr-switch" xsi:type="Assignment" />
+    <relationship identifier="id-rel-555" source="id-b-act-ops" target="id-b-pr-gameday" xsi:type="Assignment" />
+    <relationship identifier="id-rel-556" source="id-b-act-eng" target="id-b-pr-gameday" xsi:type="Assignment" />
+    <relationship identifier="id-rel-557" source="id-b-act-ccops" target="id-b-pr-learn" xsi:type="Assignment" />
+    <relationship identifier="id-rel-558" source="id-b-act-aiprod" target="id-b-pr-learn" xsi:type="Assignment" />
+    <relationship identifier="id-rel-559" source="id-b-pr-handover" target="id-b-pr-learn" xsi:type="Triggering" />
+    <relationship identifier="id-rel-560" source="id-b-pr-learn" target="id-b-ob-handcase" xsi:type="Access" />
+    <relationship identifier="id-rel-561" source="id-a-s-degrade" target="id-b-pr-switch" xsi:type="Serving" />
+    <relationship identifier="id-rel-562" source="id-a-s-degrade" target="id-b-pr-gameday" xsi:type="Serving" />
+    <relationship identifier="id-rel-563" source="id-a-s-audit" target="id-b-pr-learn" xsi:type="Serving" />
+    <relationship identifier="id-rel-564" source="id-b-pr-switch" target="id-s-cap-operate" xsi:type="Realization" />
+    <relationship identifier="id-rel-565" source="id-b-pr-gameday" target="id-s-cap-operate" xsi:type="Realization" />
+    <relationship identifier="id-rel-566" source="id-b-pr-learn" target="id-s-cap-assure" xsi:type="Realization" />
+    <relationship identifier="id-rel-567" source="id-a-s-degrade" target="id-s-cap-operate" xsi:type="Realization" />
+    <relationship identifier="id-rel-568" source="id-t-n-standby" target="id-t-ts-host" xsi:type="Realization" />
+    <relationship identifier="id-rel-569" source="id-t-n-db" target="id-t-n-standby" xsi:type="Flow" />
+    <relationship identifier="id-rel-570" source="id-t-n-standby" target="id-t-art-copies" xsi:type="Assignment" />
+    <relationship identifier="id-rel-571" source="id-t-ts-dns" target="id-a-c-api" xsi:type="Serving" />
+    <relationship identifier="id-rel-572" source="id-t-ss-mon" target="id-a-c-degrade" xsi:type="Serving" />
+    <relationship identifier="id-rel-573" source="id-t-ss-mon" target="id-b-act-ops" xsi:type="Serving" />
+    <relationship identifier="id-rel-574" source="id-t-ss-ollama" target="id-t-ts-stdmodel" xsi:type="Realization" />
+    <relationship identifier="id-rel-575" source="id-t-ss-vllm" target="id-t-ts-stdmodel" xsi:type="Realization" />
+    <relationship identifier="id-rel-576" source="id-t-ts-stdmodel" target="id-a-c-gen" xsi:type="Serving" />
+    <relationship identifier="id-rel-577" source="id-a-s-degrade" target="id-r-nfr-09" xsi:type="Realization" />
+    <relationship identifier="id-rel-578" source="id-t-n-standby" target="id-r-nfr-09" xsi:type="Realization" />
+    <relationship identifier="id-rel-579" source="id-a-c-switch" target="id-r-nfr-05" xsi:type="Realization" />
+    <relationship identifier="id-rel-580" source="id-a-c-note" target="id-r-fr-11" xsi:type="Realization" />
+    <relationship identifier="id-rel-581" source="id-a-c-friction" target="id-r-nfr-05" xsi:type="Realization" />
+    <relationship identifier="id-rel-582" source="id-a-c-quick" target="id-b-role-customer" xsi:type="Serving" />
+    <relationship identifier="id-rel-583" source="id-a-c-note" target="id-b-role-agent" xsi:type="Serving" />
   </relationships>
   <propertyDefinitions>
     <propertyDefinition identifier="id-pd-status" type="string">
@@ -4107,27 +4482,37 @@
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-drv-wrong" xsi:type="Element" elementRef="id-m-drv-wrong" x="20" y="96" w="259" h="62">
+        <node identifier="id-node-v1-motivation-m-drv-wrong" xsi:type="Element" elementRef="id-m-drv-wrong" x="20" y="106" w="259" h="62">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-drv-repeat" xsi:type="Element" elementRef="id-m-drv-repeat" x="20" y="171" w="259" h="62">
+        <node identifier="id-node-v1-motivation-m-drv-repeat" xsi:type="Element" elementRef="id-m-drv-repeat" x="20" y="193" w="259" h="62">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-drv-manual" xsi:type="Element" elementRef="id-m-drv-manual" x="20" y="247" w="259" h="50">
+        <node identifier="id-node-v1-motivation-m-drv-outage" xsi:type="Element" elementRef="id-m-drv-outage" x="20" y="279" w="259" h="62">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-drv-trust" xsi:type="Element" elementRef="id-m-drv-trust" x="20" y="322" w="259" h="50">
+        <node identifier="id-node-v1-motivation-m-drv-fatigue" xsi:type="Element" elementRef="id-m-drv-fatigue" x="20" y="366" w="259" h="62">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-drv-reg" xsi:type="Element" elementRef="id-m-drv-reg" x="20" y="398" w="259" h="62">
+        <node identifier="id-node-v1-motivation-m-drv-manual" xsi:type="Element" elementRef="id-m-drv-manual" x="20" y="452" w="259" h="50">
+          <style>
+            <fillColor r="204" g="204" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v1-motivation-m-drv-trust" xsi:type="Element" elementRef="id-m-drv-trust" x="20" y="538" w="259" h="50">
+          <style>
+            <fillColor r="204" g="204" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v1-motivation-m-drv-reg" xsi:type="Element" elementRef="id-m-drv-reg" x="20" y="625" w="259" h="62">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
@@ -4137,32 +4522,32 @@
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-g-contacts" xsi:type="Element" elementRef="id-m-g-contacts" x="452" y="96" w="259" h="50">
+        <node identifier="id-node-v1-motivation-m-g-contacts" xsi:type="Element" elementRef="id-m-g-contacts" x="452" y="126" w="259" h="50">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-g-strand" xsi:type="Element" elementRef="id-m-g-strand" x="452" y="171" w="259" h="40">
+        <node identifier="id-node-v1-motivation-m-g-strand" xsi:type="Element" elementRef="id-m-g-strand" x="452" y="231" w="259" h="40">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-g-instant" xsi:type="Element" elementRef="id-m-g-instant" x="452" y="247" w="259" h="40">
+        <node identifier="id-node-v1-motivation-m-g-instant" xsi:type="Element" elementRef="id-m-g-instant" x="452" y="337" w="259" h="40">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-g-cost" xsi:type="Element" elementRef="id-m-g-cost" x="452" y="322" w="259" h="40">
+        <node identifier="id-node-v1-motivation-m-g-cost" xsi:type="Element" elementRef="id-m-g-cost" x="452" y="442" w="259" h="40">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-g-current" xsi:type="Element" elementRef="id-m-g-current" x="452" y="398" w="259" h="40">
+        <node identifier="id-node-v1-motivation-m-g-current" xsi:type="Element" elementRef="id-m-g-current" x="452" y="548" w="259" h="40">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-g-safe" xsi:type="Element" elementRef="id-m-g-safe" x="452" y="474" w="259" h="50">
+        <node identifier="id-node-v1-motivation-m-g-safe" xsi:type="Element" elementRef="id-m-g-safe" x="452" y="654" w="259" h="50">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
@@ -4172,57 +4557,92 @@
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-o-deflect" xsi:type="Element" elementRef="id-m-o-deflect" x="884" y="96" w="259" h="50">
+        <node identifier="id-node-v1-motivation-m-o-deflect" xsi:type="Element" elementRef="id-m-o-deflect" x="884" y="106" w="259" h="50">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-o-recall" xsi:type="Element" elementRef="id-m-o-recall" x="884" y="171" w="259" h="50">
+        <node identifier="id-node-v1-motivation-m-o-recall" xsi:type="Element" elementRef="id-m-o-recall" x="884" y="193" w="259" h="50">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-o-speed" xsi:type="Element" elementRef="id-m-o-speed" x="884" y="247" w="259" h="50">
+        <node identifier="id-node-v1-motivation-m-o-exit" xsi:type="Element" elementRef="id-m-o-exit" x="884" y="279" w="259" h="62">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-o-cost" xsi:type="Element" elementRef="id-m-o-cost" x="884" y="322" w="259" h="50">
+        <node identifier="id-node-v1-motivation-m-o-restore" xsi:type="Element" elementRef="id-m-o-restore" x="884" y="366" w="259" h="74">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-o-fresh" xsi:type="Element" elementRef="id-m-o-fresh" x="884" y="398" w="259" h="62">
+        <node identifier="id-node-v1-motivation-m-o-speed" xsi:type="Element" elementRef="id-m-o-speed" x="884" y="452" w="259" h="50">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-p-figures" xsi:type="Element" elementRef="id-m-p-figures" x="24" y="596" w="176" h="50">
+        <node identifier="id-node-v1-motivation-m-o-cost" xsi:type="Element" elementRef="id-m-o-cost" x="884" y="538" w="259" h="50">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-p-data" xsi:type="Element" elementRef="id-m-p-data" x="211" y="596" w="176" h="74">
+        <node identifier="id-node-v1-motivation-m-o-fresh" xsi:type="Element" elementRef="id-m-o-fresh" x="884" y="625" w="259" h="62">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-p-bank" xsi:type="Element" elementRef="id-m-p-bank" x="398" y="596" w="176" h="74">
+        <node identifier="id-node-v1-motivation-m-p-figures" xsi:type="Element" elementRef="id-m-p-figures" x="24" y="787" w="176" h="50">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-p-trace" xsi:type="Element" elementRef="id-m-p-trace" x="585" y="596" w="176" h="86">
+        <node identifier="id-node-v1-motivation-m-p-critical" xsi:type="Element" elementRef="id-m-p-critical" x="211" y="787" w="176" h="62">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-p-people" xsi:type="Element" elementRef="id-m-p-people" x="772" y="596" w="176" h="74">
+        <node identifier="id-node-v1-motivation-m-p-degrade" xsi:type="Element" elementRef="id-m-p-degrade" x="398" y="787" w="176" h="62">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <node identifier="id-node-v1-motivation-m-p-agents" xsi:type="Element" elementRef="id-m-p-agents" x="960" y="596" w="176" h="62">
+        <node identifier="id-node-v1-motivation-m-p-domains" xsi:type="Element" elementRef="id-m-p-domains" x="585" y="787" w="176" h="74">
+          <style>
+            <fillColor r="204" g="204" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v1-motivation-m-p-exit" xsi:type="Element" elementRef="id-m-p-exit" x="772" y="787" w="176" h="62">
+          <style>
+            <fillColor r="204" g="204" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v1-motivation-m-p-count" xsi:type="Element" elementRef="id-m-p-count" x="960" y="787" w="176" h="74">
+          <style>
+            <fillColor r="204" g="204" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v1-motivation-m-p-data" xsi:type="Element" elementRef="id-m-p-data" x="24" y="891" w="176" h="74">
+          <style>
+            <fillColor r="204" g="204" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v1-motivation-m-p-bank" xsi:type="Element" elementRef="id-m-p-bank" x="211" y="891" w="176" h="74">
+          <style>
+            <fillColor r="204" g="204" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v1-motivation-m-p-trace" xsi:type="Element" elementRef="id-m-p-trace" x="398" y="891" w="176" h="86">
+          <style>
+            <fillColor r="204" g="204" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v1-motivation-m-p-people" xsi:type="Element" elementRef="id-m-p-people" x="585" y="891" w="176" h="74">
+          <style>
+            <fillColor r="204" g="204" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v1-motivation-m-p-agents" xsi:type="Element" elementRef="id-m-p-agents" x="772" y="891" w="176" h="62">
           <style>
             <fillColor r="204" g="204" b="255" />
           </style>
@@ -4246,6 +4666,15 @@
         <connection identifier="id-conn-v1-motivation-16" xsi:type="Relationship" relationshipRef="id-rel-34" source="id-node-v1-motivation-m-p-trace" target="id-node-v1-motivation-m-g-safe" />
         <connection identifier="id-conn-v1-motivation-17" xsi:type="Relationship" relationshipRef="id-rel-35" source="id-node-v1-motivation-m-p-people" target="id-node-v1-motivation-m-g-safe" />
         <connection identifier="id-conn-v1-motivation-18" xsi:type="Relationship" relationshipRef="id-rel-36" source="id-node-v1-motivation-m-p-agents" target="id-node-v1-motivation-m-g-safe" />
+        <connection identifier="id-conn-v1-motivation-19" xsi:type="Relationship" relationshipRef="id-rel-519" source="id-node-v1-motivation-m-drv-outage" target="id-node-v1-motivation-m-g-strand" />
+        <connection identifier="id-conn-v1-motivation-20" xsi:type="Relationship" relationshipRef="id-rel-520" source="id-node-v1-motivation-m-drv-fatigue" target="id-node-v1-motivation-m-g-strand" />
+        <connection identifier="id-conn-v1-motivation-21" xsi:type="Relationship" relationshipRef="id-rel-521" source="id-node-v1-motivation-m-p-critical" target="id-node-v1-motivation-m-g-strand" />
+        <connection identifier="id-conn-v1-motivation-22" xsi:type="Relationship" relationshipRef="id-rel-522" source="id-node-v1-motivation-m-p-degrade" target="id-node-v1-motivation-m-g-strand" />
+        <connection identifier="id-conn-v1-motivation-23" xsi:type="Relationship" relationshipRef="id-rel-523" source="id-node-v1-motivation-m-p-domains" target="id-node-v1-motivation-m-g-strand" />
+        <connection identifier="id-conn-v1-motivation-24" xsi:type="Relationship" relationshipRef="id-rel-524" source="id-node-v1-motivation-m-p-exit" target="id-node-v1-motivation-m-g-strand" />
+        <connection identifier="id-conn-v1-motivation-25" xsi:type="Relationship" relationshipRef="id-rel-525" source="id-node-v1-motivation-m-p-count" target="id-node-v1-motivation-m-g-strand" />
+        <connection identifier="id-conn-v1-motivation-26" xsi:type="Relationship" relationshipRef="id-rel-526" source="id-node-v1-motivation-m-o-exit" target="id-node-v1-motivation-m-g-strand" />
+        <connection identifier="id-conn-v1-motivation-27" xsi:type="Relationship" relationshipRef="id-rel-527" source="id-node-v1-motivation-m-o-restore" target="id-node-v1-motivation-m-g-strand" />
       </view>
       <view identifier="id-view-v2-capability-map" xsi:type="Diagram">
         <name xml:lang="en">What the bank gets: six capabilities, what realises each, and the goals they serve</name>
@@ -4340,7 +4769,12 @@
             <fillColor r="255" g="255" b="181" />
           </style>
         </node>
-        <node identifier="id-node-v2-capability-map-a-s-assure" xsi:type="Element" elementRef="id-a-s-assure" x="589" y="200" w="194" h="40">
+        <node identifier="id-node-v2-capability-map-b-pr-learn" xsi:type="Element" elementRef="id-b-pr-learn" x="589" y="200" w="194" h="62">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <node identifier="id-node-v2-capability-map-a-s-assure" xsi:type="Element" elementRef="id-a-s-assure" x="589" y="271" w="194" h="40">
           <style>
             <fillColor r="181" g="255" b="255" />
           </style>
@@ -4395,55 +4829,74 @@
             <fillColor r="245" g="222" b="170" />
           </style>
         </node>
-        <node identifier="id-node-v2-capability-map-b-pr-report" xsi:type="Element" elementRef="id-b-pr-report" x="589" y="640" w="194" h="50">
+        <node identifier="id-node-v2-capability-map-b-pr-gameday" xsi:type="Element" elementRef="id-b-pr-gameday" x="589" y="640" w="194" h="50">
           <style>
             <fillColor r="255" g="255" b="181" />
           </style>
         </node>
-        <node identifier="id-node-v2-capability-map-t-ts-host" xsi:type="Element" elementRef="id-t-ts-host" x="589" y="699" w="194" h="50">
+        <node identifier="id-node-v2-capability-map-b-pr-report" xsi:type="Element" elementRef="id-b-pr-report" x="589" y="699" w="194" h="50">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <node identifier="id-node-v2-capability-map-b-pr-switch" xsi:type="Element" elementRef="id-b-pr-switch" x="589" y="757" w="194" h="50">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <node identifier="id-node-v2-capability-map-a-s-degrade" xsi:type="Element" elementRef="id-a-s-degrade" x="589" y="816" w="194" h="62">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v2-capability-map-t-ts-host" xsi:type="Element" elementRef="id-t-ts-host" x="589" y="887" w="194" h="50">
           <style>
             <fillColor r="201" g="231" b="183" />
           </style>
         </node>
-        <node identifier="id-node-v2-capability-map-t-ts-infer" xsi:type="Element" elementRef="id-t-ts-infer" x="589" y="757" w="194" h="40">
+        <node identifier="id-node-v2-capability-map-t-ts-infer" xsi:type="Element" elementRef="id-t-ts-infer" x="589" y="945" w="194" h="40">
           <style>
             <fillColor r="201" g="231" b="183" />
           </style>
         </node>
-        <node identifier="id-node-v2-capability-map-t-ts-vector" xsi:type="Element" elementRef="id-t-ts-vector" x="589" y="806" w="194" h="40">
+        <node identifier="id-node-v2-capability-map-t-ts-vector" xsi:type="Element" elementRef="id-t-ts-vector" x="589" y="993" w="194" h="40">
           <style>
             <fillColor r="201" g="231" b="183" />
           </style>
         </node>
-        <connection identifier="id-conn-v2-capability-map-19" xsi:type="Relationship" relationshipRef="id-rel-153" source="id-node-v2-capability-map-a-c-intake" target="id-node-v2-capability-map-a-s-intake" />
-        <connection identifier="id-conn-v2-capability-map-20" xsi:type="Relationship" relationshipRef="id-rel-156" source="id-node-v2-capability-map-a-c-governread" target="id-node-v2-capability-map-a-s-govread" />
-        <connection identifier="id-conn-v2-capability-map-21" xsi:type="Relationship" relationshipRef="id-rel-485" source="id-node-v2-capability-map-b-pr-answer" target="id-node-v2-capability-map-s-cap-answer" />
-        <connection identifier="id-conn-v2-capability-map-22" xsi:type="Relationship" relationshipRef="id-rel-486" source="id-node-v2-capability-map-b-pr-handover" target="id-node-v2-capability-map-s-cap-answer" />
-        <connection identifier="id-conn-v2-capability-map-23" xsi:type="Relationship" relationshipRef="id-rel-487" source="id-node-v2-capability-map-a-s-answer" target="id-node-v2-capability-map-s-cap-answer" />
-        <connection identifier="id-conn-v2-capability-map-24" xsi:type="Relationship" relationshipRef="id-rel-488" source="id-node-v2-capability-map-a-s-retrieve" target="id-node-v2-capability-map-s-cap-answer" />
-        <connection identifier="id-conn-v2-capability-map-25" xsi:type="Relationship" relationshipRef="id-rel-489" source="id-node-v2-capability-map-a-s-verify" target="id-node-v2-capability-map-s-cap-answer" />
-        <connection identifier="id-conn-v2-capability-map-26" xsi:type="Relationship" relationshipRef="id-rel-490" source="id-node-v2-capability-map-a-s-handover" target="id-node-v2-capability-map-s-cap-answer" />
-        <connection identifier="id-conn-v2-capability-map-27" xsi:type="Relationship" relationshipRef="id-rel-491" source="id-node-v2-capability-map-b-pr-check" target="id-node-v2-capability-map-s-cap-govern" />
-        <connection identifier="id-conn-v2-capability-map-28" xsi:type="Relationship" relationshipRef="id-rel-492" source="id-node-v2-capability-map-b-pr-approve" target="id-node-v2-capability-map-s-cap-govern" />
-        <connection identifier="id-conn-v2-capability-map-29" xsi:type="Relationship" relationshipRef="id-rel-493" source="id-node-v2-capability-map-b-pr-publish" target="id-node-v2-capability-map-s-cap-govern" />
-        <connection identifier="id-conn-v2-capability-map-30" xsi:type="Relationship" relationshipRef="id-rel-494" source="id-node-v2-capability-map-b-pr-quarantine" target="id-node-v2-capability-map-s-cap-govern" />
-        <connection identifier="id-conn-v2-capability-map-31" xsi:type="Relationship" relationshipRef="id-rel-495" source="id-node-v2-capability-map-a-s-intake" target="id-node-v2-capability-map-s-cap-govern" />
-        <connection identifier="id-conn-v2-capability-map-32" xsi:type="Relationship" relationshipRef="id-rel-496" source="id-node-v2-capability-map-a-s-publish" target="id-node-v2-capability-map-s-cap-govern" />
-        <connection identifier="id-conn-v2-capability-map-33" xsi:type="Relationship" relationshipRef="id-rel-497" source="id-node-v2-capability-map-a-s-catalog" target="id-node-v2-capability-map-s-cap-govern" />
-        <connection identifier="id-conn-v2-capability-map-34" xsi:type="Relationship" relationshipRef="id-rel-498" source="id-node-v2-capability-map-b-pr-assure" target="id-node-v2-capability-map-s-cap-assure" />
-        <connection identifier="id-conn-v2-capability-map-35" xsi:type="Relationship" relationshipRef="id-rel-499" source="id-node-v2-capability-map-a-s-assure" target="id-node-v2-capability-map-s-cap-assure" />
-        <connection identifier="id-conn-v2-capability-map-36" xsi:type="Relationship" relationshipRef="id-rel-500" source="id-node-v2-capability-map-b-pr-golive" target="id-node-v2-capability-map-s-cap-assure" />
-        <connection identifier="id-conn-v2-capability-map-37" xsi:type="Relationship" relationshipRef="id-rel-501" source="id-node-v2-capability-map-a-c-mask" target="id-node-v2-capability-map-s-cap-protect" />
-        <connection identifier="id-conn-v2-capability-map-38" xsi:type="Relationship" relationshipRef="id-rel-502" source="id-node-v2-capability-map-a-c-guard" target="id-node-v2-capability-map-s-cap-protect" />
-        <connection identifier="id-conn-v2-capability-map-39" xsi:type="Relationship" relationshipRef="id-rel-503" source="id-node-v2-capability-map-a-c-meaning" target="id-node-v2-capability-map-s-cap-protect" />
-        <connection identifier="id-conn-v2-capability-map-40" xsi:type="Relationship" relationshipRef="id-rel-504" source="id-node-v2-capability-map-a-s-audit" target="id-node-v2-capability-map-s-cap-protect" />
-        <connection identifier="id-conn-v2-capability-map-41" xsi:type="Relationship" relationshipRef="id-rel-505" source="id-node-v2-capability-map-a-s-govread" target="id-node-v2-capability-map-s-cap-integrate" />
-        <connection identifier="id-conn-v2-capability-map-42" xsi:type="Relationship" relationshipRef="id-rel-506" source="id-node-v2-capability-map-a-c-governread" target="id-node-v2-capability-map-s-cap-integrate" />
-        <connection identifier="id-conn-v2-capability-map-43" xsi:type="Relationship" relationshipRef="id-rel-507" source="id-node-v2-capability-map-a-c-intake" target="id-node-v2-capability-map-s-cap-integrate" />
-        <connection identifier="id-conn-v2-capability-map-44" xsi:type="Relationship" relationshipRef="id-rel-508" source="id-node-v2-capability-map-t-ts-host" target="id-node-v2-capability-map-s-cap-operate" />
-        <connection identifier="id-conn-v2-capability-map-45" xsi:type="Relationship" relationshipRef="id-rel-509" source="id-node-v2-capability-map-t-ts-infer" target="id-node-v2-capability-map-s-cap-operate" />
-        <connection identifier="id-conn-v2-capability-map-46" xsi:type="Relationship" relationshipRef="id-rel-510" source="id-node-v2-capability-map-t-ts-vector" target="id-node-v2-capability-map-s-cap-operate" />
-        <connection identifier="id-conn-v2-capability-map-47" xsi:type="Relationship" relationshipRef="id-rel-511" source="id-node-v2-capability-map-b-pr-report" target="id-node-v2-capability-map-s-cap-operate" />
+        <connection identifier="id-conn-v2-capability-map-28" xsi:type="Relationship" relationshipRef="id-rel-153" source="id-node-v2-capability-map-a-c-intake" target="id-node-v2-capability-map-a-s-intake" />
+        <connection identifier="id-conn-v2-capability-map-29" xsi:type="Relationship" relationshipRef="id-rel-156" source="id-node-v2-capability-map-a-c-governread" target="id-node-v2-capability-map-a-s-govread" />
+        <connection identifier="id-conn-v2-capability-map-30" xsi:type="Relationship" relationshipRef="id-rel-485" source="id-node-v2-capability-map-b-pr-answer" target="id-node-v2-capability-map-s-cap-answer" />
+        <connection identifier="id-conn-v2-capability-map-31" xsi:type="Relationship" relationshipRef="id-rel-486" source="id-node-v2-capability-map-b-pr-handover" target="id-node-v2-capability-map-s-cap-answer" />
+        <connection identifier="id-conn-v2-capability-map-32" xsi:type="Relationship" relationshipRef="id-rel-487" source="id-node-v2-capability-map-a-s-answer" target="id-node-v2-capability-map-s-cap-answer" />
+        <connection identifier="id-conn-v2-capability-map-33" xsi:type="Relationship" relationshipRef="id-rel-488" source="id-node-v2-capability-map-a-s-retrieve" target="id-node-v2-capability-map-s-cap-answer" />
+        <connection identifier="id-conn-v2-capability-map-34" xsi:type="Relationship" relationshipRef="id-rel-489" source="id-node-v2-capability-map-a-s-verify" target="id-node-v2-capability-map-s-cap-answer" />
+        <connection identifier="id-conn-v2-capability-map-35" xsi:type="Relationship" relationshipRef="id-rel-490" source="id-node-v2-capability-map-a-s-handover" target="id-node-v2-capability-map-s-cap-answer" />
+        <connection identifier="id-conn-v2-capability-map-36" xsi:type="Relationship" relationshipRef="id-rel-491" source="id-node-v2-capability-map-b-pr-check" target="id-node-v2-capability-map-s-cap-govern" />
+        <connection identifier="id-conn-v2-capability-map-37" xsi:type="Relationship" relationshipRef="id-rel-492" source="id-node-v2-capability-map-b-pr-approve" target="id-node-v2-capability-map-s-cap-govern" />
+        <connection identifier="id-conn-v2-capability-map-38" xsi:type="Relationship" relationshipRef="id-rel-493" source="id-node-v2-capability-map-b-pr-publish" target="id-node-v2-capability-map-s-cap-govern" />
+        <connection identifier="id-conn-v2-capability-map-39" xsi:type="Relationship" relationshipRef="id-rel-494" source="id-node-v2-capability-map-b-pr-quarantine" target="id-node-v2-capability-map-s-cap-govern" />
+        <connection identifier="id-conn-v2-capability-map-40" xsi:type="Relationship" relationshipRef="id-rel-495" source="id-node-v2-capability-map-a-s-intake" target="id-node-v2-capability-map-s-cap-govern" />
+        <connection identifier="id-conn-v2-capability-map-41" xsi:type="Relationship" relationshipRef="id-rel-496" source="id-node-v2-capability-map-a-s-publish" target="id-node-v2-capability-map-s-cap-govern" />
+        <connection identifier="id-conn-v2-capability-map-42" xsi:type="Relationship" relationshipRef="id-rel-497" source="id-node-v2-capability-map-a-s-catalog" target="id-node-v2-capability-map-s-cap-govern" />
+        <connection identifier="id-conn-v2-capability-map-43" xsi:type="Relationship" relationshipRef="id-rel-498" source="id-node-v2-capability-map-b-pr-assure" target="id-node-v2-capability-map-s-cap-assure" />
+        <connection identifier="id-conn-v2-capability-map-44" xsi:type="Relationship" relationshipRef="id-rel-499" source="id-node-v2-capability-map-a-s-assure" target="id-node-v2-capability-map-s-cap-assure" />
+        <connection identifier="id-conn-v2-capability-map-45" xsi:type="Relationship" relationshipRef="id-rel-500" source="id-node-v2-capability-map-b-pr-golive" target="id-node-v2-capability-map-s-cap-assure" />
+        <connection identifier="id-conn-v2-capability-map-46" xsi:type="Relationship" relationshipRef="id-rel-501" source="id-node-v2-capability-map-a-c-mask" target="id-node-v2-capability-map-s-cap-protect" />
+        <connection identifier="id-conn-v2-capability-map-47" xsi:type="Relationship" relationshipRef="id-rel-502" source="id-node-v2-capability-map-a-c-guard" target="id-node-v2-capability-map-s-cap-protect" />
+        <connection identifier="id-conn-v2-capability-map-48" xsi:type="Relationship" relationshipRef="id-rel-503" source="id-node-v2-capability-map-a-c-meaning" target="id-node-v2-capability-map-s-cap-protect" />
+        <connection identifier="id-conn-v2-capability-map-49" xsi:type="Relationship" relationshipRef="id-rel-504" source="id-node-v2-capability-map-a-s-audit" target="id-node-v2-capability-map-s-cap-protect" />
+        <connection identifier="id-conn-v2-capability-map-50" xsi:type="Relationship" relationshipRef="id-rel-505" source="id-node-v2-capability-map-a-s-govread" target="id-node-v2-capability-map-s-cap-integrate" />
+        <connection identifier="id-conn-v2-capability-map-51" xsi:type="Relationship" relationshipRef="id-rel-506" source="id-node-v2-capability-map-a-c-governread" target="id-node-v2-capability-map-s-cap-integrate" />
+        <connection identifier="id-conn-v2-capability-map-52" xsi:type="Relationship" relationshipRef="id-rel-507" source="id-node-v2-capability-map-a-c-intake" target="id-node-v2-capability-map-s-cap-integrate" />
+        <connection identifier="id-conn-v2-capability-map-53" xsi:type="Relationship" relationshipRef="id-rel-508" source="id-node-v2-capability-map-t-ts-host" target="id-node-v2-capability-map-s-cap-operate" />
+        <connection identifier="id-conn-v2-capability-map-54" xsi:type="Relationship" relationshipRef="id-rel-509" source="id-node-v2-capability-map-t-ts-infer" target="id-node-v2-capability-map-s-cap-operate" />
+        <connection identifier="id-conn-v2-capability-map-55" xsi:type="Relationship" relationshipRef="id-rel-510" source="id-node-v2-capability-map-t-ts-vector" target="id-node-v2-capability-map-s-cap-operate" />
+        <connection identifier="id-conn-v2-capability-map-56" xsi:type="Relationship" relationshipRef="id-rel-511" source="id-node-v2-capability-map-b-pr-report" target="id-node-v2-capability-map-s-cap-operate" />
+        <connection identifier="id-conn-v2-capability-map-57" xsi:type="Relationship" relationshipRef="id-rel-564" source="id-node-v2-capability-map-b-pr-switch" target="id-node-v2-capability-map-s-cap-operate" />
+        <connection identifier="id-conn-v2-capability-map-58" xsi:type="Relationship" relationshipRef="id-rel-565" source="id-node-v2-capability-map-b-pr-gameday" target="id-node-v2-capability-map-s-cap-operate" />
+        <connection identifier="id-conn-v2-capability-map-59" xsi:type="Relationship" relationshipRef="id-rel-566" source="id-node-v2-capability-map-b-pr-learn" target="id-node-v2-capability-map-s-cap-assure" />
+        <connection identifier="id-conn-v2-capability-map-60" xsi:type="Relationship" relationshipRef="id-rel-567" source="id-node-v2-capability-map-a-s-degrade" target="id-node-v2-capability-map-s-cap-operate" />
       </view>
       <view identifier="id-view-v3a-process-answer" xsi:type="Diagram">
         <name xml:lang="en">How a customer question is answered: people, process and services</name>
@@ -4533,26 +4986,26 @@
             <fillColor r="255" g="255" b="181" />
           </style>
         </node>
-        <connection identifier="id-conn-v3a-process-answer-48" xsi:type="Relationship" relationshipRef="id-rel-57" source="id-node-v3a-process-answer-b-act-cardholder" target="id-node-v3a-process-answer-b-role-customer" />
-        <connection identifier="id-conn-v3a-process-answer-49" xsi:type="Relationship" relationshipRef="id-rel-58" source="id-node-v3a-process-answer-b-act-ccops" target="id-node-v3a-process-answer-b-role-agent" />
-        <connection identifier="id-conn-v3a-process-answer-50" xsi:type="Relationship" relationshipRef="id-rel-61" source="id-node-v3a-process-answer-b-role-customer" target="id-node-v3a-process-answer-b-pr-answer" />
-        <connection identifier="id-conn-v3a-process-answer-51" xsi:type="Relationship" relationshipRef="id-rel-62" source="id-node-v3a-process-answer-b-role-agent" target="id-node-v3a-process-answer-b-pr-handover" />
-        <connection identifier="id-conn-v3a-process-answer-52" xsi:type="Relationship" relationshipRef="id-rel-78" source="id-node-v3a-process-answer-b-ev-ask" target="id-node-v3a-process-answer-b-pr-answer" />
-        <connection identifier="id-conn-v3a-process-answer-53" xsi:type="Relationship" relationshipRef="id-rel-79" source="id-node-v3a-process-answer-b-pr-answer" target="id-node-v3a-process-answer-b-pr-handover" />
-        <connection identifier="id-conn-v3a-process-answer-54" xsi:type="Relationship" relationshipRef="id-rel-86" source="id-node-v3a-process-answer-b-pr-answer" target="id-node-v3a-process-answer-b-sv-answer" />
-        <connection identifier="id-conn-v3a-process-answer-55" xsi:type="Relationship" relationshipRef="id-rel-87" source="id-node-v3a-process-answer-b-pr-handover" target="id-node-v3a-process-answer-b-sv-handover" />
-        <connection identifier="id-conn-v3a-process-answer-56" xsi:type="Relationship" relationshipRef="id-rel-90" source="id-node-v3a-process-answer-b-sv-answer" target="id-node-v3a-process-answer-b-role-customer" />
-        <connection identifier="id-conn-v3a-process-answer-57" xsi:type="Relationship" relationshipRef="id-rel-91" source="id-node-v3a-process-answer-b-sv-handover" target="id-node-v3a-process-answer-b-role-agent" />
-        <connection identifier="id-conn-v3a-process-answer-58" xsi:type="Relationship" relationshipRef="id-rel-101" source="id-node-v3a-process-answer-b-pr-answer" target="id-node-v3a-process-answer-b-ob-answer" />
-        <connection identifier="id-conn-v3a-process-answer-59" xsi:type="Relationship" relationshipRef="id-rel-102" source="id-node-v3a-process-answer-b-pr-answer" target="id-node-v3a-process-answer-b-ob-audit" />
-        <connection identifier="id-conn-v3a-process-answer-60" xsi:type="Relationship" relationshipRef="id-rel-103" source="id-node-v3a-process-answer-b-pr-handover" target="id-node-v3a-process-answer-b-ob-handcase" />
-        <connection identifier="id-conn-v3a-process-answer-61" xsi:type="Relationship" relationshipRef="id-rel-123" source="id-node-v3a-process-answer-b-ob-answer" target="id-node-v3a-process-answer-b-ob-rule" />
-        <connection identifier="id-conn-v3a-process-answer-62" xsi:type="Relationship" relationshipRef="id-rel-131" source="id-node-v3a-process-answer-b-ob-audit" target="id-node-v3a-process-answer-b-ob-answer" />
-        <connection identifier="id-conn-v3a-process-answer-63" xsi:type="Relationship" relationshipRef="id-rel-132" source="id-node-v3a-process-answer-a-s-answer" target="id-node-v3a-process-answer-b-pr-answer" />
-        <connection identifier="id-conn-v3a-process-answer-64" xsi:type="Relationship" relationshipRef="id-rel-133" source="id-node-v3a-process-answer-a-s-handover" target="id-node-v3a-process-answer-b-pr-handover" />
-        <connection identifier="id-conn-v3a-process-answer-65" xsi:type="Relationship" relationshipRef="id-rel-143" source="id-node-v3a-process-answer-a-s-retrieve" target="id-node-v3a-process-answer-a-s-answer" />
-        <connection identifier="id-conn-v3a-process-answer-66" xsi:type="Relationship" relationshipRef="id-rel-144" source="id-node-v3a-process-answer-a-s-verify" target="id-node-v3a-process-answer-a-s-answer" />
-        <connection identifier="id-conn-v3a-process-answer-67" xsi:type="Relationship" relationshipRef="id-rel-146" source="id-node-v3a-process-answer-a-s-handover" target="id-node-v3a-process-answer-a-s-answer" />
+        <connection identifier="id-conn-v3a-process-answer-61" xsi:type="Relationship" relationshipRef="id-rel-57" source="id-node-v3a-process-answer-b-act-cardholder" target="id-node-v3a-process-answer-b-role-customer" />
+        <connection identifier="id-conn-v3a-process-answer-62" xsi:type="Relationship" relationshipRef="id-rel-58" source="id-node-v3a-process-answer-b-act-ccops" target="id-node-v3a-process-answer-b-role-agent" />
+        <connection identifier="id-conn-v3a-process-answer-63" xsi:type="Relationship" relationshipRef="id-rel-61" source="id-node-v3a-process-answer-b-role-customer" target="id-node-v3a-process-answer-b-pr-answer" />
+        <connection identifier="id-conn-v3a-process-answer-64" xsi:type="Relationship" relationshipRef="id-rel-62" source="id-node-v3a-process-answer-b-role-agent" target="id-node-v3a-process-answer-b-pr-handover" />
+        <connection identifier="id-conn-v3a-process-answer-65" xsi:type="Relationship" relationshipRef="id-rel-78" source="id-node-v3a-process-answer-b-ev-ask" target="id-node-v3a-process-answer-b-pr-answer" />
+        <connection identifier="id-conn-v3a-process-answer-66" xsi:type="Relationship" relationshipRef="id-rel-79" source="id-node-v3a-process-answer-b-pr-answer" target="id-node-v3a-process-answer-b-pr-handover" />
+        <connection identifier="id-conn-v3a-process-answer-67" xsi:type="Relationship" relationshipRef="id-rel-86" source="id-node-v3a-process-answer-b-pr-answer" target="id-node-v3a-process-answer-b-sv-answer" />
+        <connection identifier="id-conn-v3a-process-answer-68" xsi:type="Relationship" relationshipRef="id-rel-87" source="id-node-v3a-process-answer-b-pr-handover" target="id-node-v3a-process-answer-b-sv-handover" />
+        <connection identifier="id-conn-v3a-process-answer-69" xsi:type="Relationship" relationshipRef="id-rel-90" source="id-node-v3a-process-answer-b-sv-answer" target="id-node-v3a-process-answer-b-role-customer" />
+        <connection identifier="id-conn-v3a-process-answer-70" xsi:type="Relationship" relationshipRef="id-rel-91" source="id-node-v3a-process-answer-b-sv-handover" target="id-node-v3a-process-answer-b-role-agent" />
+        <connection identifier="id-conn-v3a-process-answer-71" xsi:type="Relationship" relationshipRef="id-rel-101" source="id-node-v3a-process-answer-b-pr-answer" target="id-node-v3a-process-answer-b-ob-answer" />
+        <connection identifier="id-conn-v3a-process-answer-72" xsi:type="Relationship" relationshipRef="id-rel-102" source="id-node-v3a-process-answer-b-pr-answer" target="id-node-v3a-process-answer-b-ob-audit" />
+        <connection identifier="id-conn-v3a-process-answer-73" xsi:type="Relationship" relationshipRef="id-rel-103" source="id-node-v3a-process-answer-b-pr-handover" target="id-node-v3a-process-answer-b-ob-handcase" />
+        <connection identifier="id-conn-v3a-process-answer-74" xsi:type="Relationship" relationshipRef="id-rel-123" source="id-node-v3a-process-answer-b-ob-answer" target="id-node-v3a-process-answer-b-ob-rule" />
+        <connection identifier="id-conn-v3a-process-answer-75" xsi:type="Relationship" relationshipRef="id-rel-131" source="id-node-v3a-process-answer-b-ob-audit" target="id-node-v3a-process-answer-b-ob-answer" />
+        <connection identifier="id-conn-v3a-process-answer-76" xsi:type="Relationship" relationshipRef="id-rel-132" source="id-node-v3a-process-answer-a-s-answer" target="id-node-v3a-process-answer-b-pr-answer" />
+        <connection identifier="id-conn-v3a-process-answer-77" xsi:type="Relationship" relationshipRef="id-rel-133" source="id-node-v3a-process-answer-a-s-handover" target="id-node-v3a-process-answer-b-pr-handover" />
+        <connection identifier="id-conn-v3a-process-answer-78" xsi:type="Relationship" relationshipRef="id-rel-143" source="id-node-v3a-process-answer-a-s-retrieve" target="id-node-v3a-process-answer-a-s-answer" />
+        <connection identifier="id-conn-v3a-process-answer-79" xsi:type="Relationship" relationshipRef="id-rel-144" source="id-node-v3a-process-answer-a-s-verify" target="id-node-v3a-process-answer-a-s-answer" />
+        <connection identifier="id-conn-v3a-process-answer-80" xsi:type="Relationship" relationshipRef="id-rel-146" source="id-node-v3a-process-answer-a-s-handover" target="id-node-v3a-process-answer-a-s-answer" />
       </view>
       <view identifier="id-view-v3b-process-knowledge" xsi:type="Diagram">
         <name xml:lang="en">How card terms stay current: from the bank's change to a published answer, and who assures it</name>
@@ -4692,34 +5145,34 @@
             <fillColor r="255" g="255" b="181" />
           </style>
         </node>
-        <connection identifier="id-conn-v3b-process-knowledge-68" xsi:type="Relationship" relationshipRef="id-rel-59" source="id-node-v3b-process-knowledge-b-act-prod" target="id-node-v3b-process-knowledge-b-role-approver" />
-        <connection identifier="id-conn-v3b-process-knowledge-69" xsi:type="Relationship" relationshipRef="id-rel-60" source="id-node-v3b-process-knowledge-b-act-modelrisk" target="id-node-v3b-process-knowledge-b-role-validator" />
-        <connection identifier="id-conn-v3b-process-knowledge-70" xsi:type="Relationship" relationshipRef="id-rel-64" source="id-node-v3b-process-knowledge-b-role-approver" target="id-node-v3b-process-knowledge-b-pr-approve" />
-        <connection identifier="id-conn-v3b-process-knowledge-71" xsi:type="Relationship" relationshipRef="id-rel-65" source="id-node-v3b-process-knowledge-b-role-validator" target="id-node-v3b-process-knowledge-b-pr-assure" />
-        <connection identifier="id-conn-v3b-process-knowledge-72" xsi:type="Relationship" relationshipRef="id-rel-66" source="id-node-v3b-process-knowledge-b-act-integ" target="id-node-v3b-process-knowledge-b-pr-submit" />
-        <connection identifier="id-conn-v3b-process-knowledge-73" xsi:type="Relationship" relationshipRef="id-rel-67" source="id-node-v3b-process-knowledge-b-act-ops" target="id-node-v3b-process-knowledge-b-pr-report" />
-        <connection identifier="id-conn-v3b-process-knowledge-74" xsi:type="Relationship" relationshipRef="id-rel-68" source="id-node-v3b-process-knowledge-b-act-eng" target="id-node-v3b-process-knowledge-b-pr-check" />
-        <connection identifier="id-conn-v3b-process-knowledge-75" xsi:type="Relationship" relationshipRef="id-rel-69" source="id-node-v3b-process-knowledge-b-act-eng" target="id-node-v3b-process-knowledge-b-pr-publish" />
-        <connection identifier="id-conn-v3b-process-knowledge-76" xsi:type="Relationship" relationshipRef="id-rel-70" source="id-node-v3b-process-knowledge-b-act-eng" target="id-node-v3b-process-knowledge-b-pr-quarantine" />
-        <connection identifier="id-conn-v3b-process-knowledge-77" xsi:type="Relationship" relationshipRef="id-rel-71" source="id-node-v3b-process-knowledge-b-act-rai" target="id-node-v3b-process-knowledge-b-pr-assure" />
-        <connection identifier="id-conn-v3b-process-knowledge-78" xsi:type="Relationship" relationshipRef="id-rel-72" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-pr-golive" />
-        <connection identifier="id-conn-v3b-process-knowledge-79" xsi:type="Relationship" relationshipRef="id-rel-73" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-act-compl" />
-        <connection identifier="id-conn-v3b-process-knowledge-80" xsi:type="Relationship" relationshipRef="id-rel-74" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-act-modelrisk" />
-        <connection identifier="id-conn-v3b-process-knowledge-81" xsi:type="Relationship" relationshipRef="id-rel-75" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-act-aiprod" />
-        <connection identifier="id-conn-v3b-process-knowledge-82" xsi:type="Relationship" relationshipRef="id-rel-76" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-act-dpo" />
-        <connection identifier="id-conn-v3b-process-knowledge-83" xsi:type="Relationship" relationshipRef="id-rel-77" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-act-itsec" />
-        <connection identifier="id-conn-v3b-process-knowledge-84" xsi:type="Relationship" relationshipRef="id-rel-80" source="id-node-v3b-process-knowledge-b-ev-change" target="id-node-v3b-process-knowledge-b-pr-submit" />
-        <connection identifier="id-conn-v3b-process-knowledge-85" xsi:type="Relationship" relationshipRef="id-rel-81" source="id-node-v3b-process-knowledge-b-pr-submit" target="id-node-v3b-process-knowledge-b-pr-check" />
-        <connection identifier="id-conn-v3b-process-knowledge-86" xsi:type="Relationship" relationshipRef="id-rel-82" source="id-node-v3b-process-knowledge-b-pr-check" target="id-node-v3b-process-knowledge-b-pr-approve" />
-        <connection identifier="id-conn-v3b-process-knowledge-87" xsi:type="Relationship" relationshipRef="id-rel-83" source="id-node-v3b-process-knowledge-b-pr-approve" target="id-node-v3b-process-knowledge-b-pr-publish" />
-        <connection identifier="id-conn-v3b-process-knowledge-88" xsi:type="Relationship" relationshipRef="id-rel-84" source="id-node-v3b-process-knowledge-b-pr-check" target="id-node-v3b-process-knowledge-b-pr-quarantine" />
-        <connection identifier="id-conn-v3b-process-knowledge-89" xsi:type="Relationship" relationshipRef="id-rel-85" source="id-node-v3b-process-knowledge-b-pr-assure" target="id-node-v3b-process-knowledge-b-pr-golive" />
-        <connection identifier="id-conn-v3b-process-knowledge-90" xsi:type="Relationship" relationshipRef="id-rel-88" source="id-node-v3b-process-knowledge-b-pr-check" target="id-node-v3b-process-knowledge-b-sv-validation" />
-        <connection identifier="id-conn-v3b-process-knowledge-91" xsi:type="Relationship" relationshipRef="id-rel-89" source="id-node-v3b-process-knowledge-b-pr-evidence" target="id-node-v3b-process-knowledge-b-sv-evidence" />
-        <connection identifier="id-conn-v3b-process-knowledge-92" xsi:type="Relationship" relationshipRef="id-rel-92" source="id-node-v3b-process-knowledge-b-sv-validation" target="id-node-v3b-process-knowledge-b-act-integ" />
-        <connection identifier="id-conn-v3b-process-knowledge-93" xsi:type="Relationship" relationshipRef="id-rel-104" source="id-node-v3b-process-knowledge-b-pr-submit" target="id-node-v3b-process-knowledge-b-ob-submission" />
-        <connection identifier="id-conn-v3b-process-knowledge-94" xsi:type="Relationship" relationshipRef="id-rel-105" source="id-node-v3b-process-knowledge-b-pr-check" target="id-node-v3b-process-knowledge-b-ob-submission" />
-        <connection identifier="id-conn-v3b-process-knowledge-95" xsi:type="Relationship" relationshipRef="id-rel-110" source="id-node-v3b-process-knowledge-b-pr-publish" target="id-node-v3b-process-knowledge-b-ob-rulebook" />
+        <connection identifier="id-conn-v3b-process-knowledge-81" xsi:type="Relationship" relationshipRef="id-rel-59" source="id-node-v3b-process-knowledge-b-act-prod" target="id-node-v3b-process-knowledge-b-role-approver" />
+        <connection identifier="id-conn-v3b-process-knowledge-82" xsi:type="Relationship" relationshipRef="id-rel-60" source="id-node-v3b-process-knowledge-b-act-modelrisk" target="id-node-v3b-process-knowledge-b-role-validator" />
+        <connection identifier="id-conn-v3b-process-knowledge-83" xsi:type="Relationship" relationshipRef="id-rel-64" source="id-node-v3b-process-knowledge-b-role-approver" target="id-node-v3b-process-knowledge-b-pr-approve" />
+        <connection identifier="id-conn-v3b-process-knowledge-84" xsi:type="Relationship" relationshipRef="id-rel-65" source="id-node-v3b-process-knowledge-b-role-validator" target="id-node-v3b-process-knowledge-b-pr-assure" />
+        <connection identifier="id-conn-v3b-process-knowledge-85" xsi:type="Relationship" relationshipRef="id-rel-66" source="id-node-v3b-process-knowledge-b-act-integ" target="id-node-v3b-process-knowledge-b-pr-submit" />
+        <connection identifier="id-conn-v3b-process-knowledge-86" xsi:type="Relationship" relationshipRef="id-rel-67" source="id-node-v3b-process-knowledge-b-act-ops" target="id-node-v3b-process-knowledge-b-pr-report" />
+        <connection identifier="id-conn-v3b-process-knowledge-87" xsi:type="Relationship" relationshipRef="id-rel-68" source="id-node-v3b-process-knowledge-b-act-eng" target="id-node-v3b-process-knowledge-b-pr-check" />
+        <connection identifier="id-conn-v3b-process-knowledge-88" xsi:type="Relationship" relationshipRef="id-rel-69" source="id-node-v3b-process-knowledge-b-act-eng" target="id-node-v3b-process-knowledge-b-pr-publish" />
+        <connection identifier="id-conn-v3b-process-knowledge-89" xsi:type="Relationship" relationshipRef="id-rel-70" source="id-node-v3b-process-knowledge-b-act-eng" target="id-node-v3b-process-knowledge-b-pr-quarantine" />
+        <connection identifier="id-conn-v3b-process-knowledge-90" xsi:type="Relationship" relationshipRef="id-rel-71" source="id-node-v3b-process-knowledge-b-act-rai" target="id-node-v3b-process-knowledge-b-pr-assure" />
+        <connection identifier="id-conn-v3b-process-knowledge-91" xsi:type="Relationship" relationshipRef="id-rel-72" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-pr-golive" />
+        <connection identifier="id-conn-v3b-process-knowledge-92" xsi:type="Relationship" relationshipRef="id-rel-73" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-act-compl" />
+        <connection identifier="id-conn-v3b-process-knowledge-93" xsi:type="Relationship" relationshipRef="id-rel-74" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-act-modelrisk" />
+        <connection identifier="id-conn-v3b-process-knowledge-94" xsi:type="Relationship" relationshipRef="id-rel-75" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-act-aiprod" />
+        <connection identifier="id-conn-v3b-process-knowledge-95" xsi:type="Relationship" relationshipRef="id-rel-76" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-act-dpo" />
+        <connection identifier="id-conn-v3b-process-knowledge-96" xsi:type="Relationship" relationshipRef="id-rel-77" source="id-node-v3b-process-knowledge-b-col-board" target="id-node-v3b-process-knowledge-b-act-itsec" />
+        <connection identifier="id-conn-v3b-process-knowledge-97" xsi:type="Relationship" relationshipRef="id-rel-80" source="id-node-v3b-process-knowledge-b-ev-change" target="id-node-v3b-process-knowledge-b-pr-submit" />
+        <connection identifier="id-conn-v3b-process-knowledge-98" xsi:type="Relationship" relationshipRef="id-rel-81" source="id-node-v3b-process-knowledge-b-pr-submit" target="id-node-v3b-process-knowledge-b-pr-check" />
+        <connection identifier="id-conn-v3b-process-knowledge-99" xsi:type="Relationship" relationshipRef="id-rel-82" source="id-node-v3b-process-knowledge-b-pr-check" target="id-node-v3b-process-knowledge-b-pr-approve" />
+        <connection identifier="id-conn-v3b-process-knowledge-100" xsi:type="Relationship" relationshipRef="id-rel-83" source="id-node-v3b-process-knowledge-b-pr-approve" target="id-node-v3b-process-knowledge-b-pr-publish" />
+        <connection identifier="id-conn-v3b-process-knowledge-101" xsi:type="Relationship" relationshipRef="id-rel-84" source="id-node-v3b-process-knowledge-b-pr-check" target="id-node-v3b-process-knowledge-b-pr-quarantine" />
+        <connection identifier="id-conn-v3b-process-knowledge-102" xsi:type="Relationship" relationshipRef="id-rel-85" source="id-node-v3b-process-knowledge-b-pr-assure" target="id-node-v3b-process-knowledge-b-pr-golive" />
+        <connection identifier="id-conn-v3b-process-knowledge-103" xsi:type="Relationship" relationshipRef="id-rel-88" source="id-node-v3b-process-knowledge-b-pr-check" target="id-node-v3b-process-knowledge-b-sv-validation" />
+        <connection identifier="id-conn-v3b-process-knowledge-104" xsi:type="Relationship" relationshipRef="id-rel-89" source="id-node-v3b-process-knowledge-b-pr-evidence" target="id-node-v3b-process-knowledge-b-sv-evidence" />
+        <connection identifier="id-conn-v3b-process-knowledge-105" xsi:type="Relationship" relationshipRef="id-rel-92" source="id-node-v3b-process-knowledge-b-sv-validation" target="id-node-v3b-process-knowledge-b-act-integ" />
+        <connection identifier="id-conn-v3b-process-knowledge-106" xsi:type="Relationship" relationshipRef="id-rel-104" source="id-node-v3b-process-knowledge-b-pr-submit" target="id-node-v3b-process-knowledge-b-ob-submission" />
+        <connection identifier="id-conn-v3b-process-knowledge-107" xsi:type="Relationship" relationshipRef="id-rel-105" source="id-node-v3b-process-knowledge-b-pr-check" target="id-node-v3b-process-knowledge-b-ob-submission" />
+        <connection identifier="id-conn-v3b-process-knowledge-108" xsi:type="Relationship" relationshipRef="id-rel-110" source="id-node-v3b-process-knowledge-b-pr-publish" target="id-node-v3b-process-knowledge-b-ob-rulebook" />
       </view>
       <view identifier="id-view-v4a-app-answering" xsi:type="Diagram">
         <name xml:lang="en">Application cooperation 1 of 3: answering a question (the serving path)</name>
@@ -4829,28 +5282,28 @@
             <fillColor r="181" g="255" b="255" />
           </style>
         </node>
-        <connection identifier="id-conn-v4a-app-answering-96" xsi:type="Relationship" relationshipRef="id-rel-159" source="id-node-v4a-app-answering-a-c-api" target="id-node-v4a-app-answering-a-i-rest" />
-        <connection identifier="id-conn-v4a-app-answering-97" xsi:type="Relationship" relationshipRef="id-rel-175" source="id-node-v4a-app-answering-a-c-api" target="id-node-v4a-app-answering-a-c-mask" />
-        <connection identifier="id-conn-v4a-app-answering-98" xsi:type="Relationship" relationshipRef="id-rel-176" source="id-node-v4a-app-answering-a-c-mask" target="id-node-v4a-app-answering-a-c-gate" />
-        <connection identifier="id-conn-v4a-app-answering-99" xsi:type="Relationship" relationshipRef="id-rel-177" source="id-node-v4a-app-answering-a-c-gate" target="id-node-v4a-app-answering-a-c-retrieve" />
-        <connection identifier="id-conn-v4a-app-answering-100" xsi:type="Relationship" relationshipRef="id-rel-178" source="id-node-v4a-app-answering-a-c-retrieve" target="id-node-v4a-app-answering-a-c-gen" />
-        <connection identifier="id-conn-v4a-app-answering-101" xsi:type="Relationship" relationshipRef="id-rel-179" source="id-node-v4a-app-answering-a-c-gen" target="id-node-v4a-app-answering-a-c-contract" />
-        <connection identifier="id-conn-v4a-app-answering-102" xsi:type="Relationship" relationshipRef="id-rel-180" source="id-node-v4a-app-answering-a-c-contract" target="id-node-v4a-app-answering-a-c-audit" />
-        <connection identifier="id-conn-v4a-app-answering-103" xsi:type="Relationship" relationshipRef="id-rel-181" source="id-node-v4a-app-answering-a-c-gate" target="id-node-v4a-app-answering-a-c-audit" />
-        <connection identifier="id-conn-v4a-app-answering-104" xsi:type="Relationship" relationshipRef="id-rel-182" source="id-node-v4a-app-answering-a-c-guard" target="id-node-v4a-app-answering-a-c-contract" />
-        <connection identifier="id-conn-v4a-app-answering-105" xsi:type="Relationship" relationshipRef="id-rel-183" source="id-node-v4a-app-answering-a-c-meaning" target="id-node-v4a-app-answering-a-c-contract" />
-        <connection identifier="id-conn-v4a-app-answering-106" xsi:type="Relationship" relationshipRef="id-rel-188" source="id-node-v4a-app-answering-a-c-embed" target="id-node-v4a-app-answering-a-c-retrieve" />
-        <connection identifier="id-conn-v4a-app-answering-107" xsi:type="Relationship" relationshipRef="id-rel-200" source="id-node-v4a-app-answering-a-x-gw" target="id-node-v4a-app-answering-a-i-rest" />
-        <connection identifier="id-conn-v4a-app-answering-108" xsi:type="Relationship" relationshipRef="id-rel-201" source="id-node-v4a-app-answering-a-x-apps" target="id-node-v4a-app-answering-a-x-gw" />
-        <connection identifier="id-conn-v4a-app-answering-109" xsi:type="Relationship" relationshipRef="id-rel-202" source="id-node-v4a-app-answering-a-x-desktop" target="id-node-v4a-app-answering-a-x-gw" />
-        <connection identifier="id-conn-v4a-app-answering-110" xsi:type="Relationship" relationshipRef="id-rel-203" source="id-node-v4a-app-answering-a-x-idp" target="id-node-v4a-app-answering-a-x-gw" />
-        <connection identifier="id-conn-v4a-app-answering-111" xsi:type="Relationship" relationshipRef="id-rel-205" source="id-node-v4a-app-answering-a-c-api" target="id-node-v4a-app-answering-a-x-ccs" />
-        <connection identifier="id-conn-v4a-app-answering-112" xsi:type="Relationship" relationshipRef="id-rel-207" source="id-node-v4a-app-answering-a-c-audit" target="id-node-v4a-app-answering-a-x-monitor" />
-        <connection identifier="id-conn-v4a-app-answering-113" xsi:type="Relationship" relationshipRef="id-rel-209" source="id-node-v4a-app-answering-a-x-gw" target="id-node-v4a-app-answering-a-c-api" />
-        <connection identifier="id-conn-v4a-app-answering-114" xsi:type="Relationship" relationshipRef="id-rel-213" source="id-node-v4a-app-answering-a-c-retrieve" target="id-node-v4a-app-answering-a-d-rulebook" />
-        <connection identifier="id-conn-v4a-app-answering-115" xsi:type="Relationship" relationshipRef="id-rel-214" source="id-node-v4a-app-answering-a-c-audit" target="id-node-v4a-app-answering-a-d-audit" />
-        <connection identifier="id-conn-v4a-app-answering-116" xsi:type="Relationship" relationshipRef="id-rel-215" source="id-node-v4a-app-answering-a-c-kpi" target="id-node-v4a-app-answering-a-d-kpi" />
-        <connection identifier="id-conn-v4a-app-answering-117" xsi:type="Relationship" relationshipRef="id-rel-216" source="id-node-v4a-app-answering-a-c-embed" target="id-node-v4a-app-answering-a-d-rulebook" />
+        <connection identifier="id-conn-v4a-app-answering-109" xsi:type="Relationship" relationshipRef="id-rel-159" source="id-node-v4a-app-answering-a-c-api" target="id-node-v4a-app-answering-a-i-rest" />
+        <connection identifier="id-conn-v4a-app-answering-110" xsi:type="Relationship" relationshipRef="id-rel-175" source="id-node-v4a-app-answering-a-c-api" target="id-node-v4a-app-answering-a-c-mask" />
+        <connection identifier="id-conn-v4a-app-answering-111" xsi:type="Relationship" relationshipRef="id-rel-176" source="id-node-v4a-app-answering-a-c-mask" target="id-node-v4a-app-answering-a-c-gate" />
+        <connection identifier="id-conn-v4a-app-answering-112" xsi:type="Relationship" relationshipRef="id-rel-177" source="id-node-v4a-app-answering-a-c-gate" target="id-node-v4a-app-answering-a-c-retrieve" />
+        <connection identifier="id-conn-v4a-app-answering-113" xsi:type="Relationship" relationshipRef="id-rel-178" source="id-node-v4a-app-answering-a-c-retrieve" target="id-node-v4a-app-answering-a-c-gen" />
+        <connection identifier="id-conn-v4a-app-answering-114" xsi:type="Relationship" relationshipRef="id-rel-179" source="id-node-v4a-app-answering-a-c-gen" target="id-node-v4a-app-answering-a-c-contract" />
+        <connection identifier="id-conn-v4a-app-answering-115" xsi:type="Relationship" relationshipRef="id-rel-180" source="id-node-v4a-app-answering-a-c-contract" target="id-node-v4a-app-answering-a-c-audit" />
+        <connection identifier="id-conn-v4a-app-answering-116" xsi:type="Relationship" relationshipRef="id-rel-181" source="id-node-v4a-app-answering-a-c-gate" target="id-node-v4a-app-answering-a-c-audit" />
+        <connection identifier="id-conn-v4a-app-answering-117" xsi:type="Relationship" relationshipRef="id-rel-182" source="id-node-v4a-app-answering-a-c-guard" target="id-node-v4a-app-answering-a-c-contract" />
+        <connection identifier="id-conn-v4a-app-answering-118" xsi:type="Relationship" relationshipRef="id-rel-183" source="id-node-v4a-app-answering-a-c-meaning" target="id-node-v4a-app-answering-a-c-contract" />
+        <connection identifier="id-conn-v4a-app-answering-119" xsi:type="Relationship" relationshipRef="id-rel-188" source="id-node-v4a-app-answering-a-c-embed" target="id-node-v4a-app-answering-a-c-retrieve" />
+        <connection identifier="id-conn-v4a-app-answering-120" xsi:type="Relationship" relationshipRef="id-rel-200" source="id-node-v4a-app-answering-a-x-gw" target="id-node-v4a-app-answering-a-i-rest" />
+        <connection identifier="id-conn-v4a-app-answering-121" xsi:type="Relationship" relationshipRef="id-rel-201" source="id-node-v4a-app-answering-a-x-apps" target="id-node-v4a-app-answering-a-x-gw" />
+        <connection identifier="id-conn-v4a-app-answering-122" xsi:type="Relationship" relationshipRef="id-rel-202" source="id-node-v4a-app-answering-a-x-desktop" target="id-node-v4a-app-answering-a-x-gw" />
+        <connection identifier="id-conn-v4a-app-answering-123" xsi:type="Relationship" relationshipRef="id-rel-203" source="id-node-v4a-app-answering-a-x-idp" target="id-node-v4a-app-answering-a-x-gw" />
+        <connection identifier="id-conn-v4a-app-answering-124" xsi:type="Relationship" relationshipRef="id-rel-205" source="id-node-v4a-app-answering-a-c-api" target="id-node-v4a-app-answering-a-x-ccs" />
+        <connection identifier="id-conn-v4a-app-answering-125" xsi:type="Relationship" relationshipRef="id-rel-207" source="id-node-v4a-app-answering-a-c-audit" target="id-node-v4a-app-answering-a-x-monitor" />
+        <connection identifier="id-conn-v4a-app-answering-126" xsi:type="Relationship" relationshipRef="id-rel-209" source="id-node-v4a-app-answering-a-x-gw" target="id-node-v4a-app-answering-a-c-api" />
+        <connection identifier="id-conn-v4a-app-answering-127" xsi:type="Relationship" relationshipRef="id-rel-213" source="id-node-v4a-app-answering-a-c-retrieve" target="id-node-v4a-app-answering-a-d-rulebook" />
+        <connection identifier="id-conn-v4a-app-answering-128" xsi:type="Relationship" relationshipRef="id-rel-214" source="id-node-v4a-app-answering-a-c-audit" target="id-node-v4a-app-answering-a-d-audit" />
+        <connection identifier="id-conn-v4a-app-answering-129" xsi:type="Relationship" relationshipRef="id-rel-215" source="id-node-v4a-app-answering-a-c-kpi" target="id-node-v4a-app-answering-a-d-kpi" />
+        <connection identifier="id-conn-v4a-app-answering-130" xsi:type="Relationship" relationshipRef="id-rel-216" source="id-node-v4a-app-answering-a-c-embed" target="id-node-v4a-app-answering-a-d-rulebook" />
       </view>
       <view identifier="id-view-v4b-app-knowledge" xsi:type="Diagram">
         <name xml:lang="en">Application cooperation 2 of 3: keeping knowledge current (the governed pipeline)</name>
@@ -4955,21 +5408,21 @@
             <fillColor r="181" g="255" b="255" />
           </style>
         </node>
-        <connection identifier="id-conn-v4b-app-knowledge-118" xsi:type="Relationship" relationshipRef="id-rel-184" source="id-node-v4b-app-knowledge-a-c-intake" target="id-node-v4b-app-knowledge-a-c-sensor" />
-        <connection identifier="id-conn-v4b-app-knowledge-119" xsi:type="Relationship" relationshipRef="id-rel-185" source="id-node-v4b-app-knowledge-a-c-sensor" target="id-node-v4b-app-knowledge-a-c-setlevel" />
-        <connection identifier="id-conn-v4b-app-knowledge-120" xsi:type="Relationship" relationshipRef="id-rel-186" source="id-node-v4b-app-knowledge-a-c-setlevel" target="id-node-v4b-app-knowledge-a-c-approver" />
-        <connection identifier="id-conn-v4b-app-knowledge-121" xsi:type="Relationship" relationshipRef="id-rel-187" source="id-node-v4b-app-knowledge-a-c-approver" target="id-node-v4b-app-knowledge-a-c-publish" />
-        <connection identifier="id-conn-v4b-app-knowledge-122" xsi:type="Relationship" relationshipRef="id-rel-189" source="id-node-v4b-app-knowledge-a-c-boagents" target="id-node-v4b-app-knowledge-a-c-approver" />
-        <connection identifier="id-conn-v4b-app-knowledge-123" xsi:type="Relationship" relationshipRef="id-rel-190" source="id-node-v4b-app-knowledge-a-c-agentrt" target="id-node-v4b-app-knowledge-a-c-boagents" />
-        <connection identifier="id-conn-v4b-app-knowledge-124" xsi:type="Relationship" relationshipRef="id-rel-199" source="id-node-v4b-app-knowledge-a-x-keyfacts" target="id-node-v4b-app-knowledge-a-i-intake" />
-        <connection identifier="id-conn-v4b-app-knowledge-125" xsi:type="Relationship" relationshipRef="id-rel-206" source="id-node-v4b-app-knowledge-a-x-catalogue" target="id-node-v4b-app-knowledge-a-i-govread" />
-        <connection identifier="id-conn-v4b-app-knowledge-126" xsi:type="Relationship" relationshipRef="id-rel-216" source="id-node-v4b-app-knowledge-a-c-embed" target="id-node-v4b-app-knowledge-a-d-rulebook" />
-        <connection identifier="id-conn-v4b-app-knowledge-127" xsi:type="Relationship" relationshipRef="id-rel-217" source="id-node-v4b-app-knowledge-a-c-intake" target="id-node-v4b-app-knowledge-a-d-source" />
-        <connection identifier="id-conn-v4b-app-knowledge-128" xsi:type="Relationship" relationshipRef="id-rel-218" source="id-node-v4b-app-knowledge-a-c-intake" target="id-node-v4b-app-knowledge-a-d-submission" />
-        <connection identifier="id-conn-v4b-app-knowledge-129" xsi:type="Relationship" relationshipRef="id-rel-219" source="id-node-v4b-app-knowledge-a-c-intake" target="id-node-v4b-app-knowledge-a-d-valrep" />
-        <connection identifier="id-conn-v4b-app-knowledge-130" xsi:type="Relationship" relationshipRef="id-rel-220" source="id-node-v4b-app-knowledge-a-c-setlevel" target="id-node-v4b-app-knowledge-a-d-cand" />
-        <connection identifier="id-conn-v4b-app-knowledge-131" xsi:type="Relationship" relationshipRef="id-rel-221" source="id-node-v4b-app-knowledge-a-c-publish" target="id-node-v4b-app-knowledge-a-d-approved" />
-        <connection identifier="id-conn-v4b-app-knowledge-132" xsi:type="Relationship" relationshipRef="id-rel-222" source="id-node-v4b-app-knowledge-a-c-catalogue" target="id-node-v4b-app-knowledge-a-d-product" />
+        <connection identifier="id-conn-v4b-app-knowledge-131" xsi:type="Relationship" relationshipRef="id-rel-184" source="id-node-v4b-app-knowledge-a-c-intake" target="id-node-v4b-app-knowledge-a-c-sensor" />
+        <connection identifier="id-conn-v4b-app-knowledge-132" xsi:type="Relationship" relationshipRef="id-rel-185" source="id-node-v4b-app-knowledge-a-c-sensor" target="id-node-v4b-app-knowledge-a-c-setlevel" />
+        <connection identifier="id-conn-v4b-app-knowledge-133" xsi:type="Relationship" relationshipRef="id-rel-186" source="id-node-v4b-app-knowledge-a-c-setlevel" target="id-node-v4b-app-knowledge-a-c-approver" />
+        <connection identifier="id-conn-v4b-app-knowledge-134" xsi:type="Relationship" relationshipRef="id-rel-187" source="id-node-v4b-app-knowledge-a-c-approver" target="id-node-v4b-app-knowledge-a-c-publish" />
+        <connection identifier="id-conn-v4b-app-knowledge-135" xsi:type="Relationship" relationshipRef="id-rel-189" source="id-node-v4b-app-knowledge-a-c-boagents" target="id-node-v4b-app-knowledge-a-c-approver" />
+        <connection identifier="id-conn-v4b-app-knowledge-136" xsi:type="Relationship" relationshipRef="id-rel-190" source="id-node-v4b-app-knowledge-a-c-agentrt" target="id-node-v4b-app-knowledge-a-c-boagents" />
+        <connection identifier="id-conn-v4b-app-knowledge-137" xsi:type="Relationship" relationshipRef="id-rel-199" source="id-node-v4b-app-knowledge-a-x-keyfacts" target="id-node-v4b-app-knowledge-a-i-intake" />
+        <connection identifier="id-conn-v4b-app-knowledge-138" xsi:type="Relationship" relationshipRef="id-rel-206" source="id-node-v4b-app-knowledge-a-x-catalogue" target="id-node-v4b-app-knowledge-a-i-govread" />
+        <connection identifier="id-conn-v4b-app-knowledge-139" xsi:type="Relationship" relationshipRef="id-rel-216" source="id-node-v4b-app-knowledge-a-c-embed" target="id-node-v4b-app-knowledge-a-d-rulebook" />
+        <connection identifier="id-conn-v4b-app-knowledge-140" xsi:type="Relationship" relationshipRef="id-rel-217" source="id-node-v4b-app-knowledge-a-c-intake" target="id-node-v4b-app-knowledge-a-d-source" />
+        <connection identifier="id-conn-v4b-app-knowledge-141" xsi:type="Relationship" relationshipRef="id-rel-218" source="id-node-v4b-app-knowledge-a-c-intake" target="id-node-v4b-app-knowledge-a-d-submission" />
+        <connection identifier="id-conn-v4b-app-knowledge-142" xsi:type="Relationship" relationshipRef="id-rel-219" source="id-node-v4b-app-knowledge-a-c-intake" target="id-node-v4b-app-knowledge-a-d-valrep" />
+        <connection identifier="id-conn-v4b-app-knowledge-143" xsi:type="Relationship" relationshipRef="id-rel-220" source="id-node-v4b-app-knowledge-a-c-setlevel" target="id-node-v4b-app-knowledge-a-d-cand" />
+        <connection identifier="id-conn-v4b-app-knowledge-144" xsi:type="Relationship" relationshipRef="id-rel-221" source="id-node-v4b-app-knowledge-a-c-publish" target="id-node-v4b-app-knowledge-a-d-approved" />
+        <connection identifier="id-conn-v4b-app-knowledge-145" xsi:type="Relationship" relationshipRef="id-rel-222" source="id-node-v4b-app-knowledge-a-c-catalogue" target="id-node-v4b-app-knowledge-a-d-product" />
       </view>
       <view identifier="id-view-v4c-app-agents" xsi:type="Diagram">
         <name xml:lang="en">Application cooperation 3 of 3: the agent platform and what comes after go-live</name>
@@ -5069,18 +5522,18 @@
             <fillColor r="181" g="255" b="255" />
           </style>
         </node>
-        <connection identifier="id-conn-v4c-app-agents-133" xsi:type="Relationship" relationshipRef="id-rel-161" source="id-node-v4c-app-agents-a-c-mcp" target="id-node-v4c-app-agents-a-i-mcp" />
-        <connection identifier="id-conn-v4c-app-agents-134" xsi:type="Relationship" relationshipRef="id-rel-164" source="id-node-v4c-app-agents-a-c-evidence" target="id-node-v4c-app-agents-a-i-evidence" />
-        <connection identifier="id-conn-v4c-app-agents-135" xsi:type="Relationship" relationshipRef="id-rel-189" source="id-node-v4c-app-agents-a-c-boagents" target="id-node-v4c-app-agents-a-c-approver" />
-        <connection identifier="id-conn-v4c-app-agents-136" xsi:type="Relationship" relationshipRef="id-rel-190" source="id-node-v4c-app-agents-a-c-agentrt" target="id-node-v4c-app-agents-a-c-boagents" />
-        <connection identifier="id-conn-v4c-app-agents-137" xsi:type="Relationship" relationshipRef="id-rel-191" source="id-node-v4c-app-agents-a-c-router" target="id-node-v4c-app-agents-a-c-answeragent" />
-        <connection identifier="id-conn-v4c-app-agents-138" xsi:type="Relationship" relationshipRef="id-rel-192" source="id-node-v4c-app-agents-a-c-api" target="id-node-v4c-app-agents-a-c-router" />
-        <connection identifier="id-conn-v4c-app-agents-139" xsi:type="Relationship" relationshipRef="id-rel-193" source="id-node-v4c-app-agents-a-c-agentrt" target="id-node-v4c-app-agents-a-c-answeragent" />
-        <connection identifier="id-conn-v4c-app-agents-140" xsi:type="Relationship" relationshipRef="id-rel-194" source="id-node-v4c-app-agents-a-c-agentrt" target="id-node-v4c-app-agents-a-c-triage" />
-        <connection identifier="id-conn-v4c-app-agents-141" xsi:type="Relationship" relationshipRef="id-rel-195" source="id-node-v4c-app-agents-a-c-mcp" target="id-node-v4c-app-agents-a-c-answeragent" />
-        <connection identifier="id-conn-v4c-app-agents-142" xsi:type="Relationship" relationshipRef="id-rel-208" source="id-node-v4c-app-agents-a-x-bankai" target="id-node-v4c-app-agents-a-i-mcp" />
-        <connection identifier="id-conn-v4c-app-agents-143" xsi:type="Relationship" relationshipRef="id-rel-209" source="id-node-v4c-app-agents-a-x-gw" target="id-node-v4c-app-agents-a-c-api" />
-        <connection identifier="id-conn-v4c-app-agents-144" xsi:type="Relationship" relationshipRef="id-rel-223" source="id-node-v4c-app-agents-a-c-memory" target="id-node-v4c-app-agents-a-d-conv" />
+        <connection identifier="id-conn-v4c-app-agents-146" xsi:type="Relationship" relationshipRef="id-rel-161" source="id-node-v4c-app-agents-a-c-mcp" target="id-node-v4c-app-agents-a-i-mcp" />
+        <connection identifier="id-conn-v4c-app-agents-147" xsi:type="Relationship" relationshipRef="id-rel-164" source="id-node-v4c-app-agents-a-c-evidence" target="id-node-v4c-app-agents-a-i-evidence" />
+        <connection identifier="id-conn-v4c-app-agents-148" xsi:type="Relationship" relationshipRef="id-rel-189" source="id-node-v4c-app-agents-a-c-boagents" target="id-node-v4c-app-agents-a-c-approver" />
+        <connection identifier="id-conn-v4c-app-agents-149" xsi:type="Relationship" relationshipRef="id-rel-190" source="id-node-v4c-app-agents-a-c-agentrt" target="id-node-v4c-app-agents-a-c-boagents" />
+        <connection identifier="id-conn-v4c-app-agents-150" xsi:type="Relationship" relationshipRef="id-rel-191" source="id-node-v4c-app-agents-a-c-router" target="id-node-v4c-app-agents-a-c-answeragent" />
+        <connection identifier="id-conn-v4c-app-agents-151" xsi:type="Relationship" relationshipRef="id-rel-192" source="id-node-v4c-app-agents-a-c-api" target="id-node-v4c-app-agents-a-c-router" />
+        <connection identifier="id-conn-v4c-app-agents-152" xsi:type="Relationship" relationshipRef="id-rel-193" source="id-node-v4c-app-agents-a-c-agentrt" target="id-node-v4c-app-agents-a-c-answeragent" />
+        <connection identifier="id-conn-v4c-app-agents-153" xsi:type="Relationship" relationshipRef="id-rel-194" source="id-node-v4c-app-agents-a-c-agentrt" target="id-node-v4c-app-agents-a-c-triage" />
+        <connection identifier="id-conn-v4c-app-agents-154" xsi:type="Relationship" relationshipRef="id-rel-195" source="id-node-v4c-app-agents-a-c-mcp" target="id-node-v4c-app-agents-a-c-answeragent" />
+        <connection identifier="id-conn-v4c-app-agents-155" xsi:type="Relationship" relationshipRef="id-rel-208" source="id-node-v4c-app-agents-a-x-bankai" target="id-node-v4c-app-agents-a-i-mcp" />
+        <connection identifier="id-conn-v4c-app-agents-156" xsi:type="Relationship" relationshipRef="id-rel-209" source="id-node-v4c-app-agents-a-x-gw" target="id-node-v4c-app-agents-a-c-api" />
+        <connection identifier="id-conn-v4c-app-agents-157" xsi:type="Relationship" relationshipRef="id-rel-223" source="id-node-v4c-app-agents-a-c-memory" target="id-node-v4c-app-agents-a-d-conv" />
       </view>
       <view identifier="id-view-v5-data-ai" xsi:type="Diagram">
         <name xml:lang="en">Data and AI: the facts, the models that touch them, the checks around the models, and what they run on</name>
@@ -5225,39 +5678,39 @@
             <fillColor r="201" g="231" b="183" />
           </style>
         </node>
-        <connection identifier="id-conn-v5-data-ai-145" xsi:type="Relationship" relationshipRef="id-rel-115" source="id-node-v5-data-ai-b-ob-rulebook" target="id-node-v5-data-ai-b-ob-rule" />
-        <connection identifier="id-conn-v5-data-ai-146" xsi:type="Relationship" relationshipRef="id-rel-177" source="id-node-v5-data-ai-a-c-gate" target="id-node-v5-data-ai-a-c-retrieve" />
-        <connection identifier="id-conn-v5-data-ai-147" xsi:type="Relationship" relationshipRef="id-rel-178" source="id-node-v5-data-ai-a-c-retrieve" target="id-node-v5-data-ai-a-c-gen" />
-        <connection identifier="id-conn-v5-data-ai-148" xsi:type="Relationship" relationshipRef="id-rel-179" source="id-node-v5-data-ai-a-c-gen" target="id-node-v5-data-ai-a-c-contract" />
-        <connection identifier="id-conn-v5-data-ai-149" xsi:type="Relationship" relationshipRef="id-rel-180" source="id-node-v5-data-ai-a-c-contract" target="id-node-v5-data-ai-a-c-audit" />
-        <connection identifier="id-conn-v5-data-ai-150" xsi:type="Relationship" relationshipRef="id-rel-181" source="id-node-v5-data-ai-a-c-gate" target="id-node-v5-data-ai-a-c-audit" />
-        <connection identifier="id-conn-v5-data-ai-151" xsi:type="Relationship" relationshipRef="id-rel-182" source="id-node-v5-data-ai-a-c-guard" target="id-node-v5-data-ai-a-c-contract" />
-        <connection identifier="id-conn-v5-data-ai-152" xsi:type="Relationship" relationshipRef="id-rel-183" source="id-node-v5-data-ai-a-c-meaning" target="id-node-v5-data-ai-a-c-contract" />
-        <connection identifier="id-conn-v5-data-ai-153" xsi:type="Relationship" relationshipRef="id-rel-188" source="id-node-v5-data-ai-a-c-embed" target="id-node-v5-data-ai-a-c-retrieve" />
-        <connection identifier="id-conn-v5-data-ai-154" xsi:type="Relationship" relationshipRef="id-rel-196" source="id-node-v5-data-ai-a-c-train" target="id-node-v5-data-ai-a-c-exam" />
-        <connection identifier="id-conn-v5-data-ai-155" xsi:type="Relationship" relationshipRef="id-rel-197" source="id-node-v5-data-ai-a-c-train" target="id-node-v5-data-ai-s-res-model" />
-        <connection identifier="id-conn-v5-data-ai-156" xsi:type="Relationship" relationshipRef="id-rel-213" source="id-node-v5-data-ai-a-c-retrieve" target="id-node-v5-data-ai-a-d-rulebook" />
-        <connection identifier="id-conn-v5-data-ai-157" xsi:type="Relationship" relationshipRef="id-rel-214" source="id-node-v5-data-ai-a-c-audit" target="id-node-v5-data-ai-a-d-audit" />
-        <connection identifier="id-conn-v5-data-ai-158" xsi:type="Relationship" relationshipRef="id-rel-215" source="id-node-v5-data-ai-a-c-kpi" target="id-node-v5-data-ai-a-d-kpi" />
-        <connection identifier="id-conn-v5-data-ai-159" xsi:type="Relationship" relationshipRef="id-rel-216" source="id-node-v5-data-ai-a-c-embed" target="id-node-v5-data-ai-a-d-rulebook" />
-        <connection identifier="id-conn-v5-data-ai-160" xsi:type="Relationship" relationshipRef="id-rel-225" source="id-node-v5-data-ai-a-d-rulebook" target="id-node-v5-data-ai-b-ob-rulebook" />
-        <connection identifier="id-conn-v5-data-ai-161" xsi:type="Relationship" relationshipRef="id-rel-228" source="id-node-v5-data-ai-a-d-audit" target="id-node-v5-data-ai-b-ob-audit" />
-        <connection identifier="id-conn-v5-data-ai-162" xsi:type="Relationship" relationshipRef="id-rel-229" source="id-node-v5-data-ai-a-d-kpi" target="id-node-v5-data-ai-b-ob-kpi" />
-        <connection identifier="id-conn-v5-data-ai-163" xsi:type="Relationship" relationshipRef="id-rel-234" source="id-node-v5-data-ai-t-n-db" target="id-node-v5-data-ai-t-ss-pg" />
-        <connection identifier="id-conn-v5-data-ai-164" xsi:type="Relationship" relationshipRef="id-rel-235" source="id-node-v5-data-ai-t-n-model" target="id-node-v5-data-ai-t-ss-ollama" />
-        <connection identifier="id-conn-v5-data-ai-165" xsi:type="Relationship" relationshipRef="id-rel-236" source="id-node-v5-data-ai-t-n-model" target="id-node-v5-data-ai-t-ss-vllm" />
-        <connection identifier="id-conn-v5-data-ai-166" xsi:type="Relationship" relationshipRef="id-rel-238" source="id-node-v5-data-ai-t-n-model" target="id-node-v5-data-ai-t-art-model" />
-        <connection identifier="id-conn-v5-data-ai-167" xsi:type="Relationship" relationshipRef="id-rel-239" source="id-node-v5-data-ai-t-n-model" target="id-node-v5-data-ai-t-art-embed" />
-        <connection identifier="id-conn-v5-data-ai-168" xsi:type="Relationship" relationshipRef="id-rel-244" source="id-node-v5-data-ai-t-art-model" target="id-node-v5-data-ai-a-c-gen" />
-        <connection identifier="id-conn-v5-data-ai-169" xsi:type="Relationship" relationshipRef="id-rel-245" source="id-node-v5-data-ai-t-art-embed" target="id-node-v5-data-ai-a-c-embed" />
-        <connection identifier="id-conn-v5-data-ai-170" xsi:type="Relationship" relationshipRef="id-rel-246" source="id-node-v5-data-ai-t-ss-pg" target="id-node-v5-data-ai-a-c-retrieve" />
-        <connection identifier="id-conn-v5-data-ai-171" xsi:type="Relationship" relationshipRef="id-rel-247" source="id-node-v5-data-ai-t-ss-pg" target="id-node-v5-data-ai-a-c-audit" />
-        <connection identifier="id-conn-v5-data-ai-172" xsi:type="Relationship" relationshipRef="id-rel-248" source="id-node-v5-data-ai-t-ss-ollama" target="id-node-v5-data-ai-a-c-gen" />
-        <connection identifier="id-conn-v5-data-ai-173" xsi:type="Relationship" relationshipRef="id-rel-249" source="id-node-v5-data-ai-t-ss-vllm" target="id-node-v5-data-ai-a-c-gen" />
-        <connection identifier="id-conn-v5-data-ai-174" xsi:type="Relationship" relationshipRef="id-rel-253" source="id-node-v5-data-ai-t-n-model" target="id-node-v5-data-ai-t-ts-infer" />
-        <connection identifier="id-conn-v5-data-ai-175" xsi:type="Relationship" relationshipRef="id-rel-254" source="id-node-v5-data-ai-t-n-db" target="id-node-v5-data-ai-t-ts-vector" />
-        <connection identifier="id-conn-v5-data-ai-176" xsi:type="Relationship" relationshipRef="id-rel-256" source="id-node-v5-data-ai-t-ts-infer" target="id-node-v5-data-ai-a-c-gen" />
-        <connection identifier="id-conn-v5-data-ai-177" xsi:type="Relationship" relationshipRef="id-rel-257" source="id-node-v5-data-ai-t-ts-vector" target="id-node-v5-data-ai-a-c-retrieve" />
+        <connection identifier="id-conn-v5-data-ai-158" xsi:type="Relationship" relationshipRef="id-rel-115" source="id-node-v5-data-ai-b-ob-rulebook" target="id-node-v5-data-ai-b-ob-rule" />
+        <connection identifier="id-conn-v5-data-ai-159" xsi:type="Relationship" relationshipRef="id-rel-177" source="id-node-v5-data-ai-a-c-gate" target="id-node-v5-data-ai-a-c-retrieve" />
+        <connection identifier="id-conn-v5-data-ai-160" xsi:type="Relationship" relationshipRef="id-rel-178" source="id-node-v5-data-ai-a-c-retrieve" target="id-node-v5-data-ai-a-c-gen" />
+        <connection identifier="id-conn-v5-data-ai-161" xsi:type="Relationship" relationshipRef="id-rel-179" source="id-node-v5-data-ai-a-c-gen" target="id-node-v5-data-ai-a-c-contract" />
+        <connection identifier="id-conn-v5-data-ai-162" xsi:type="Relationship" relationshipRef="id-rel-180" source="id-node-v5-data-ai-a-c-contract" target="id-node-v5-data-ai-a-c-audit" />
+        <connection identifier="id-conn-v5-data-ai-163" xsi:type="Relationship" relationshipRef="id-rel-181" source="id-node-v5-data-ai-a-c-gate" target="id-node-v5-data-ai-a-c-audit" />
+        <connection identifier="id-conn-v5-data-ai-164" xsi:type="Relationship" relationshipRef="id-rel-182" source="id-node-v5-data-ai-a-c-guard" target="id-node-v5-data-ai-a-c-contract" />
+        <connection identifier="id-conn-v5-data-ai-165" xsi:type="Relationship" relationshipRef="id-rel-183" source="id-node-v5-data-ai-a-c-meaning" target="id-node-v5-data-ai-a-c-contract" />
+        <connection identifier="id-conn-v5-data-ai-166" xsi:type="Relationship" relationshipRef="id-rel-188" source="id-node-v5-data-ai-a-c-embed" target="id-node-v5-data-ai-a-c-retrieve" />
+        <connection identifier="id-conn-v5-data-ai-167" xsi:type="Relationship" relationshipRef="id-rel-196" source="id-node-v5-data-ai-a-c-train" target="id-node-v5-data-ai-a-c-exam" />
+        <connection identifier="id-conn-v5-data-ai-168" xsi:type="Relationship" relationshipRef="id-rel-197" source="id-node-v5-data-ai-a-c-train" target="id-node-v5-data-ai-s-res-model" />
+        <connection identifier="id-conn-v5-data-ai-169" xsi:type="Relationship" relationshipRef="id-rel-213" source="id-node-v5-data-ai-a-c-retrieve" target="id-node-v5-data-ai-a-d-rulebook" />
+        <connection identifier="id-conn-v5-data-ai-170" xsi:type="Relationship" relationshipRef="id-rel-214" source="id-node-v5-data-ai-a-c-audit" target="id-node-v5-data-ai-a-d-audit" />
+        <connection identifier="id-conn-v5-data-ai-171" xsi:type="Relationship" relationshipRef="id-rel-215" source="id-node-v5-data-ai-a-c-kpi" target="id-node-v5-data-ai-a-d-kpi" />
+        <connection identifier="id-conn-v5-data-ai-172" xsi:type="Relationship" relationshipRef="id-rel-216" source="id-node-v5-data-ai-a-c-embed" target="id-node-v5-data-ai-a-d-rulebook" />
+        <connection identifier="id-conn-v5-data-ai-173" xsi:type="Relationship" relationshipRef="id-rel-225" source="id-node-v5-data-ai-a-d-rulebook" target="id-node-v5-data-ai-b-ob-rulebook" />
+        <connection identifier="id-conn-v5-data-ai-174" xsi:type="Relationship" relationshipRef="id-rel-228" source="id-node-v5-data-ai-a-d-audit" target="id-node-v5-data-ai-b-ob-audit" />
+        <connection identifier="id-conn-v5-data-ai-175" xsi:type="Relationship" relationshipRef="id-rel-229" source="id-node-v5-data-ai-a-d-kpi" target="id-node-v5-data-ai-b-ob-kpi" />
+        <connection identifier="id-conn-v5-data-ai-176" xsi:type="Relationship" relationshipRef="id-rel-234" source="id-node-v5-data-ai-t-n-db" target="id-node-v5-data-ai-t-ss-pg" />
+        <connection identifier="id-conn-v5-data-ai-177" xsi:type="Relationship" relationshipRef="id-rel-235" source="id-node-v5-data-ai-t-n-model" target="id-node-v5-data-ai-t-ss-ollama" />
+        <connection identifier="id-conn-v5-data-ai-178" xsi:type="Relationship" relationshipRef="id-rel-236" source="id-node-v5-data-ai-t-n-model" target="id-node-v5-data-ai-t-ss-vllm" />
+        <connection identifier="id-conn-v5-data-ai-179" xsi:type="Relationship" relationshipRef="id-rel-238" source="id-node-v5-data-ai-t-n-model" target="id-node-v5-data-ai-t-art-model" />
+        <connection identifier="id-conn-v5-data-ai-180" xsi:type="Relationship" relationshipRef="id-rel-239" source="id-node-v5-data-ai-t-n-model" target="id-node-v5-data-ai-t-art-embed" />
+        <connection identifier="id-conn-v5-data-ai-181" xsi:type="Relationship" relationshipRef="id-rel-244" source="id-node-v5-data-ai-t-art-model" target="id-node-v5-data-ai-a-c-gen" />
+        <connection identifier="id-conn-v5-data-ai-182" xsi:type="Relationship" relationshipRef="id-rel-245" source="id-node-v5-data-ai-t-art-embed" target="id-node-v5-data-ai-a-c-embed" />
+        <connection identifier="id-conn-v5-data-ai-183" xsi:type="Relationship" relationshipRef="id-rel-246" source="id-node-v5-data-ai-t-ss-pg" target="id-node-v5-data-ai-a-c-retrieve" />
+        <connection identifier="id-conn-v5-data-ai-184" xsi:type="Relationship" relationshipRef="id-rel-247" source="id-node-v5-data-ai-t-ss-pg" target="id-node-v5-data-ai-a-c-audit" />
+        <connection identifier="id-conn-v5-data-ai-185" xsi:type="Relationship" relationshipRef="id-rel-248" source="id-node-v5-data-ai-t-ss-ollama" target="id-node-v5-data-ai-a-c-gen" />
+        <connection identifier="id-conn-v5-data-ai-186" xsi:type="Relationship" relationshipRef="id-rel-249" source="id-node-v5-data-ai-t-ss-vllm" target="id-node-v5-data-ai-a-c-gen" />
+        <connection identifier="id-conn-v5-data-ai-187" xsi:type="Relationship" relationshipRef="id-rel-253" source="id-node-v5-data-ai-t-n-model" target="id-node-v5-data-ai-t-ts-infer" />
+        <connection identifier="id-conn-v5-data-ai-188" xsi:type="Relationship" relationshipRef="id-rel-254" source="id-node-v5-data-ai-t-n-db" target="id-node-v5-data-ai-t-ts-vector" />
+        <connection identifier="id-conn-v5-data-ai-189" xsi:type="Relationship" relationshipRef="id-rel-256" source="id-node-v5-data-ai-t-ts-infer" target="id-node-v5-data-ai-a-c-gen" />
+        <connection identifier="id-conn-v5-data-ai-190" xsi:type="Relationship" relationshipRef="id-rel-257" source="id-node-v5-data-ai-t-ts-vector" target="id-node-v5-data-ai-a-c-retrieve" />
       </view>
       <view identifier="id-view-v6-layered-impact" xsi:type="Diagram">
         <name xml:lang="en">Layered view: from goal to server, and what a change at any layer touches</name>
@@ -5407,42 +5860,42 @@
             <fillColor r="201" g="231" b="183" />
           </style>
         </node>
-        <connection identifier="id-conn-v6-layered-impact-178" xsi:type="Relationship" relationshipRef="id-rel-37" source="id-node-v6-layered-impact-s-cap-answer" target="id-node-v6-layered-impact-m-g-correct" />
-        <connection identifier="id-conn-v6-layered-impact-179" xsi:type="Relationship" relationshipRef="id-rel-38" source="id-node-v6-layered-impact-s-cap-answer" target="id-node-v6-layered-impact-m-g-contacts" />
-        <connection identifier="id-conn-v6-layered-impact-180" xsi:type="Relationship" relationshipRef="id-rel-41" source="id-node-v6-layered-impact-s-cap-govern" target="id-node-v6-layered-impact-m-g-current" />
-        <connection identifier="id-conn-v6-layered-impact-181" xsi:type="Relationship" relationshipRef="id-rel-42" source="id-node-v6-layered-impact-s-cap-govern" target="id-node-v6-layered-impact-m-g-correct" />
-        <connection identifier="id-conn-v6-layered-impact-182" xsi:type="Relationship" relationshipRef="id-rel-79" source="id-node-v6-layered-impact-b-pr-answer" target="id-node-v6-layered-impact-b-pr-handover" />
-        <connection identifier="id-conn-v6-layered-impact-183" xsi:type="Relationship" relationshipRef="id-rel-86" source="id-node-v6-layered-impact-b-pr-answer" target="id-node-v6-layered-impact-b-sv-answer" />
-        <connection identifier="id-conn-v6-layered-impact-184" xsi:type="Relationship" relationshipRef="id-rel-87" source="id-node-v6-layered-impact-b-pr-handover" target="id-node-v6-layered-impact-b-sv-handover" />
-        <connection identifier="id-conn-v6-layered-impact-185" xsi:type="Relationship" relationshipRef="id-rel-132" source="id-node-v6-layered-impact-a-s-answer" target="id-node-v6-layered-impact-b-pr-answer" />
-        <connection identifier="id-conn-v6-layered-impact-186" xsi:type="Relationship" relationshipRef="id-rel-133" source="id-node-v6-layered-impact-a-s-handover" target="id-node-v6-layered-impact-b-pr-handover" />
-        <connection identifier="id-conn-v6-layered-impact-187" xsi:type="Relationship" relationshipRef="id-rel-136" source="id-node-v6-layered-impact-a-s-publish" target="id-node-v6-layered-impact-b-pr-publish" />
-        <connection identifier="id-conn-v6-layered-impact-188" xsi:type="Relationship" relationshipRef="id-rel-143" source="id-node-v6-layered-impact-a-s-retrieve" target="id-node-v6-layered-impact-a-s-answer" />
-        <connection identifier="id-conn-v6-layered-impact-189" xsi:type="Relationship" relationshipRef="id-rel-144" source="id-node-v6-layered-impact-a-s-verify" target="id-node-v6-layered-impact-a-s-answer" />
-        <connection identifier="id-conn-v6-layered-impact-190" xsi:type="Relationship" relationshipRef="id-rel-146" source="id-node-v6-layered-impact-a-s-handover" target="id-node-v6-layered-impact-a-s-answer" />
-        <connection identifier="id-conn-v6-layered-impact-191" xsi:type="Relationship" relationshipRef="id-rel-147" source="id-node-v6-layered-impact-a-c-api" target="id-node-v6-layered-impact-a-s-answer" />
-        <connection identifier="id-conn-v6-layered-impact-192" xsi:type="Relationship" relationshipRef="id-rel-148" source="id-node-v6-layered-impact-a-c-gate" target="id-node-v6-layered-impact-a-s-handover" />
-        <connection identifier="id-conn-v6-layered-impact-193" xsi:type="Relationship" relationshipRef="id-rel-149" source="id-node-v6-layered-impact-a-c-retrieve" target="id-node-v6-layered-impact-a-s-retrieve" />
-        <connection identifier="id-conn-v6-layered-impact-194" xsi:type="Relationship" relationshipRef="id-rel-150" source="id-node-v6-layered-impact-a-c-contract" target="id-node-v6-layered-impact-a-s-verify" />
-        <connection identifier="id-conn-v6-layered-impact-195" xsi:type="Relationship" relationshipRef="id-rel-154" source="id-node-v6-layered-impact-a-c-publish" target="id-node-v6-layered-impact-a-s-publish" />
-        <connection identifier="id-conn-v6-layered-impact-196" xsi:type="Relationship" relationshipRef="id-rel-213" source="id-node-v6-layered-impact-a-c-retrieve" target="id-node-v6-layered-impact-a-d-rulebook" />
-        <connection identifier="id-conn-v6-layered-impact-197" xsi:type="Relationship" relationshipRef="id-rel-216" source="id-node-v6-layered-impact-a-c-embed" target="id-node-v6-layered-impact-a-d-rulebook" />
-        <connection identifier="id-conn-v6-layered-impact-198" xsi:type="Relationship" relationshipRef="id-rel-234" source="id-node-v6-layered-impact-t-n-db" target="id-node-v6-layered-impact-t-ss-pg" />
-        <connection identifier="id-conn-v6-layered-impact-199" xsi:type="Relationship" relationshipRef="id-rel-235" source="id-node-v6-layered-impact-t-n-model" target="id-node-v6-layered-impact-t-ss-ollama" />
-        <connection identifier="id-conn-v6-layered-impact-200" xsi:type="Relationship" relationshipRef="id-rel-246" source="id-node-v6-layered-impact-t-ss-pg" target="id-node-v6-layered-impact-a-c-retrieve" />
-        <connection identifier="id-conn-v6-layered-impact-201" xsi:type="Relationship" relationshipRef="id-rel-248" source="id-node-v6-layered-impact-t-ss-ollama" target="id-node-v6-layered-impact-a-c-gen" />
-        <connection identifier="id-conn-v6-layered-impact-202" xsi:type="Relationship" relationshipRef="id-rel-253" source="id-node-v6-layered-impact-t-n-model" target="id-node-v6-layered-impact-t-ts-infer" />
-        <connection identifier="id-conn-v6-layered-impact-203" xsi:type="Relationship" relationshipRef="id-rel-254" source="id-node-v6-layered-impact-t-n-db" target="id-node-v6-layered-impact-t-ts-vector" />
-        <connection identifier="id-conn-v6-layered-impact-204" xsi:type="Relationship" relationshipRef="id-rel-256" source="id-node-v6-layered-impact-t-ts-infer" target="id-node-v6-layered-impact-a-c-gen" />
-        <connection identifier="id-conn-v6-layered-impact-205" xsi:type="Relationship" relationshipRef="id-rel-257" source="id-node-v6-layered-impact-t-ts-vector" target="id-node-v6-layered-impact-a-c-retrieve" />
-        <connection identifier="id-conn-v6-layered-impact-206" xsi:type="Relationship" relationshipRef="id-rel-485" source="id-node-v6-layered-impact-b-pr-answer" target="id-node-v6-layered-impact-s-cap-answer" />
-        <connection identifier="id-conn-v6-layered-impact-207" xsi:type="Relationship" relationshipRef="id-rel-486" source="id-node-v6-layered-impact-b-pr-handover" target="id-node-v6-layered-impact-s-cap-answer" />
-        <connection identifier="id-conn-v6-layered-impact-208" xsi:type="Relationship" relationshipRef="id-rel-487" source="id-node-v6-layered-impact-a-s-answer" target="id-node-v6-layered-impact-s-cap-answer" />
-        <connection identifier="id-conn-v6-layered-impact-209" xsi:type="Relationship" relationshipRef="id-rel-488" source="id-node-v6-layered-impact-a-s-retrieve" target="id-node-v6-layered-impact-s-cap-answer" />
-        <connection identifier="id-conn-v6-layered-impact-210" xsi:type="Relationship" relationshipRef="id-rel-489" source="id-node-v6-layered-impact-a-s-verify" target="id-node-v6-layered-impact-s-cap-answer" />
-        <connection identifier="id-conn-v6-layered-impact-211" xsi:type="Relationship" relationshipRef="id-rel-490" source="id-node-v6-layered-impact-a-s-handover" target="id-node-v6-layered-impact-s-cap-answer" />
-        <connection identifier="id-conn-v6-layered-impact-212" xsi:type="Relationship" relationshipRef="id-rel-493" source="id-node-v6-layered-impact-b-pr-publish" target="id-node-v6-layered-impact-s-cap-govern" />
-        <connection identifier="id-conn-v6-layered-impact-213" xsi:type="Relationship" relationshipRef="id-rel-496" source="id-node-v6-layered-impact-a-s-publish" target="id-node-v6-layered-impact-s-cap-govern" />
+        <connection identifier="id-conn-v6-layered-impact-191" xsi:type="Relationship" relationshipRef="id-rel-37" source="id-node-v6-layered-impact-s-cap-answer" target="id-node-v6-layered-impact-m-g-correct" />
+        <connection identifier="id-conn-v6-layered-impact-192" xsi:type="Relationship" relationshipRef="id-rel-38" source="id-node-v6-layered-impact-s-cap-answer" target="id-node-v6-layered-impact-m-g-contacts" />
+        <connection identifier="id-conn-v6-layered-impact-193" xsi:type="Relationship" relationshipRef="id-rel-41" source="id-node-v6-layered-impact-s-cap-govern" target="id-node-v6-layered-impact-m-g-current" />
+        <connection identifier="id-conn-v6-layered-impact-194" xsi:type="Relationship" relationshipRef="id-rel-42" source="id-node-v6-layered-impact-s-cap-govern" target="id-node-v6-layered-impact-m-g-correct" />
+        <connection identifier="id-conn-v6-layered-impact-195" xsi:type="Relationship" relationshipRef="id-rel-79" source="id-node-v6-layered-impact-b-pr-answer" target="id-node-v6-layered-impact-b-pr-handover" />
+        <connection identifier="id-conn-v6-layered-impact-196" xsi:type="Relationship" relationshipRef="id-rel-86" source="id-node-v6-layered-impact-b-pr-answer" target="id-node-v6-layered-impact-b-sv-answer" />
+        <connection identifier="id-conn-v6-layered-impact-197" xsi:type="Relationship" relationshipRef="id-rel-87" source="id-node-v6-layered-impact-b-pr-handover" target="id-node-v6-layered-impact-b-sv-handover" />
+        <connection identifier="id-conn-v6-layered-impact-198" xsi:type="Relationship" relationshipRef="id-rel-132" source="id-node-v6-layered-impact-a-s-answer" target="id-node-v6-layered-impact-b-pr-answer" />
+        <connection identifier="id-conn-v6-layered-impact-199" xsi:type="Relationship" relationshipRef="id-rel-133" source="id-node-v6-layered-impact-a-s-handover" target="id-node-v6-layered-impact-b-pr-handover" />
+        <connection identifier="id-conn-v6-layered-impact-200" xsi:type="Relationship" relationshipRef="id-rel-136" source="id-node-v6-layered-impact-a-s-publish" target="id-node-v6-layered-impact-b-pr-publish" />
+        <connection identifier="id-conn-v6-layered-impact-201" xsi:type="Relationship" relationshipRef="id-rel-143" source="id-node-v6-layered-impact-a-s-retrieve" target="id-node-v6-layered-impact-a-s-answer" />
+        <connection identifier="id-conn-v6-layered-impact-202" xsi:type="Relationship" relationshipRef="id-rel-144" source="id-node-v6-layered-impact-a-s-verify" target="id-node-v6-layered-impact-a-s-answer" />
+        <connection identifier="id-conn-v6-layered-impact-203" xsi:type="Relationship" relationshipRef="id-rel-146" source="id-node-v6-layered-impact-a-s-handover" target="id-node-v6-layered-impact-a-s-answer" />
+        <connection identifier="id-conn-v6-layered-impact-204" xsi:type="Relationship" relationshipRef="id-rel-147" source="id-node-v6-layered-impact-a-c-api" target="id-node-v6-layered-impact-a-s-answer" />
+        <connection identifier="id-conn-v6-layered-impact-205" xsi:type="Relationship" relationshipRef="id-rel-148" source="id-node-v6-layered-impact-a-c-gate" target="id-node-v6-layered-impact-a-s-handover" />
+        <connection identifier="id-conn-v6-layered-impact-206" xsi:type="Relationship" relationshipRef="id-rel-149" source="id-node-v6-layered-impact-a-c-retrieve" target="id-node-v6-layered-impact-a-s-retrieve" />
+        <connection identifier="id-conn-v6-layered-impact-207" xsi:type="Relationship" relationshipRef="id-rel-150" source="id-node-v6-layered-impact-a-c-contract" target="id-node-v6-layered-impact-a-s-verify" />
+        <connection identifier="id-conn-v6-layered-impact-208" xsi:type="Relationship" relationshipRef="id-rel-154" source="id-node-v6-layered-impact-a-c-publish" target="id-node-v6-layered-impact-a-s-publish" />
+        <connection identifier="id-conn-v6-layered-impact-209" xsi:type="Relationship" relationshipRef="id-rel-213" source="id-node-v6-layered-impact-a-c-retrieve" target="id-node-v6-layered-impact-a-d-rulebook" />
+        <connection identifier="id-conn-v6-layered-impact-210" xsi:type="Relationship" relationshipRef="id-rel-216" source="id-node-v6-layered-impact-a-c-embed" target="id-node-v6-layered-impact-a-d-rulebook" />
+        <connection identifier="id-conn-v6-layered-impact-211" xsi:type="Relationship" relationshipRef="id-rel-234" source="id-node-v6-layered-impact-t-n-db" target="id-node-v6-layered-impact-t-ss-pg" />
+        <connection identifier="id-conn-v6-layered-impact-212" xsi:type="Relationship" relationshipRef="id-rel-235" source="id-node-v6-layered-impact-t-n-model" target="id-node-v6-layered-impact-t-ss-ollama" />
+        <connection identifier="id-conn-v6-layered-impact-213" xsi:type="Relationship" relationshipRef="id-rel-246" source="id-node-v6-layered-impact-t-ss-pg" target="id-node-v6-layered-impact-a-c-retrieve" />
+        <connection identifier="id-conn-v6-layered-impact-214" xsi:type="Relationship" relationshipRef="id-rel-248" source="id-node-v6-layered-impact-t-ss-ollama" target="id-node-v6-layered-impact-a-c-gen" />
+        <connection identifier="id-conn-v6-layered-impact-215" xsi:type="Relationship" relationshipRef="id-rel-253" source="id-node-v6-layered-impact-t-n-model" target="id-node-v6-layered-impact-t-ts-infer" />
+        <connection identifier="id-conn-v6-layered-impact-216" xsi:type="Relationship" relationshipRef="id-rel-254" source="id-node-v6-layered-impact-t-n-db" target="id-node-v6-layered-impact-t-ts-vector" />
+        <connection identifier="id-conn-v6-layered-impact-217" xsi:type="Relationship" relationshipRef="id-rel-256" source="id-node-v6-layered-impact-t-ts-infer" target="id-node-v6-layered-impact-a-c-gen" />
+        <connection identifier="id-conn-v6-layered-impact-218" xsi:type="Relationship" relationshipRef="id-rel-257" source="id-node-v6-layered-impact-t-ts-vector" target="id-node-v6-layered-impact-a-c-retrieve" />
+        <connection identifier="id-conn-v6-layered-impact-219" xsi:type="Relationship" relationshipRef="id-rel-485" source="id-node-v6-layered-impact-b-pr-answer" target="id-node-v6-layered-impact-s-cap-answer" />
+        <connection identifier="id-conn-v6-layered-impact-220" xsi:type="Relationship" relationshipRef="id-rel-486" source="id-node-v6-layered-impact-b-pr-handover" target="id-node-v6-layered-impact-s-cap-answer" />
+        <connection identifier="id-conn-v6-layered-impact-221" xsi:type="Relationship" relationshipRef="id-rel-487" source="id-node-v6-layered-impact-a-s-answer" target="id-node-v6-layered-impact-s-cap-answer" />
+        <connection identifier="id-conn-v6-layered-impact-222" xsi:type="Relationship" relationshipRef="id-rel-488" source="id-node-v6-layered-impact-a-s-retrieve" target="id-node-v6-layered-impact-s-cap-answer" />
+        <connection identifier="id-conn-v6-layered-impact-223" xsi:type="Relationship" relationshipRef="id-rel-489" source="id-node-v6-layered-impact-a-s-verify" target="id-node-v6-layered-impact-s-cap-answer" />
+        <connection identifier="id-conn-v6-layered-impact-224" xsi:type="Relationship" relationshipRef="id-rel-490" source="id-node-v6-layered-impact-a-s-handover" target="id-node-v6-layered-impact-s-cap-answer" />
+        <connection identifier="id-conn-v6-layered-impact-225" xsi:type="Relationship" relationshipRef="id-rel-493" source="id-node-v6-layered-impact-b-pr-publish" target="id-node-v6-layered-impact-s-cap-govern" />
+        <connection identifier="id-conn-v6-layered-impact-226" xsi:type="Relationship" relationshipRef="id-rel-496" source="id-node-v6-layered-impact-a-s-publish" target="id-node-v6-layered-impact-s-cap-govern" />
       </view>
       <view identifier="id-view-v7-integration" xsi:type="Diagram">
         <name xml:lang="en">Integration landscape: the bank's systems and every point where the help desk touches them</name>
@@ -5542,21 +5995,21 @@
             <fillColor r="181" g="255" b="255" />
           </style>
         </node>
-        <connection identifier="id-conn-v7-integration-214" xsi:type="Relationship" relationshipRef="id-rel-159" source="id-node-v7-integration-a-c-api" target="id-node-v7-integration-a-i-rest" />
-        <connection identifier="id-conn-v7-integration-215" xsi:type="Relationship" relationshipRef="id-rel-160" source="id-node-v7-integration-a-c-intake" target="id-node-v7-integration-a-i-intake" />
-        <connection identifier="id-conn-v7-integration-216" xsi:type="Relationship" relationshipRef="id-rel-161" source="id-node-v7-integration-a-c-mcp" target="id-node-v7-integration-a-i-mcp" />
-        <connection identifier="id-conn-v7-integration-217" xsi:type="Relationship" relationshipRef="id-rel-162" source="id-node-v7-integration-a-c-governread" target="id-node-v7-integration-a-i-govread" />
-        <connection identifier="id-conn-v7-integration-218" xsi:type="Relationship" relationshipRef="id-rel-195" source="id-node-v7-integration-a-c-mcp" target="id-node-v7-integration-a-c-answeragent" />
-        <connection identifier="id-conn-v7-integration-219" xsi:type="Relationship" relationshipRef="id-rel-199" source="id-node-v7-integration-a-x-keyfacts" target="id-node-v7-integration-a-i-intake" />
-        <connection identifier="id-conn-v7-integration-220" xsi:type="Relationship" relationshipRef="id-rel-200" source="id-node-v7-integration-a-x-gw" target="id-node-v7-integration-a-i-rest" />
-        <connection identifier="id-conn-v7-integration-221" xsi:type="Relationship" relationshipRef="id-rel-201" source="id-node-v7-integration-a-x-apps" target="id-node-v7-integration-a-x-gw" />
-        <connection identifier="id-conn-v7-integration-222" xsi:type="Relationship" relationshipRef="id-rel-202" source="id-node-v7-integration-a-x-desktop" target="id-node-v7-integration-a-x-gw" />
-        <connection identifier="id-conn-v7-integration-223" xsi:type="Relationship" relationshipRef="id-rel-203" source="id-node-v7-integration-a-x-idp" target="id-node-v7-integration-a-x-gw" />
-        <connection identifier="id-conn-v7-integration-224" xsi:type="Relationship" relationshipRef="id-rel-205" source="id-node-v7-integration-a-c-api" target="id-node-v7-integration-a-x-ccs" />
-        <connection identifier="id-conn-v7-integration-225" xsi:type="Relationship" relationshipRef="id-rel-206" source="id-node-v7-integration-a-x-catalogue" target="id-node-v7-integration-a-i-govread" />
-        <connection identifier="id-conn-v7-integration-226" xsi:type="Relationship" relationshipRef="id-rel-207" source="id-node-v7-integration-a-c-audit" target="id-node-v7-integration-a-x-monitor" />
-        <connection identifier="id-conn-v7-integration-227" xsi:type="Relationship" relationshipRef="id-rel-208" source="id-node-v7-integration-a-x-bankai" target="id-node-v7-integration-a-i-mcp" />
-        <connection identifier="id-conn-v7-integration-228" xsi:type="Relationship" relationshipRef="id-rel-209" source="id-node-v7-integration-a-x-gw" target="id-node-v7-integration-a-c-api" />
+        <connection identifier="id-conn-v7-integration-227" xsi:type="Relationship" relationshipRef="id-rel-159" source="id-node-v7-integration-a-c-api" target="id-node-v7-integration-a-i-rest" />
+        <connection identifier="id-conn-v7-integration-228" xsi:type="Relationship" relationshipRef="id-rel-160" source="id-node-v7-integration-a-c-intake" target="id-node-v7-integration-a-i-intake" />
+        <connection identifier="id-conn-v7-integration-229" xsi:type="Relationship" relationshipRef="id-rel-161" source="id-node-v7-integration-a-c-mcp" target="id-node-v7-integration-a-i-mcp" />
+        <connection identifier="id-conn-v7-integration-230" xsi:type="Relationship" relationshipRef="id-rel-162" source="id-node-v7-integration-a-c-governread" target="id-node-v7-integration-a-i-govread" />
+        <connection identifier="id-conn-v7-integration-231" xsi:type="Relationship" relationshipRef="id-rel-195" source="id-node-v7-integration-a-c-mcp" target="id-node-v7-integration-a-c-answeragent" />
+        <connection identifier="id-conn-v7-integration-232" xsi:type="Relationship" relationshipRef="id-rel-199" source="id-node-v7-integration-a-x-keyfacts" target="id-node-v7-integration-a-i-intake" />
+        <connection identifier="id-conn-v7-integration-233" xsi:type="Relationship" relationshipRef="id-rel-200" source="id-node-v7-integration-a-x-gw" target="id-node-v7-integration-a-i-rest" />
+        <connection identifier="id-conn-v7-integration-234" xsi:type="Relationship" relationshipRef="id-rel-201" source="id-node-v7-integration-a-x-apps" target="id-node-v7-integration-a-x-gw" />
+        <connection identifier="id-conn-v7-integration-235" xsi:type="Relationship" relationshipRef="id-rel-202" source="id-node-v7-integration-a-x-desktop" target="id-node-v7-integration-a-x-gw" />
+        <connection identifier="id-conn-v7-integration-236" xsi:type="Relationship" relationshipRef="id-rel-203" source="id-node-v7-integration-a-x-idp" target="id-node-v7-integration-a-x-gw" />
+        <connection identifier="id-conn-v7-integration-237" xsi:type="Relationship" relationshipRef="id-rel-205" source="id-node-v7-integration-a-c-api" target="id-node-v7-integration-a-x-ccs" />
+        <connection identifier="id-conn-v7-integration-238" xsi:type="Relationship" relationshipRef="id-rel-206" source="id-node-v7-integration-a-x-catalogue" target="id-node-v7-integration-a-i-govread" />
+        <connection identifier="id-conn-v7-integration-239" xsi:type="Relationship" relationshipRef="id-rel-207" source="id-node-v7-integration-a-c-audit" target="id-node-v7-integration-a-x-monitor" />
+        <connection identifier="id-conn-v7-integration-240" xsi:type="Relationship" relationshipRef="id-rel-208" source="id-node-v7-integration-a-x-bankai" target="id-node-v7-integration-a-i-mcp" />
+        <connection identifier="id-conn-v7-integration-241" xsi:type="Relationship" relationshipRef="id-rel-209" source="id-node-v7-integration-a-x-gw" target="id-node-v7-integration-a-c-api" />
       </view>
       <view identifier="id-view-v8-migration" xsi:type="Diagram">
         <name xml:lang="en">Rollout: from the prototype to go-live and beyond, with the work that gets us there</name>
@@ -5686,15 +6139,15 @@
             <fillColor r="204" g="204" b="255" />
           </style>
         </node>
-        <connection identifier="id-conn-v8-migration-229" xsi:type="Relationship" relationshipRef="id-rel-436" source="id-node-v8-migration-i-pl-base" target="id-node-v8-migration-i-pl-pilot" />
-        <connection identifier="id-conn-v8-migration-230" xsi:type="Relationship" relationshipRef="id-rel-437" source="id-node-v8-migration-i-pl-pilot" target="id-node-v8-migration-i-pl-golive" />
-        <connection identifier="id-conn-v8-migration-231" xsi:type="Relationship" relationshipRef="id-rel-438" source="id-node-v8-migration-i-pl-golive" target="id-node-v8-migration-i-pl-agent" />
-        <connection identifier="id-conn-v8-migration-232" xsi:type="Relationship" relationshipRef="id-rel-439" source="id-node-v8-migration-i-pl-agent" target="id-node-v8-migration-i-pl-actions" />
-        <connection identifier="id-conn-v8-migration-233" xsi:type="Relationship" relationshipRef="id-rel-440" source="id-node-v8-migration-i-pl-actions" target="id-node-v8-migration-i-pl-domains" />
-        <connection identifier="id-conn-v8-migration-234" xsi:type="Relationship" relationshipRef="id-rel-447" source="id-node-v8-migration-m-c-cat" target="id-node-v8-migration-i-pl-golive" />
-        <connection identifier="id-conn-v8-migration-235" xsi:type="Relationship" relationshipRef="id-rel-448" source="id-node-v8-migration-m-c-endpoint" target="id-node-v8-migration-i-pl-golive" />
-        <connection identifier="id-conn-v8-migration-236" xsi:type="Relationship" relationshipRef="id-rel-449" source="id-node-v8-migration-m-c-hosting" target="id-node-v8-migration-i-pl-golive" />
-        <connection identifier="id-conn-v8-migration-237" xsi:type="Relationship" relationshipRef="id-rel-450" source="id-node-v8-migration-m-c-precedence" target="id-node-v8-migration-i-pl-golive" />
+        <connection identifier="id-conn-v8-migration-242" xsi:type="Relationship" relationshipRef="id-rel-436" source="id-node-v8-migration-i-pl-base" target="id-node-v8-migration-i-pl-pilot" />
+        <connection identifier="id-conn-v8-migration-243" xsi:type="Relationship" relationshipRef="id-rel-437" source="id-node-v8-migration-i-pl-pilot" target="id-node-v8-migration-i-pl-golive" />
+        <connection identifier="id-conn-v8-migration-244" xsi:type="Relationship" relationshipRef="id-rel-438" source="id-node-v8-migration-i-pl-golive" target="id-node-v8-migration-i-pl-agent" />
+        <connection identifier="id-conn-v8-migration-245" xsi:type="Relationship" relationshipRef="id-rel-439" source="id-node-v8-migration-i-pl-agent" target="id-node-v8-migration-i-pl-actions" />
+        <connection identifier="id-conn-v8-migration-246" xsi:type="Relationship" relationshipRef="id-rel-440" source="id-node-v8-migration-i-pl-actions" target="id-node-v8-migration-i-pl-domains" />
+        <connection identifier="id-conn-v8-migration-247" xsi:type="Relationship" relationshipRef="id-rel-447" source="id-node-v8-migration-m-c-cat" target="id-node-v8-migration-i-pl-golive" />
+        <connection identifier="id-conn-v8-migration-248" xsi:type="Relationship" relationshipRef="id-rel-448" source="id-node-v8-migration-m-c-endpoint" target="id-node-v8-migration-i-pl-golive" />
+        <connection identifier="id-conn-v8-migration-249" xsi:type="Relationship" relationshipRef="id-rel-449" source="id-node-v8-migration-m-c-hosting" target="id-node-v8-migration-i-pl-golive" />
+        <connection identifier="id-conn-v8-migration-250" xsi:type="Relationship" relationshipRef="id-rel-450" source="id-node-v8-migration-m-c-precedence" target="id-node-v8-migration-i-pl-golive" />
       </view>
       <view identifier="id-view-v9-information" xsi:type="Diagram">
         <name xml:lang="en">Information model: the business information the help desk holds and how it connects</name>
@@ -5854,31 +6307,210 @@
             <fillColor r="181" g="255" b="255" />
           </style>
         </node>
-        <connection identifier="id-conn-v9-information-238" xsi:type="Relationship" relationshipRef="id-rel-115" source="id-node-v9-information-b-ob-rulebook" target="id-node-v9-information-b-ob-rule" />
-        <connection identifier="id-conn-v9-information-239" xsi:type="Relationship" relationshipRef="id-rel-116" source="id-node-v9-information-b-ob-rule" target="id-node-v9-information-b-ob-fee" />
-        <connection identifier="id-conn-v9-information-240" xsi:type="Relationship" relationshipRef="id-rel-117" source="id-node-v9-information-b-ob-rule" target="id-node-v9-information-b-ob-product" />
-        <connection identifier="id-conn-v9-information-241" xsi:type="Relationship" relationshipRef="id-rel-118" source="id-node-v9-information-b-ob-termsmaster" target="id-node-v9-information-b-ob-rulebook" />
-        <connection identifier="id-conn-v9-information-242" xsi:type="Relationship" relationshipRef="id-rel-119" source="id-node-v9-information-b-ob-issued" target="id-node-v9-information-b-ob-fingerprint" />
-        <connection identifier="id-conn-v9-information-243" xsi:type="Relationship" relationshipRef="id-rel-120" source="id-node-v9-information-b-ob-issued" target="id-node-v9-information-b-ob-termsmaster" />
-        <connection identifier="id-conn-v9-information-244" xsi:type="Relationship" relationshipRef="id-rel-121" source="id-node-v9-information-b-ob-submission" target="id-node-v9-information-b-ct-intake" />
-        <connection identifier="id-conn-v9-information-245" xsi:type="Relationship" relationshipRef="id-rel-122" source="id-node-v9-information-b-ob-rulebook" target="id-node-v9-information-b-ct-knowledge" />
-        <connection identifier="id-conn-v9-information-246" xsi:type="Relationship" relationshipRef="id-rel-123" source="id-node-v9-information-b-ob-answer" target="id-node-v9-information-b-ob-rule" />
-        <connection identifier="id-conn-v9-information-247" xsi:type="Relationship" relationshipRef="id-rel-124" source="id-node-v9-information-b-rp-pdf" target="id-node-v9-information-b-ob-issued" />
-        <connection identifier="id-conn-v9-information-248" xsi:type="Relationship" relationshipRef="id-rel-125" source="id-node-v9-information-b-ob-fingerprint" target="id-node-v9-information-b-rp-pdf" />
-        <connection identifier="id-conn-v9-information-249" xsi:type="Relationship" relationshipRef="id-rel-126" source="id-node-v9-information-b-ob-kfs" target="id-node-v9-information-b-ob-submission" />
-        <connection identifier="id-conn-v9-information-250" xsi:type="Relationship" relationshipRef="id-rel-127" source="id-node-v9-information-b-ob-mitc" target="id-node-v9-information-b-ob-submission" />
-        <connection identifier="id-conn-v9-information-251" xsi:type="Relationship" relationshipRef="id-rel-128" source="id-node-v9-information-b-ob-agreement" target="id-node-v9-information-b-ob-submission" />
-        <connection identifier="id-conn-v9-information-252" xsi:type="Relationship" relationshipRef="id-rel-129" source="id-node-v9-information-b-ob-guide" target="id-node-v9-information-b-ob-submission" />
-        <connection identifier="id-conn-v9-information-253" xsi:type="Relationship" relationshipRef="id-rel-130" source="id-node-v9-information-b-ob-approval" target="id-node-v9-information-b-ob-rule" />
-        <connection identifier="id-conn-v9-information-254" xsi:type="Relationship" relationshipRef="id-rel-131" source="id-node-v9-information-b-ob-audit" target="id-node-v9-information-b-ob-answer" />
-        <connection identifier="id-conn-v9-information-255" xsi:type="Relationship" relationshipRef="id-rel-225" source="id-node-v9-information-a-d-rulebook" target="id-node-v9-information-b-ob-rulebook" />
-        <connection identifier="id-conn-v9-information-256" xsi:type="Relationship" relationshipRef="id-rel-226" source="id-node-v9-information-a-d-approved" target="id-node-v9-information-b-ob-rulebook" />
-        <connection identifier="id-conn-v9-information-257" xsi:type="Relationship" relationshipRef="id-rel-227" source="id-node-v9-information-a-d-cand" target="id-node-v9-information-b-ob-rule" />
-        <connection identifier="id-conn-v9-information-258" xsi:type="Relationship" relationshipRef="id-rel-228" source="id-node-v9-information-a-d-audit" target="id-node-v9-information-b-ob-audit" />
-        <connection identifier="id-conn-v9-information-259" xsi:type="Relationship" relationshipRef="id-rel-229" source="id-node-v9-information-a-d-kpi" target="id-node-v9-information-b-ob-kpi" />
-        <connection identifier="id-conn-v9-information-260" xsi:type="Relationship" relationshipRef="id-rel-230" source="id-node-v9-information-a-d-product" target="id-node-v9-information-b-ob-product" />
-        <connection identifier="id-conn-v9-information-261" xsi:type="Relationship" relationshipRef="id-rel-231" source="id-node-v9-information-a-d-submission" target="id-node-v9-information-b-ob-submission" />
-        <connection identifier="id-conn-v9-information-262" xsi:type="Relationship" relationshipRef="id-rel-232" source="id-node-v9-information-a-d-valrep" target="id-node-v9-information-b-ob-valrep" />
+        <connection identifier="id-conn-v9-information-251" xsi:type="Relationship" relationshipRef="id-rel-115" source="id-node-v9-information-b-ob-rulebook" target="id-node-v9-information-b-ob-rule" />
+        <connection identifier="id-conn-v9-information-252" xsi:type="Relationship" relationshipRef="id-rel-116" source="id-node-v9-information-b-ob-rule" target="id-node-v9-information-b-ob-fee" />
+        <connection identifier="id-conn-v9-information-253" xsi:type="Relationship" relationshipRef="id-rel-117" source="id-node-v9-information-b-ob-rule" target="id-node-v9-information-b-ob-product" />
+        <connection identifier="id-conn-v9-information-254" xsi:type="Relationship" relationshipRef="id-rel-118" source="id-node-v9-information-b-ob-termsmaster" target="id-node-v9-information-b-ob-rulebook" />
+        <connection identifier="id-conn-v9-information-255" xsi:type="Relationship" relationshipRef="id-rel-119" source="id-node-v9-information-b-ob-issued" target="id-node-v9-information-b-ob-fingerprint" />
+        <connection identifier="id-conn-v9-information-256" xsi:type="Relationship" relationshipRef="id-rel-120" source="id-node-v9-information-b-ob-issued" target="id-node-v9-information-b-ob-termsmaster" />
+        <connection identifier="id-conn-v9-information-257" xsi:type="Relationship" relationshipRef="id-rel-121" source="id-node-v9-information-b-ob-submission" target="id-node-v9-information-b-ct-intake" />
+        <connection identifier="id-conn-v9-information-258" xsi:type="Relationship" relationshipRef="id-rel-122" source="id-node-v9-information-b-ob-rulebook" target="id-node-v9-information-b-ct-knowledge" />
+        <connection identifier="id-conn-v9-information-259" xsi:type="Relationship" relationshipRef="id-rel-123" source="id-node-v9-information-b-ob-answer" target="id-node-v9-information-b-ob-rule" />
+        <connection identifier="id-conn-v9-information-260" xsi:type="Relationship" relationshipRef="id-rel-124" source="id-node-v9-information-b-rp-pdf" target="id-node-v9-information-b-ob-issued" />
+        <connection identifier="id-conn-v9-information-261" xsi:type="Relationship" relationshipRef="id-rel-125" source="id-node-v9-information-b-ob-fingerprint" target="id-node-v9-information-b-rp-pdf" />
+        <connection identifier="id-conn-v9-information-262" xsi:type="Relationship" relationshipRef="id-rel-126" source="id-node-v9-information-b-ob-kfs" target="id-node-v9-information-b-ob-submission" />
+        <connection identifier="id-conn-v9-information-263" xsi:type="Relationship" relationshipRef="id-rel-127" source="id-node-v9-information-b-ob-mitc" target="id-node-v9-information-b-ob-submission" />
+        <connection identifier="id-conn-v9-information-264" xsi:type="Relationship" relationshipRef="id-rel-128" source="id-node-v9-information-b-ob-agreement" target="id-node-v9-information-b-ob-submission" />
+        <connection identifier="id-conn-v9-information-265" xsi:type="Relationship" relationshipRef="id-rel-129" source="id-node-v9-information-b-ob-guide" target="id-node-v9-information-b-ob-submission" />
+        <connection identifier="id-conn-v9-information-266" xsi:type="Relationship" relationshipRef="id-rel-130" source="id-node-v9-information-b-ob-approval" target="id-node-v9-information-b-ob-rule" />
+        <connection identifier="id-conn-v9-information-267" xsi:type="Relationship" relationshipRef="id-rel-131" source="id-node-v9-information-b-ob-audit" target="id-node-v9-information-b-ob-answer" />
+        <connection identifier="id-conn-v9-information-268" xsi:type="Relationship" relationshipRef="id-rel-225" source="id-node-v9-information-a-d-rulebook" target="id-node-v9-information-b-ob-rulebook" />
+        <connection identifier="id-conn-v9-information-269" xsi:type="Relationship" relationshipRef="id-rel-226" source="id-node-v9-information-a-d-approved" target="id-node-v9-information-b-ob-rulebook" />
+        <connection identifier="id-conn-v9-information-270" xsi:type="Relationship" relationshipRef="id-rel-227" source="id-node-v9-information-a-d-cand" target="id-node-v9-information-b-ob-rule" />
+        <connection identifier="id-conn-v9-information-271" xsi:type="Relationship" relationshipRef="id-rel-228" source="id-node-v9-information-a-d-audit" target="id-node-v9-information-b-ob-audit" />
+        <connection identifier="id-conn-v9-information-272" xsi:type="Relationship" relationshipRef="id-rel-229" source="id-node-v9-information-a-d-kpi" target="id-node-v9-information-b-ob-kpi" />
+        <connection identifier="id-conn-v9-information-273" xsi:type="Relationship" relationshipRef="id-rel-230" source="id-node-v9-information-a-d-product" target="id-node-v9-information-b-ob-product" />
+        <connection identifier="id-conn-v9-information-274" xsi:type="Relationship" relationshipRef="id-rel-231" source="id-node-v9-information-a-d-submission" target="id-node-v9-information-b-ob-submission" />
+        <connection identifier="id-conn-v9-information-275" xsi:type="Relationship" relationshipRef="id-rel-232" source="id-node-v9-information-a-d-valrep" target="id-node-v9-information-b-ob-valrep" />
+      </view>
+      <view identifier="id-view-v10-resilience" xsi:type="Diagram">
+        <name xml:lang="en">Staying useful when something breaks: the degradation ladder, the two failure domains and who switches</name>
+        <documentation xml:lang="en">Audience: engineering.</documentation>
+        <node identifier="id-node-v10-resilience-a-x-apps" xsi:type="Element" elementRef="id-a-x-apps" x="212" y="302" w="164" h="44">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-a-c-safecard" xsi:type="Element" elementRef="id-a-c-safecard" x="20" y="302" w="145" h="46">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-t-ss-mon" xsi:type="Element" elementRef="id-t-ss-mon" x="205" y="366" w="178" h="51">
+          <style>
+            <fillColor r="201" g="231" b="183" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-a-c-api" xsi:type="Element" elementRef="id-a-c-api" x="227" y="166" w="134" h="36">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-a-c-switch" xsi:type="Element" elementRef="id-a-c-switch" x="20" y="166" w="145" h="36">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-a-c-degrade" xsi:type="Element" elementRef="id-a-c-degrade" x="423" y="187" w="145" h="46">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-a-c-clause" xsi:type="Element" elementRef="id-a-c-clause" x="608" y="207" w="145" h="36">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-a-c-pocket" xsi:type="Element" elementRef="id-a-c-pocket" x="608" y="141" w="145" h="46">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-a-c-gen" xsi:type="Element" elementRef="id-a-c-gen" x="231" y="222" w="126" h="36">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-a-d-pocket" xsi:type="Element" elementRef="id-a-d-pocket" x="793" y="141" w="123" h="46">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-a-d-rulebook" xsi:type="Element" elementRef="id-a-d-rulebook" x="802" y="207" w="105" h="36">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-t-ts-stdmodel" xsi:type="Element" elementRef="id-t-ts-stdmodel" x="27" y="222" w="131" h="36">
+          <style>
+            <fillColor r="201" g="231" b="183" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-t-n-db" xsi:type="Element" elementRef="id-t-n-db" x="49" y="110" w="87" h="36">
+          <style>
+            <fillColor r="201" g="231" b="183" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-t-n-standby" xsi:type="Element" elementRef="id-t-n-standby" x="247" y="20" w="95" h="46">
+          <style>
+            <fillColor r="201" g="231" b="183" />
+          </style>
+        </node>
+        <node identifier="id-node-v10-resilience-t-art-copies" xsi:type="Element" elementRef="id-t-art-copies" x="434" y="20" w="123" h="46">
+          <style>
+            <fillColor r="201" g="231" b="183" />
+          </style>
+        </node>
+        <connection identifier="id-conn-v10-resilience-276" xsi:type="Relationship" relationshipRef="id-rel-533" source="id-node-v10-resilience-a-c-api" target="id-node-v10-resilience-a-c-degrade" />
+        <connection identifier="id-conn-v10-resilience-277" xsi:type="Relationship" relationshipRef="id-rel-534" source="id-node-v10-resilience-a-c-degrade" target="id-node-v10-resilience-a-c-clause" />
+        <connection identifier="id-conn-v10-resilience-278" xsi:type="Relationship" relationshipRef="id-rel-535" source="id-node-v10-resilience-a-c-degrade" target="id-node-v10-resilience-a-c-pocket" />
+        <connection identifier="id-conn-v10-resilience-279" xsi:type="Relationship" relationshipRef="id-rel-537" source="id-node-v10-resilience-a-c-switch" target="id-node-v10-resilience-a-c-api" />
+        <connection identifier="id-conn-v10-resilience-280" xsi:type="Relationship" relationshipRef="id-rel-538" source="id-node-v10-resilience-a-c-clause" target="id-node-v10-resilience-a-d-rulebook" />
+        <connection identifier="id-conn-v10-resilience-281" xsi:type="Relationship" relationshipRef="id-rel-539" source="id-node-v10-resilience-a-c-pocket" target="id-node-v10-resilience-a-d-pocket" />
+        <connection identifier="id-conn-v10-resilience-282" xsi:type="Relationship" relationshipRef="id-rel-540" source="id-node-v10-resilience-a-c-safecard" target="id-node-v10-resilience-a-x-apps" />
+        <connection identifier="id-conn-v10-resilience-283" xsi:type="Relationship" relationshipRef="id-rel-569" source="id-node-v10-resilience-t-n-db" target="id-node-v10-resilience-t-n-standby" />
+        <connection identifier="id-conn-v10-resilience-284" xsi:type="Relationship" relationshipRef="id-rel-570" source="id-node-v10-resilience-t-n-standby" target="id-node-v10-resilience-t-art-copies" />
+        <connection identifier="id-conn-v10-resilience-285" xsi:type="Relationship" relationshipRef="id-rel-572" source="id-node-v10-resilience-t-ss-mon" target="id-node-v10-resilience-a-c-degrade" />
+        <connection identifier="id-conn-v10-resilience-286" xsi:type="Relationship" relationshipRef="id-rel-576" source="id-node-v10-resilience-t-ts-stdmodel" target="id-node-v10-resilience-a-c-gen" />
+      </view>
+      <view identifier="id-view-v11-handover" xsi:type="Diagram">
+        <name xml:lang="en">When a customer is struggling: signals, an easy exit, a warm handover note and the weekly learning loop</name>
+        <documentation xml:lang="en">Audience: business.</documentation>
+        <node identifier="id-node-v11-handover-b-act-cardholder" xsi:type="Element" elementRef="id-b-act-cardholder" x="26" y="20" w="134" h="44">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-b-role-customer" xsi:type="Element" elementRef="id-b-role-customer" x="212" y="76" w="131" h="44">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-a-c-quick" xsi:type="Element" elementRef="id-a-c-quick" x="20" y="84" w="145" h="36">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-b-pr-answer" xsi:type="Element" elementRef="id-b-pr-answer" x="414" y="164" w="117" h="36">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-b-pr-handover" xsi:type="Element" elementRef="id-b-pr-handover" x="594" y="230" w="132" h="36">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-a-c-friction" xsi:type="Element" elementRef="id-a-c-friction" x="20" y="195" w="145" h="46">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-a-c-note" xsi:type="Element" elementRef="id-a-c-note" x="205" y="230" w="145" h="36">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-a-d-handnote" xsi:type="Element" elementRef="id-a-d-handnote" x="410" y="220" w="124" h="46">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-a-d-audit" xsi:type="Element" elementRef="id-a-d-audit" x="228" y="174" w="99" h="36">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-b-ob-handcase" xsi:type="Element" elementRef="id-b-ob-handcase" x="934" y="230" w="126" h="36">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-b-role-agent" xsi:type="Element" elementRef="id-b-role-agent" x="407" y="374" w="131" h="44">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-b-act-ccops" xsi:type="Element" elementRef="id-b-act-ccops" x="210" y="385" w="135" h="44">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-a-x-ccs" xsi:type="Element" elementRef="id-a-x-ccs" x="390" y="310" w="164" h="44">
+          <style>
+            <fillColor r="181" g="255" b="255" />
+          </style>
+        </node>
+        <node identifier="id-node-v11-handover-b-pr-learn" xsi:type="Element" elementRef="id-b-pr-learn" x="766" y="310" w="128" h="46">
+          <style>
+            <fillColor r="255" g="255" b="181" />
+          </style>
+        </node>
+        <connection identifier="id-conn-v11-handover-287" xsi:type="Relationship" relationshipRef="id-rel-57" source="id-node-v11-handover-b-act-cardholder" target="id-node-v11-handover-b-role-customer" />
+        <connection identifier="id-conn-v11-handover-288" xsi:type="Relationship" relationshipRef="id-rel-58" source="id-node-v11-handover-b-act-ccops" target="id-node-v11-handover-b-role-agent" />
+        <connection identifier="id-conn-v11-handover-289" xsi:type="Relationship" relationshipRef="id-rel-61" source="id-node-v11-handover-b-role-customer" target="id-node-v11-handover-b-pr-answer" />
+        <connection identifier="id-conn-v11-handover-290" xsi:type="Relationship" relationshipRef="id-rel-62" source="id-node-v11-handover-b-role-agent" target="id-node-v11-handover-b-pr-handover" />
+        <connection identifier="id-conn-v11-handover-291" xsi:type="Relationship" relationshipRef="id-rel-79" source="id-node-v11-handover-b-pr-answer" target="id-node-v11-handover-b-pr-handover" />
+        <connection identifier="id-conn-v11-handover-292" xsi:type="Relationship" relationshipRef="id-rel-103" source="id-node-v11-handover-b-pr-handover" target="id-node-v11-handover-b-ob-handcase" />
+        <connection identifier="id-conn-v11-handover-293" xsi:type="Relationship" relationshipRef="id-rel-545" source="id-node-v11-handover-a-c-friction" target="id-node-v11-handover-a-d-audit" />
+        <connection identifier="id-conn-v11-handover-294" xsi:type="Relationship" relationshipRef="id-rel-546" source="id-node-v11-handover-a-c-friction" target="id-node-v11-handover-a-c-note" />
+        <connection identifier="id-conn-v11-handover-295" xsi:type="Relationship" relationshipRef="id-rel-547" source="id-node-v11-handover-a-c-note" target="id-node-v11-handover-a-d-handnote" />
+        <connection identifier="id-conn-v11-handover-296" xsi:type="Relationship" relationshipRef="id-rel-548" source="id-node-v11-handover-a-c-note" target="id-node-v11-handover-a-x-ccs" />
+        <connection identifier="id-conn-v11-handover-297" xsi:type="Relationship" relationshipRef="id-rel-557" source="id-node-v11-handover-b-act-ccops" target="id-node-v11-handover-b-pr-learn" />
+        <connection identifier="id-conn-v11-handover-298" xsi:type="Relationship" relationshipRef="id-rel-559" source="id-node-v11-handover-b-pr-handover" target="id-node-v11-handover-b-pr-learn" />
+        <connection identifier="id-conn-v11-handover-299" xsi:type="Relationship" relationshipRef="id-rel-560" source="id-node-v11-handover-b-pr-learn" target="id-node-v11-handover-b-ob-handcase" />
+        <connection identifier="id-conn-v11-handover-300" xsi:type="Relationship" relationshipRef="id-rel-582" source="id-node-v11-handover-a-c-quick" target="id-node-v11-handover-b-role-customer" />
+        <connection identifier="id-conn-v11-handover-301" xsi:type="Relationship" relationshipRef="id-rel-583" source="id-node-v11-handover-a-c-note" target="id-node-v11-handover-b-role-agent" />
       </view>
     </diagrams>
   </views>

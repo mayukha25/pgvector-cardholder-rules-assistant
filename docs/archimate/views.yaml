@@ -114,3 +114,29 @@ views:
     rankdir: LR
     ids: ["b-ob-*", "b-ct-*", "b-rp-pdf", "a-d-rulebook", "a-d-submission", "a-d-valrep", "a-d-audit", "a-d-kpi", "a-d-approved", "a-d-product", "a-d-cand"]
     hide_rels: [Access]
+
+  - id: v10-resilience
+    title: "Staying useful when something breaks: the degradation ladder, the two failure domains and who switches"
+    audience: engineering
+    rankdir: LR
+    prune: true
+    ids: ["a-x-apps", "a-c-safecard", "a-c-api", "a-c-switch", "a-c-degrade", "a-c-clause", "a-c-pocket", "a-c-gen", "a-d-pocket", "a-d-rulebook", "t-ts-stdmodel",
+          "t-ss-mon", "t-n-db", "t-n-standby", "t-art-copies"]
+    hide_rels: [Realization]
+    groups:
+      - {name: "Bank channel and monitoring (outside the primary domain)", ids: ["a-x-apps", "a-c-safecard", "t-ss-mon"]}
+      - {name: "Primary domain", ids: ["a-c-api", "a-c-switch", "a-c-degrade", "a-c-clause", "a-c-pocket", "a-c-gen", "a-d-pocket", "a-d-rulebook", "t-ts-stdmodel", "t-n-db"]}
+      - {name: "Independent standby domain", ids: ["t-n-standby", "t-art-copies"]}
+
+  - id: v11-handover
+    title: "When a customer is struggling: signals, an easy exit, a warm handover note and the weekly learning loop"
+    audience: business
+    rankdir: LR
+    prune: true
+    ids: ["b-act-cardholder", "b-role-customer", "b-role-agent", "b-act-ccops", "b-pr-answer", "b-pr-handover", "b-pr-learn", "b-ob-handcase", "a-c-quick", "a-c-friction", "a-c-note",
+          "a-d-handnote", "a-d-audit", "a-x-ccs"]
+    hide_rels: [Realization]
+    groups:
+      - {name: "The customer", ids: ["b-act-cardholder", "b-role-customer", "a-c-quick"]}
+      - {name: "Noticing struggle and handing over", ids: ["b-pr-answer", "b-pr-handover", "a-c-friction", "a-c-note", "a-d-handnote", "a-d-audit", "b-ob-handcase"]}
+      - {name: "The contact centre", ids: ["b-role-agent", "b-act-ccops", "a-x-ccs", "b-pr-learn"]}

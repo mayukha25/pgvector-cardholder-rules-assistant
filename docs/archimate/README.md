@@ -38,3 +38,7 @@ Not yet verified: the Open Exchange file passes our own structural checks (uniqu
 but could not be validated against the official XSD or imported into Archi from the build environment. Open it in Archi once and report anything it rejects.
 
 Status: stage 2 (view generator and export) built; the views are with the reviewer. The documents come in the next stage.
+
+## v0.3 (15 Dec 2026): frozen design stages 1 and 2
+
+Model v0.3 adds 30 elements and about 70 relationships for two design stages the team froze on 15 Dec 2026: stage 1 (resilience: independent failure domains, the degradation ladder L0 to L4, people-only switch, cold standby) and stage 2 (struggle signals, easy exit, warm handover note, weekly learning loop). New elements carry a `phase` key (Pilot or Go-live) and a `src` naming the stage. Two views were added: `v10-resilience` and `v11-handover`; the motivation view was widened for the extra drivers and principles. The task-level plan has not been revised for these items yet.

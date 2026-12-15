@@ -280,6 +280,27 @@ def glance_b():
             PageBreak()]
 
 
+LADDER = [["L0 Normal", "Nothing is wrong", "AI wording with checked figures", "-"],
+          ["L1 Model host lost", "Model health check fails", "The same answers from a standby host, or the exact approved clause with a banner (clause mode). In the pilot: clause mode only", "Automatic"],
+          ["L2 Search or database lost", "Search or database check fails", "The top questions (fees, limits, lost-card steps) from the signed pocket rulebook; everything else goes to a person", "Automatic"],
+          ["L3 Help desk unreachable", "No response from the help desk", "A safe card in the bank's own app or site: phone number and callback request", "The bank's channel, on timeout"],
+          ["L4 Bank channel or sign-in down", "Outside our control", "Nothing from us; contact-centre staff keep working without the help desk", "Not ours to switch"]]
+NOT_IN_PLAN = ("<b>Plan not yet revised.</b> These items are added to the model and the documents. The task-level plan (152 tasks, 57 in the pilot) and its work-package counts have not been "
+               "revised for them; that happens at the next plan revision.")
+
+
+def stage_table(tag):
+    rows = [["Item", "Kind", "Status", "First in"]]
+    for i, e in E.items():
+        if e.get("phase") and tag in e.get("src", ""):
+            rows.append([nm(i) + confirm_mark(i), kind(i), st(i), e["phase"]])
+    return tbl(rows, [0.50, 0.19, 0.13, 0.18], bold_first_col=True)
+
+
+def ladder_table():
+    return tbl([["Level", "Trigger", "What the customer sees", "Switched by"]] + LADDER, [0.19, 0.2, 0.41, 0.2], bold_first_col=True)
+
+
 # ===============================================================================================================
 # Document A: Business and Information Architecture
 # ===============================================================================================================
@@ -292,7 +313,7 @@ def doc_a():
                  "and how it rolls out. Written so that executives and business leads can follow the whole picture and see where each of their "
                  "concerns is met; the Application and Technology Architecture takes the same model down to components and servers. Every picture "
                  "is one view of a single ArchiMate model, an industry standard for drawing how a business and its technology fit together.",
-                 control_rows("1.1", "plain-language layers added (at-a-glance page, 'in plain words' boxes, glossary); content otherwise unchanged", "Application and Technology Architecture (same model, engineering view) · Product Overview · Solution Architecture · "
+                 control_rows("1.2", "design stages 1 and 2 added (resilience; struggle signals and handover), from model v0.3", "Application and Technology Architecture (same model, engineering view) · Product Overview · Solution Architecture · "
                               "Architecture Decision Records · Production Readiness and Go-Live Plan · Engineering Implementation Guide"),
                  "At a glance · 1 How to read this document · 2 Why we are building it · 3 What the bank gets · 4 How the work flows · 5 The information the help desk holds · "
                  "6 Rollout · 7 From goal to server: what a change touches · 8 What the bank needs to confirm · Appendix A Requirements and what realises them · Appendix B Glossary")
@@ -417,6 +438,31 @@ def doc_a():
         rows.append([nm(s), names(out("Serving", s)), names(into("Realization", s, {"BusinessProcess"}))])
     st_ += [tbl(rows, [0.35, 0.30, 0.35], bold_first_col=True)]
 
+    st_ += [h2("4.5 When something breaks: staying useful during an outage")]
+    st_ += [plain("If the technology the help desk runs on fails, customers still get something useful, one step down at a time, and the contact centre never depends on us. "
+                  "Outages such as the one on 14 December 2026, which hit an airline's check-in systems, show the risk of depending on one provider.")]
+    st_ += bullets([nm("m-p-critical"), nm("m-p-degrade"), nm("m-p-domains")])
+    st_ += [P("The ladder below is what happens, one step at a time, when a part fails. The pilot builds the clause mode (L1), the safe card (L3) and the people-only switch; "
+              "the pocket rulebook (L2) and the standby come before customer go-live."), ladder_table(),
+            P("<b>The second copy.</b> By default a <i>cold standby</i> in an independent place: everything ready to start, machines switched off until needed. Another region of the same cloud "
+              "does not count as independent. A <i>warm standby</i> (a small copy always running) is used only if the bank sets a tighter limit on downtime. Running both sites fully live is not planned.", "body"),
+            P("<b>What the bank decides:</b> where the standby sits (decision D-01, and whether the bank already has a disaster-recovery site to reuse); how long the help desk may be down; "
+              "and whether the bank's app or website can show the safe card.", "body"),
+            stage_table("Design stage 1"), note(NOT_IN_PLAN)]
+    st_ += [h2("4.6 When a customer is struggling: reaching a person")]
+    st_ += [plain("No customer should have to fight the chatbot to reach a person, and nobody should have to explain their problem twice once they do. "
+                  "The help desk notices struggle by simple counting, not by guessing feelings.")]
+    st_ += figure("v11-handover")
+    st_ += bullets(["<b>Understand faster.</b> The help desk already knows which card you hold. It offers tap-to-ask questions, repeats the question back in one line, asks at most one follow-up and never asks the same thing twice.",
+                    "<b>Notice struggle.</b> Any one of these triggers an offer of a person: two misses in a row, the customer rewording the same question, words such as 'agent' or 'complaint', or a long chat with no answer.",
+                    "<b>An easy exit.</b> 'Talk to a person' is visible from the first message. Lost or stolen card, fraud, disputes, complaints and any request to do something (for example, raise a limit) go straight to a person.",
+                    "<b>A warm handover.</b> The agent receives a short note: what was asked, what was tried, which rule was quoted and why we handed over. If nobody is free, we say how long the wait is or book a callback. We never loop the customer.",
+                    "<b>Learn from every handover.</b> Each reason feeds a weekly list of content gaps. We report 'turns to reach a person when one is needed' next to the 70% deflection target, so the help desk is not rewarded for keeping people in the chat.",
+                    "<b>Pilot.</b> In the staff-assist pilot the signals are only recorded, so the thresholds can be tuned before customers see any of this."])
+    st_ += [P("<b>What the bank decides:</b> who is available out of hours or whether callbacks are booked; what the contact-centre system can receive in the handover note; "
+              "and how quickly a customer must be able to reach a person (compliance to confirm).", "body"),
+            stage_table("Design stage 2"), note(NOT_IN_PLAN)]
+
     # ------------------------------------------------------------------ 5
     st_ += [CondPageBreak(60 * mm), h1("5. The information the help desk holds")]
     st_ += [plain("'Information' means the things the business talks about: a clause, a rule, an answer, an audit record. The table says where the help desk's software keeps each one. A dash means the model does not record a software store for it (the bank may hold it).")]
@@ -499,7 +545,8 @@ def doc_a():
     rows = [["Element", "Type", "Why it is drafted"]]
     why = {"Driver": "Our wording, drafted from the design documents", "Goal": "Our wording, drafted from the design documents",
            "Capability": "A grouping we propose; the bank may group differently", "ValueStream": "A grouping we propose",
-           "Value": "Our summary statement of the value"}
+           "Value": "Our summary statement of the value", "Node": "Where the standby sits is the bank's decision (D-01)",
+           "ApplicationComponent": "It must be shown by the bank's own channel; the bank must confirm it can host it", "Outcome": "Our proposed targets; the bank sets them"}
     for c in [i for i in E if E[i].get("confirm")]:
         rows.append([nm(c), kind(c), why.get(E[c]["type"], "")])
     st_ += [tbl(rows, [0.5, 0.15, 0.35], bold_first_col=True),
@@ -546,11 +593,17 @@ def doc_a():
                  ["Requirement: FR and NFR", "FR means a functional requirement (what it does). NFR means a non-functional requirement (how well: speed, safety, privacy)."],
                  ["Blocker (B-01 to B-12)", "A finding from the assessment of the prototype that must be closed before it can be a production service."],
                  ["Driver, goal, outcome, principle", "ArchiMate words for the 'why': what pushes the project, what we want, how we will measure it, and the rules of behaviour we hold to."],
-                 ["RBI, DPDP Act, DPO", "The Reserve Bank of India (regulator); India's Digital Personal Data Protection Act; the data protection officer."]],
+                 ["RBI, DPDP Act, DPO", "The Reserve Bank of India (regulator); India's Digital Personal Data Protection Act; the data protection officer."],
+                 ["Failure domain", "A set of things that can fail together, such as one cloud provider. Two domains are independent only if one failing does not take down the other."],
+                 ["Cold and warm standby", "A second copy kept ready in another place. Cold: switched off until needed. Warm: a small copy always running."],
+                 ["Degradation ladder", "The fixed order of fallbacks, from normal service down to people-only service."],
+                 ["Clause mode, pocket rulebook", "Fallbacks that show the exact approved text: clause mode when the AI part is down, the pocket rulebook (a small signed snapshot of the top questions) when search is down."],
+                 ["Safe card", "A fixed card shown by the bank's own app or site with a phone number and a callback request, when the help desk is unreachable."],
+                 ["Game day", "A rehearsal in which we rebuild the service in the second place and time it."]],
                 [0.28, 0.72], bold_first_col=True)]
 
     path = ROOT / "docs" / "Business-and-Information-Architecture.pdf"
-    Doc(path, "Business and Information Architecture", "1.1").build(st_)
+    Doc(path, "Business and Information Architecture", "1.2").build(st_)
     print("wrote", path)
 
 
@@ -563,7 +616,7 @@ def doc_b():
                 "The software components, data and AI, integration points, and servers of the help desk, and how far each has got. This is the engineering view of the same ArchiMate model "
                 "that the Business and Information Architecture draws on. It states plainly what is built, what is partly built, what is only designed, and what is planned, so that "
                 "nobody mistakes a design for working software.",
-                control_rows("1.1", "plain-language layers added (at-a-glance page, 'in plain words' boxes, glossary); content otherwise unchanged", "Business and Information Architecture (same model, business view) · Solution Architecture · Architecture Decision Records · "
+                control_rows("1.2", "design stages 1 and 2 added (resilience; struggle signals and handover), from model v0.3", "Business and Information Architecture (same model, business view) · Solution Architecture · Architecture Decision Records · "
                              "Engineering Implementation Guide · Production Readiness and Go-Live Plan"),
                 "At a glance · 1 How to read this document · 2 Where the software stands · 3 Answering a question · 4 Keeping knowledge current · 5 The agent platform and what comes later · "
                 "6 Data and AI · 7 Integration landscape · 8 Technology and deployment · 9 Layered view · 10 Requirements for engineering · Appendix A Status of every system element · Appendix B Glossary of technical terms")
@@ -606,6 +659,13 @@ def doc_b():
     s_ += [tbl(rows, [0.30, 0.13, 0.57], bold_first_col=True),
            note("<b>Open gaps on this path.</b> The chat API has no authentication and takes the bank and card from the request body (B-01, B-02). Questions are stored unmasked with no "
                 "retention policy (B-04). Two of the safety layers, the guard models and the meaning check, are designed only.")]
+
+    s_ += [h2("3.1 Struggle signals and the handover note")]
+    s_ += [plain("The help desk counts simple behaviour to notice that a customer is struggling, then offers a person at once and passes on a short note so nothing has to be repeated.")]
+    s_ += bullets(["<b>Signals (any one trips the offer of a person):</b> two misses in a row, the same question reworded, the words 'agent' or 'complaint', a long chat with no answer. The counter only records in the pilot.",
+                   "<b>Instant handover topics:</b> lost or stolen card, fraud, disputes, complaints, and any request to do something.",
+                   "<b>Handover note:</b> what was asked, what was tried, the rule quoted and the reason for the handover; it goes to the contact-centre system. If no agent is free, the customer sees the wait or books a callback."])
+    s_ += [stage_table("Design stage 2"), note(NOT_IN_PLAN)]
 
     s_ += [CondPageBreak(60 * mm), h1("4. Keeping knowledge current")]
     s_ += [plain("Think of a conveyor belt that takes the bank's updated card terms, checks them, shows a person a short summary of what changed, and only after approval puts them into the live rulebook. None of this is built yet. Today, extracted rules go straight into the live rulebook, which is why it is a go-live blocker.")]
@@ -686,6 +746,25 @@ def doc_b():
     s_ += [tbl(rows, [0.40, 0.45, 0.15], bold_first_col=True),
            P("All three profiles use the same versioned package (infrastructure as code and runbook), so the choice changes where the help desk runs, not what it is.", "small")]
 
+    s_ += [h2("8.2 Resilience: failure domains and the degradation ladder")]
+    s_ += [plain("When something breaks, the help desk drops one step down a ladder instead of stopping, and a second copy in an independent place can take over. "
+                 "Another region of the same cloud is not independent: the outage of 14 December 2026 was reported as affecting several regions.")]
+    s_ += figure("v10-resilience")
+    s_ += [ladder_table(),
+           h2("8.3 What each dependency needs"),
+           tbl([["Dependency", "If it fails", "Rule"],
+                ["DNS and certificates", "Nobody can reach us", "Secondary DNS provider; renewal alarms well before expiry"],
+                ["Bank sign-in and API gateway", "Customers cannot get in", "Outside our control; the contact centre must work without us (L4)"],
+                ["Model host (GPU)", "No AI wording", "Standby host with the same model files, swapped through one standard interface"],
+                ["Database with pgvector", "No search", "Replica in the standby domain, plus the pocket snapshot on every node"],
+                ["Container images and model files", "Cannot restart", "Copies in both domains; no start-up download from the internet"],
+                ["Secrets and keys", "Cannot start", "Cached with an expiry in each domain; no single vault"],
+                ["Monitoring and alerts", "We do not know we are down", "Hosted outside the primary domain"],
+                ["Bank's card-terms source and catalogue", "Rules go stale", "Keep serving the last approved bundle with its 'as of' date; never block"],
+                ["Our team's chat, email and tickets", "Cannot coordinate", "Phone and SMS tree"]], [0.28, 0.24, 0.48], bold_first_col=True),
+           P("<b>Targets.</b> The bank sets them. We propose: drop a level automatically in under 2 minutes, bring the standby up in under 1 hour, lose under 5 minutes of audit records, and rehearse recovery every quarter (game day).", "body"),
+           stage_table("Design stage 1"), note(NOT_IN_PLAN)]
+
     s_ += [CondPageBreak(60 * mm), h1("9. Layered view")]
     s_ += [plain("This picture links the machinery at the bottom to the business goal at the top, so you can see why a technical choice matters to the business.")]
     s_ += [P("The layered view ties the technology back to the business goal. For example, a change to PostgreSQL with pgvector reaches 'Find the approved rules' and the "
@@ -730,11 +809,17 @@ def doc_b():
                 ["Infrastructure as code", "Describing servers and settings in files, so the same setup can be rebuilt in any environment."],
                 ["MCP", "Model Context Protocol: a standard way for AI assistants to call a service's tools. The bank's own assistants could use the help desk this way (planned)."],
                 ["Agent", "An AI program that completes a task by calling tools, with people approving the results."],
-                ["Audit log", "The permanent record of each request, kept so it can be reviewed."]],
+                ["Audit log", "The permanent record of each request, kept so it can be reviewed."],
+               ["Failure domain", "A set of things that can fail together, such as one cloud provider or region."],
+               ["Cold and warm standby", "A second copy kept ready in an independent place. Cold: switched off until needed. Warm: a small copy always running."],
+               ["Degradation ladder (L0 to L4)", "The fixed order of fallbacks, from normal service to people-only service."],
+               ["Clause mode, pocket rulebook", "Fallbacks that show verbatim approved text: clause mode without the AI model, the pocket rulebook (a signed, expiring snapshot) without search."],
+               ["Safe card", "A fixed card in the bank's own channel with a phone number and callback request, shown when the help desk does not respond."],
+               ["Game day", "A scheduled rehearsal of recovery in the second domain, timed."]],
                [0.30, 0.70], bold_first_col=True)]
 
     path = ROOT / "docs" / "Application-and-Technology-Architecture.pdf"
-    Doc(path, "Application and Technology Architecture", "1.1").build(s_)
+    Doc(path, "Application and Technology Architecture", "1.2").build(s_)
     print("wrote", path)
 
 

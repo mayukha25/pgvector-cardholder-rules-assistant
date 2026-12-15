@@ -376,26 +376,30 @@ def build_motivation(view, els, rels):
     cv = Canvas(view)
     W = 3.6
     xd, xg, xo = 0.0, 6.0, 12.0
+    H = max(7.6, max(len(drivers), len(outcomes)) * 1.2 + 0.7)
     ids = []
     for col, items, x in ((0, drivers, xd), (1, goals, xg), (2, outcomes, xo)):
-        step = 1.05 if col != 1 else 6 * 1.05 / (len(goals) - 1) if len(goals) > 1 else 1
-        y = 0.4 + (0 if col != 1 else 0.0)
+        step = 1.2 if col != 1 else (H - 1.5) / (len(goals) - 1) if len(goals) > 1 else 1
+        y = 0.4
         for i in items:
             cv.node(i, els[i], x, y, W, wrapw=34)
-            y += step if col == 1 else 1.05
+            y += step
             ids.append(i)
-    cv.box("d", -0.2, -0.1, W + 0.4, 7.6, "What is driving us")
-    cv.box("g", xg - 0.2, -0.1, W + 0.4, 7.6, "What we want")
-    cv.box("o", xo - 0.2, -0.1, W + 0.4, 7.6, "How we will know")
-    pw = 15.6 / len(principles)
-    cv.box("p", -0.2, 7.85, 15.8 + 0.4, 2.0, "How we behave (principles)")
+    cv.box("d", -0.2, -0.1, W + 0.4, H, "What is driving us")
+    cv.box("g", xg - 0.2, -0.1, W + 0.4, H, "What we want")
+    cv.box("o", xo - 0.2, -0.1, W + 0.4, H, "How we will know")
+    per = 6
+    prow = -(-len(principles) // per)
+    pw = 15.6 / per
+    py = H + 0.15
+    cv.box("p", -0.2, py, 15.8 + 0.4, 0.75 + 1.45 * prow, "How we behave (principles)")
     for n, i in enumerate(principles):
-        cv.node(i, els[i], n * pw + 0.05, 8.4, pw - 0.15, wrapw=int(pw * 9))
+        cv.node(i, els[i], (n % per) * pw + 0.05, py + 0.6 + (n // per) * 1.45, pw - 0.15, wrapw=int(pw * 9))
         ids.append(i)
     sel = set(ids)
     for r in rels:
         t, sx, dx = r[:3]
-        if sx in sel and dx in sel and t in ("Influence", "Realization"):
+        if sx in sel and dx in sel and t in ("Influence", "Realization") and not sx.startswith("m-p-"):
             at = edge_attrs(t)
             at["splines"] = "curved"
             cv.edge(sx, dx, at)
