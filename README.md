@@ -394,8 +394,14 @@ python3.12 -m venv venv
 source venv/bin/activate        # your prompt now shows (venv)
 python --version                # must print 3.11.x or 3.12.x
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.lock   # every package at an exact version, hash-checked
 ```
+
+> **Pinned versions.** `requirements.txt` (here and in `orchestrator/` and `workers/`) lists the direct packages;
+> `requirements.lock` is generated from it with hashes and is what the images install. To change a package, edit
+> `requirements.txt`, then run `python3 scripts/pins.py lock` (needs [uv](https://docs.astral.sh/uv/)) and commit both.
+> `python3 scripts/pins.py check` verifies the locks and lists any container image that is not yet pinned to a digest;
+> `python3 scripts/pins.py images --set ollama/ollama=<version>` (needs Docker with registry access) pins them.
 
 ✅ **Check:** `python -c "import psycopg2, ollama, fastapi; print('ok')"` prints `ok`.
 
