@@ -10,6 +10,8 @@
 # 4 Rollback   a deliberately broken ninth file: non-zero exit and none of its changes visible
 # 5 Compose    docker compose --profile app up -d in its own project: migrate exits 0, the orchestrator starts,
 #              one chat question is answered
+# 6 Baseline   old database from fced887, db/migrate.sh baseline --through 08, then up: only 09 is applied, a second
+#              up applies nothing, the schema equals the fresh database's; a bad number or an empty database is refused
 #
 # Everything runs in throwaway containers, volumes, networks and a throwaway compose project, with test passwords.
 # The running stack and its data are never used or changed. Cleanup happens on exit, also after a failure.
@@ -209,6 +211,39 @@ PY
     }
 }
 
+mig_sh() {  # mig_sh CONTAINER_SUFFIX ARGS...: db/migrate.sh against a throwaway database
+  local name="$1"; shift
+  PG_CONTAINER="${RUN}_$name" DOCKER_NETWORK="$NET" DBMATE_IMAGE="$DBMATE_IMAGE" \
+    DATABASE_URL="postgres://postgres:$PW@${RUN}_$name:5432/bank_aidb?sslmode=disable" "$ROOT/db/migrate.sh" "$@"
+}
+
+s6_baseline() {
+  [ -s "$TMP/fresh_schema.sql" ] || { REASON="scenario 1 did not complete"; return 1; }
+  git cat-file -e "$OLD_COMMIT^{commit}" 2>/dev/null || { REASON="commit $OLD_COMMIT is not in this clone"; return 1; }
+  mkdir -p "$TMP/old6" && git archive "$OLD_COMMIT" sql | tar -x -C "$TMP/old6" || { REASON="cannot extract sql/ from $OLD_COMMIT"; return 1; }
+  start_pg baseline -v "$TMP/old6/sql:/docker-entrypoint-initdb.d:ro" || { REASON="the old-style database did not start"; return 1; }
+  start_pg emptydb -v "$ROLES_MOUNT" || { REASON="the empty database did not start"; return 1; }
+
+  # refusals first: they must change nothing
+  mig_sh baseline baseline --through 99 && { REASON="baseline accepted a number that matches no migration"; return 1; }
+  [ "$(q baseline "select to_regclass('public.schema_migrations') is null")" = t ] || { REASON="a refused baseline still created schema_migrations"; return 1; }
+  mig_sh emptydb baseline --through 08 && { REASON="baseline accepted an empty database"; return 1; }
+  [ "$(q emptydb "select to_regclass('public.schema_migrations') is null")" = t ] || { REASON="baselining an empty database still created schema_migrations"; return 1; }
+
+  mig_sh baseline baseline --through 08 || { REASON="baseline --through 08 failed"; return 1; }
+  [ "$(q baseline "select count(*) from schema_migrations")" = 7 ] || { REASON="baseline did not record exactly 7 versions"; return 1; }
+  local out; out="$(migrate baseline "$ROOT/db/migrations" 2>&1)" || { echo "$out"; REASON="up after baseline failed"; return 1; }
+  echo "$out"
+  [ "$(echo "$out" | grep -c '^Applying')" = 1 ] && echo "$out" | grep -q '^Applying: 20261216000009_' \
+    || { REASON="up after baseline must apply only 09"; return 1; }
+  out="$(migrate baseline "$ROOT/db/migrations" 2>&1)" || { echo "$out"; REASON="second up failed"; return 1; }
+  echo "$out"
+  echo "$out" | grep -q '^Applying' && { REASON="the second up applied a migration again"; return 1; }
+  [ "$(q baseline "select count(*) from schema_migrations")" = 8 ] || { REASON="schema_migrations does not have 8 rows"; return 1; }
+  dump baseline drop > "$TMP/baseline_schema.sql"
+  diff "$TMP/fresh_schema.sql" "$TMP/baseline_schema.sql" || { REASON="schema differs from the fresh database"; return 1; }
+}
+
 # ---------------------------------------------------------------- runner
 run() {  # run N TITLE FUNCTION
   local n="$1" title="$2" fn="$3" log="$TMP/scenario_$1.log"
@@ -232,7 +267,8 @@ run 2 "Repeat: nothing applied, identical schema dump" s2_repeat
 run 3 "Old database ($OLD_COMMIT) migrated: same schema, role settings and rows" s3_old_database
 run 4 "Failure rolls back: broken ninth file leaves no trace" s4_failure_rolls_back
 run 5 "Compose smoke test: migrate exits 0, orchestrator starts, a question is answered" s5_compose_smoke
+run 6 "Baseline: old database, baseline --through 08, up applies only 09, bad input refused" s6_baseline
 
 echo
-if [ "$FAILED" = 0 ]; then echo "ALL 5 SCENARIOS PASSED"; else echo "$FAILED of 5 scenarios FAILED"; fi
+if [ "$FAILED" = 0 ]; then echo "ALL 6 SCENARIOS PASSED"; else echo "$FAILED of 6 scenarios FAILED"; fi
 [ "$FAILED" = 0 ]
