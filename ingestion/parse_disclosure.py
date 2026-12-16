@@ -197,7 +197,7 @@ def _llm_metrics(res) -> dict:
     }
 
 # Our subset of the BIAN Service Landscape 14.0 service domains, for card disclosures. Check names
-# against that release before changing them; a rename also needs a migration (sql/09_bian_labels.sql).
+# against that release before changing them; a rename also needs a new migration in db/migrations/ (see 20261216000009_bian_labels.sql and db/README.md).
 BIAN_DOMAINS = Literal[
     "Customer Agreement",
     "Credit Card",

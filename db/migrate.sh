@@ -4,6 +4,7 @@
 #   db/migrate.sh up                       apply every pending migration
 #   db/migrate.sh status                   list applied and pending migrations
 #   db/migrate.sh baseline --through NN    record migrations up to NN as already applied, without running them
+#                                          (NN is the short number, for example 08, or the full version)
 #
 # Migrations always run as the postgres owner, the role that owns every object. The script refuses any
 # other user. The three application roles are not created here: sql/01_roles.sh does that once, on the
@@ -59,8 +60,17 @@ case "${1:-}" in
     ;;
   baseline)
     [ "${2:-}" = "--through" ] && [ -n "${3:-}" ] || die "usage: db/migrate.sh baseline --through NN   (for example 08)"
-    through="$3"
-    ls "$MIGRATIONS_DIR/${through}_"*.sql >/dev/null 2>&1 || die "no migration with version '$through' in db/migrations"
+    # NN may be the short number (08) or the full version (20261216000008). A short number must match
+    # exactly one migration, by the end of its version.
+    want="$3"; through=""; hits=0
+    for f in "$MIGRATIONS_DIR"/*.sql; do
+      v="$(basename "$f")"; v="${v%%_*}"
+      if [ "$v" = "$want" ] || { [ "${#want}" -lt "${#v}" ] && [ "${v%"$want"}" != "$v" ]; }; then
+        through="$v"; hits=$((hits + 1))
+      fi
+    done
+    [ "$hits" -ge 1 ] || die "no migration with version '$want' in db/migrations"
+    [ "$hits" -eq 1 ] || die "'$want' matches $hits migrations: give the full version"
     [ "$(psql_owner -c "SELECT to_regclass('core.bank_rulebook') IS NOT NULL")" = "t" ] \
       || die "core.bank_rulebook does not exist: this database is empty, so run 'db/migrate.sh up' instead of baselining"
     versions=()
@@ -78,7 +88,7 @@ case "${1:-}" in
     dbmate status
     ;;
   *)
-    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac

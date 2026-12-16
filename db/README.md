@@ -1,82 +1,86 @@
-# Database migrations (T0.6)
+# Database migrations
 
 The schema is changed by ordered migration files, applied by [dbmate](https://github.com/amacneil/dbmate)
-(v2.39.0, run as a Docker image, so nothing is installed). dbmate was chosen because the existing SQL is plain
-SQL: a migration is the file as it is, plus two marker comments. It records what has run in a
-`schema_migrations` table and runs each migration in a transaction.
+(v2.39.0, run as a Docker image, so nothing is installed). dbmate records what has run in a `schema_migrations`
+table and runs each migration in its own transaction.
 
 ```
-db/migrations/02_schema.sql … 09_bian_labels.sql   one migration per sql/NN file, same name
-db/migrate.sh                                      up | status | baseline --through NN
-sql/                                               unchanged (see below)
+db/migrations/20261216000002_schema.sql … 20261216000009_bian_labels.sql   the migrations, applied in name order
+db/migrate.sh                                                              up | status | baseline --through NN
+sql/01_roles.sh                                                            the only file in sql/ that PostgreSQL runs itself
 ```
 
-## What was converted, and what was not
+## The files
 
-| Source | Migration | Notes |
-|---|---|---|
-| `sql/01_roles.sh` | none | Creates the three application roles with passwords from the environment, once, on the first start of an empty volume. Unchanged. The migrations assume the roles exist. |
-| `sql/02` to `sql/08` | `02` to `08` | Task scope. Every statement is the same as in the original. |
-| `sql/09_bian_labels.sql` | `09` | Not in the task's range, but it is in the folder and a fresh volume runs it, so leaving it out would make a migrated database differ from a freshly initialised one. |
+- **Names are timestamps.** A file is `<version>_<name>.sql`, and dbmate orders them by version. The eight
+  existing files are `20261216000002` to `20261216000009`; the last two digits match the old `sql/02` to `sql/09`
+  numbers, which is why `baseline --through 08` works as a short form (below).
+- **Each file** starts with `-- migrate:up`, holds the SQL, and ends with an empty `-- migrate:down`. The
+  migrations are not reversible: restore a backup instead.
+- **Every migration is idempotent**, so running one again does no harm.
+- **Never edit a migration that has been applied.** Add a new one with a later timestamp. Create it with
+  `docker run --rm -v "$PWD/db/migrations:/migrations" -e DBMATE_MIGRATIONS_DIR=/migrations ghcr.io/amacneil/dbmate:2.39.0 new add_something`
+  and write the statements between the two markers.
 
-Each migration file is `-- migrate:up`, the original file verbatim, then a `-- migrate:down` marker with a
-comment: the migrations are not reversible (restore a backup instead).
-`tests/test_migrations.py` fails if a migration stops matching its `sql/` original.
+## What `sql/` holds
 
-The `sql/` files stay as they are because `docker-compose.yml` mounts that folder as PostgreSQL's first-start
-folder. **Do not put migration files in `sql/`**: a fresh volume would run them automatically.
+Only `01_roles.sh` (and the `Test_client_api` folder, which is not a migration). It creates the three application
+roles (`rule_loader`, `embed_worker`, `mcp_assistant`) with passwords from the environment. PostgreSQL runs it
+by itself, once, on the first start of an empty volume. `docker-compose.yml` mounts that one file into
+`/docker-entrypoint-initdb.d/`, not the whole folder. The migrations assume the roles exist.
+**Do not put migration files in `sql/`.**
 
-## Who runs them
+## The compose `migrate` service
 
-The postgres owner, the role that owns every object. `db/migrate.sh` builds the connection from
-`POSTGRES_PASSWORD` in `.env` (or take `DATABASE_URL`) and refuses any other user. No migration role was added.
+`docker-compose.yml` has a `migrate` service (the dbmate image, pinned to a version tag). It waits for
+`postgres-ai` to be healthy, applies `db/migrations` once as the `postgres` role, and exits. `orchestrator` and
+`embedding-worker` start only after it has exited successfully, so a failed migration stops the app from
+starting. It runs on every `docker compose up`; when nothing is pending it does nothing. The password goes into a
+URL there, so `POSTGRES_PASSWORD` must not contain `@ / : # ?`.
+
+## Who runs migrations
+
+The `postgres` owner, the role that owns every object. `db/migrate.sh` builds the connection from
+`POSTGRES_PASSWORD` in `.env` (or takes `DATABASE_URL`) and refuses any other user.
 
 ## Commands
 
 ```zsh
 db/migrate.sh status                    # applied and pending
 db/migrate.sh up                        # apply what is pending
-db/migrate.sh baseline --through 08     # record 02..08 as applied without running them
+db/migrate.sh baseline --through 08     # record every migration up to 08 as applied, without running them
 ```
+
+`baseline --through` accepts the short number (`08`) or the full version (`20261216000008`). A short number must
+match exactly one migration, by the end of its version; if it matches several, the script asks for the full
+version. It refuses an empty database and a number that matches no migration.
 
 ## Which command for which database
 
 | Database | Do this |
 |---|---|
-| **Empty**: the roles exist (`sql/01_roles.sh` ran) and nothing else | `db/migrate.sh up` |
-| **Current database** (built by the old scripts, up to `08`) | `db/migrate.sh baseline --through 08`, then `db/migrate.sh up` (this applies `09`, which re-queues renamed rules for embedding) |
-| **Fresh volume** built by the compose file (initdb ran `sql/` up to `09`) | `db/migrate.sh baseline --through 09` |
-| **Non-empty, state unknown** | `db/migrate.sh up` is safe: every migration is idempotent, so it re-runs without harm. It does empty `api.query_embedding_cache` again (migration `05`), which only costs a few cache misses. |
+| **Fresh compose volume** (nothing there yet) | `docker compose up -d`. `sql/01_roles.sh` creates the roles, then the `migrate` service applies all eight migrations. Nothing else to run. |
+| **Empty database**: the roles exist (`01_roles.sh` ran) and nothing else | `db/migrate.sh up` |
+| **Old database** built by the old scripts, up to `08` (this is the running `bank_postgres`) | `db/migrate.sh baseline --through 08`, then `db/migrate.sh up`. The second command applies `09`, which re-queues renamed rules for embedding. |
+| **Old database** that already has `09` (an old fresh volume) | `db/migrate.sh baseline --through 09` |
+| **Non-empty, state unknown** | `db/migrate.sh up` is safe, because every migration is idempotent. It empties `api.query_embedding_cache` again (migration `05`), which only costs a few cache misses. |
 
-`baseline` refuses an empty database and a version that does not exist.
+The running `bank_postgres` has no `schema_migrations` table yet. Until it is baselined, the `migrate` service
+runs all eight migrations against it on the next `docker compose up`. That is safe, but migration `09` then
+re-queues renamed rules for embedding and migration `05` empties the query cache. Baseline first to avoid that.
 
-## Adding a migration
+## Checks
 
-Use a timestamp version so it sorts after `09`: for example
-`docker run --rm -v "$PWD/db/migrations:/migrations" -e DBMATE_MIGRATIONS_DIR=/migrations ghcr.io/amacneil/dbmate:2.39.0 new add_something`,
-then write the statements between `-- migrate:up` and `-- migrate:down`. Never edit a migration that has been
-applied; add a new one. Write new migrations to be idempotent (`IF NOT EXISTS`, `CREATE OR REPLACE`), as the
-existing ones are.
-
-## What was checked
-
-On throwaway PostgreSQL 18 + pgvector containers (no volumes), with the roles created by the unchanged
-`sql/01_roles.sh`:
-
-- **Empty database:** `up` applied 02 to 09; a second `up` applied nothing. After removing dbmate's own
-  `schema_migrations` table from the comparison, the schema is identical to the one the old initdb path builds.
-  The `mcp_assistant` role keeps its two settings.
-- **Copy of the current database** (a schema-only `pg_dump` of the running one): `baseline --through 08` recorded
-  seven versions, `up` applied only `09`, a further `up` applied nothing.
-- **Non-empty, not baselined:** `up` ran all migrations without error and ended in the same schema.
-- **Guards:** baselining an empty database, baselining an unknown version, and any user other than `postgres` are
-  all refused.
-
-The running `bank_postgres` was only read (the dump). Nothing was applied to it.
+- `pytest tests/test_migration_files.py` needs no database. It checks the markers, the file names and order,
+  that no statement a transaction cannot hold is present, the compose wiring, and that `sql/` holds only
+  `01_roles.sh` and `Test_client_api`.
+- `scripts/test_migrations.sh` runs five scenarios in throwaway containers and volumes: a fresh database, a
+  repeat run, an old database built from commit `fced887` with seeded rules, a broken ninth file that must roll
+  back, and a compose smoke test. The last one needs a model server on `127.0.0.1:11434` with
+  `nomic-embed-text` and the chat model (`CHAT_MODEL`, default `rulebook-clerk-v3`).
 
 ## Not done
 
-- **CI.** The task's done-criterion says "CI runs them", but the repository has no CI yet (no `.github/`), so
-  nothing runs these on every change. `tests/test_migrations.py` is the only automatic check.
-- **The live database has not been baselined.** Do it when you choose, with the commands above.
+- **CI.** The repository has no CI (no `.github/`), so nothing runs these checks on every change.
+- **The running database has not been baselined.** Do it when you choose, with the commands above.
 - **Image digest.** The dbmate image is pinned by version tag; pinning its digest belongs to T0.5.

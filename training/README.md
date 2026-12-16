@@ -72,8 +72,9 @@ training/export_to_ollama.sh
 # 5. release gate: must exit 0
 venv/bin/python training/evaluate.py --model rulebook-clerk
 
-# 6. deploy: apply sql/08 once, then switch the model
-docker exec -i bank_postgres psql -U postgres -d bank_aidb -v ON_ERROR_STOP=1 < sql/08_answer_contract.sql
+# 6. deploy: apply the pending migrations (db/migrations/20261216000008_answer_contract.sql is the answer contract;
+#    an old database needs the baseline step in db/README.md first), then switch the model
+db/migrate.sh up
 echo CHAT_MODEL=rulebook-clerk >> .env
 docker compose --profile app up -d --build orchestrator
 ```
