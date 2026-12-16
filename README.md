@@ -430,9 +430,9 @@ EOF
 docker compose up -d
 ```
 
-This starts only `postgres-ai` and `ollama`. The worker and orchestrator are in the `app` profile and start in Step 6. On the first run, Postgres runs `sql/01_roles.sh` through `09_bian_labels.sql` in order.
+This starts `postgres-ai`, `ollama` and the one-shot `migrate` service. The worker and orchestrator are in the `app` profile and start in Step 6, after `migrate` has finished. On the first run, Postgres runs `sql/01_roles.sh` to create the roles, then `migrate` applies the files in `db/migrations/` in order (see `db/README.md`).
 
-✅ **Check that every init script ran:**
+✅ **Check that the roles and the migrations ran:**
 
 ```zsh
 docker logs bank_postgres 2>&1 | grep -E 'running /docker|ignoring|ERROR'
@@ -456,7 +456,7 @@ docker exec bank_postgres psql -U postgres -d bank_aidb -c '\du' -c '\dt core.*'
 
 You should see the roles `rule_loader`, `embed_worker` and `mcp_assistant`, the tables `core.bank_rulebook` and `core.embedding_job`, and the tables `api.query_embedding_cache` and `api.chat_audit_log`.
 
-If anything is missing, check `docker logs bank_postgres` for an error from a `/docker-entrypoint-initdb.d/` script.
+If anything is missing, check `docker logs bank_postgres` for an error from `sql/01_roles.sh`, and `docker compose logs migrate` for an error from a migration.
 
 ### Step 5: Download the AI models into Ollama
 
@@ -831,7 +831,7 @@ Found in the 2026-11-20 end-to-end run. None of them blocks normal use.
 | `DB_URI` | `docker-compose.yml` → `embedding-worker`, `orchestrator` | built from `.env` | Database connection for the worker (`embed_worker`) and the orchestrator (`mcp_assistant`). **Required**, with no default in code: if it's missing, the service stops with `DB_URI is not set` |
 | `CONFIDENCE_THRESHOLD` | `docker-compose.yml` → `orchestrator` | `0.70` | Minimum cosine similarity needed to answer |
 | `DB_POOL_MAX` / `DB_POOL_MIN` | orchestrator environment | `10` / same as max | Postgres connection pool size. A request borrows a connection only for retrieval and for the audit insert, never during the LLM call; extra requests wait for a free one. Keep `DB_POOL_MAX` × orchestrator replicas below Postgres `max_connections`. Idle connections above `DB_POOL_MIN` are closed, so lowering it trades reconnects for fewer open connections |
-| `EMBED_MODEL` / `MODEL_ID` | `orchestrator/app.py` / `workers/embedding_worker.py` | `nomic-embed-text` | Must match in both files, and must output 768 dimensions (or change `vector(768)` in `sql/03_embeddings_api.sql`) |
+| `EMBED_MODEL` / `MODEL_ID` | `orchestrator/app.py` / `workers/embedding_worker.py` | `nomic-embed-text` | Must match in both files, and must output 768 dimensions (or change `vector(768)` in `db/migrations/20261216000003_embeddings_api.sql`) |
 | `QUERY_SCHEME` / `EMBED_SCHEME` | `orchestrator/app.py` / `workers/embedding_worker.py` | `nomic-embed-text\|prefixed-v1` | Keep in step. Bump both when the model or the `search_query: `/`search_document: ` prefixes change; the worker then re-embeds every rule |
 | `EMBED_SWEEP_INTERVAL_S` / `EMBED_SWEEP_BATCH` | worker environment | `60` / `200` | How often the worker looks for rules needing (re-)embedding, and how many it takes per sweep |
 | `CHAT_MODEL` | `orchestrator/app.py` | `llama3.2:3b` | Model that writes the answers |
@@ -839,7 +839,7 @@ Found in the 2026-11-20 end-to-end run. None of them blocks normal use.
 | `DOWNLOAD_DEADLINE_S` | `.env` | `120` | Time limit for a whole URL download |
 | `MIN_RELEVANCE_TERMS` | `.env` | `4` | Distinct card-disclosure terms a source needs to pass the relevance check |
 | `PRUNE_MAX_DROP_RATIO` / `PRUNE_MIN_PRIOR_ROWS` | `.env` | `0.5` / `5` | Largest share of a vendor's active rules (per tier) one run may retire, and the minimum rulebook size the check applies to |
-| Query cache TTL | `sql/03_embeddings_api.sql` | 24 hours | How long question embeddings are reused |
+| Query cache TTL | `db/migrations/20261216000003_embeddings_api.sql` | 24 hours | How long question embeddings are reused |
 
 ### Switching between GPU and CPU
 
