@@ -151,17 +151,13 @@ These are judgment calls rather than hard rules, so they are planned for the Dat
 ├── docker-compose.yml        # postgres-ai, ollama, embedding-worker*, orchestrator*  (*profile "app")
 ├── .env                      # generated database passwords (git-ignored, you create it in Step 3)
 ├── requirements.txt          # host-side Python deps (ingestion script, tests)
-├── sql/                      # run automatically, in order, on the FIRST start of an empty DB volume
+├── sql/                      # PostgreSQL runs 01_roles.sh by itself, once, on the first start of an empty DB volume
 │   ├── 01_roles.sh           #   creates rule_loader, embed_worker, mcp_assistant
-│   ├── 02_schema.sql         #   extensions, core schema, core.bank_rulebook
-│   ├── 03_embeddings_api.sql #   embedding column + HNSW index, job queue + trigger, api schema, grants
-│   ├── 04_rule_identity.sql  #   category_code, source_doc, last_seen_at (stable IDs + pruning)
-│   ├── 05_embedding_scheme.sql # embedding_scheme column, job attempts/last_error
-│   ├── 06_rule_lifecycle.sql #   retired_at/retired_reason, active-only view + vector index (vendor snapshots)
-│   ├── 07_vector_search_settings.sql # hnsw.iterative_scan for the assistant (filtered HNSW keeps its top-k)
-│   ├── 08_answer_contract.sql #  audit columns and KPI view for structured answers
-│   ├── 09_bian_labels.sql    #   renames outdated BIAN domain labels on existing rules
-│   └── Test_client_api       #   ad-hoc audit-log queries; no .sql extension, so init skips it (keep it that way)
+│   └── Test_client_api       #   ad-hoc audit-log queries; not a migration (keep migrations out of sql/)
+├── db/                       # the database schema, as migrations
+│   ├── migrations/           #   timestamped files 20261216000002_… to …09_…, applied in order by the migrate service
+│   ├── migrate.sh            #   up | status | baseline --through NN
+│   └── README.md             #   how migrations work, and which command for which database
 ├── ingestion/
 │   └── parse_disclosure.py   # loads sample rules (runs on the host)
 ├── docs/
@@ -633,18 +629,20 @@ docker compose --profile app up -d --build embedding-worker   # or: orchestrator
 
 ### Changing the database schema
 
-Files in `sql/` only run on an **empty** volume. For an existing database, re-apply **03 through 09 together, in order**. They are idempotent as a set:
+The schema is a set of migration files in `db/migrations/`, applied in order by [dbmate](https://github.com/amacneil/dbmate).
 
-```zsh
-for f in 03_embeddings_api 04_rule_identity 05_embedding_scheme 06_rule_lifecycle 07_vector_search_settings 08_answer_contract 09_bian_labels; do
-  docker exec -i bank_postgres psql -q -v ON_ERROR_STOP=1 -U postgres -d bank_aidb < sql/$f.sql || break
-done
-docker compose --profile app up -d --force-recreate orchestrator
-```
+1. **Create a migration** with `dbmate new`, which names the file with a timestamp:
 
-> ⚠️ Never re-apply `03` or `04` on their own. `03` recreates `api.rulebook_vw` without the `retired_at` filter (the assistant would cite retired rules) and brings back the unfiltered HNSW index; `04` gives `rule_loader` `DELETE` again. `06` and later undo both, which is why the whole range must run.
+   ```zsh
+   docker run --rm -v "$PWD/db/migrations:/migrations" -e DBMATE_MIGRATIONS_DIR=/migrations ghcr.io/amacneil/dbmate:2.39.0 new add_something
+   ```
 
-Recreating the orchestrator makes its pooled connections pick up role settings such as `07`'s `hnsw.iterative_scan`. Or reset the volume to re-run everything from scratch (see [Stopping and resetting](#stopping-and-resetting)).
+   Write the statements between `-- migrate:up` and `-- migrate:down`. Write them to be idempotent (`IF NOT EXISTS`, `CREATE OR REPLACE`), as the existing ones are.
+2. **Never edit a migration that has been applied.** Add a new one.
+3. **Apply it** with `docker compose up -d` (the `migrate` service runs the pending files, then the worker and orchestrator start) or with `db/migrate.sh up`.
+4. If the migration changes a role setting, such as the `hnsw.iterative_scan` setting of `mcp_assistant`, recreate the orchestrator so its pooled connections pick it up: `docker compose --profile app up -d --force-recreate orchestrator`.
+
+A database built before migrations existed has to be baselined once first: see [db/README.md](db/README.md) for which command to use for an old, an empty and a fresh database. Or reset the volume to build everything from scratch (see [Stopping and resetting](#stopping-and-resetting)).
 
 ### Useful commands
 
@@ -813,7 +811,7 @@ Found in the 2026-11-20 end-to-end run. None of them blocks normal use.
 | `MAX_RULES_PER_CHUNK` (10) can drop clauses | A dense chunk that hits the cap loses its remaining rules (the built-in corpus's FX fee is often lost this way) | Raise `MAX_RULES_PER_CHUNK` in `.env`, or use smaller chunks |
 | Overlapping chunks re-extract a clause | The same rule is written twice; the second, sometimes worse, title wins (seen: `Ishonored Check Fee`) | Data Quality checks (see [Not covered yet](#not-covered-yet)) |
 | `SUCCESS` answers that are refusals | `llama3.2:3b` sometimes replies "I cannot provide financial advice" despite a confident match | Prompt or model tuning; find them in `api.chat_audit_log` |
-| `mcp_assistant` can read `core.bank_rulebook` directly | Granted in `02_schema.sql`; the app only uses the view, but the role could read retired rules | Planned: revoke it and rely on `api.rulebook_vw` |
+| `mcp_assistant` can read `core.bank_rulebook` directly | Granted in `db/migrations/20261216000002_schema.sql`; the app only uses the view, but the role could read retired rules | Planned: revoke it and rely on `api.rulebook_vw` |
 | Worker exits when the DB connection drops | Nothing is lost: `restart: always` restarts it and the startup sweep embeds anything missed | None needed |
 
 ---
