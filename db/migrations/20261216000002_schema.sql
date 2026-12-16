@@ -1,4 +1,5 @@
--- Runs once, after 01_roles.sh, on the first start of an empty database volume.
+-- migrate:up
+-- Applied by the migrate service.
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -19,3 +20,5 @@ CREATE TABLE IF NOT EXISTS core.bank_rulebook (
 GRANT USAGE ON SCHEMA core TO rule_loader, embed_worker, mcp_assistant;
 GRANT SELECT, INSERT, UPDATE ON core.bank_rulebook TO rule_loader;
 GRANT SELECT ON core.bank_rulebook TO embed_worker, mcp_assistant;
+
+-- migrate:down

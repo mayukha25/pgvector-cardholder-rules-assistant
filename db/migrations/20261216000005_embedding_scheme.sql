@@ -1,6 +1,6 @@
+-- migrate:up
 -- Embedding scheme tracking + job retry bookkeeping.
--- Runs automatically on a fresh volume (after 04); on an existing database apply it with:
---   docker exec -i bank_postgres psql -U postgres -d bank_aidb -v ON_ERROR_STOP=1 < sql/05_embedding_scheme.sql
+-- Applied by the migrate service.
 -- Idempotent: safe to re-run.
 
 -- Which model + input format produced each vector. The worker re-embeds every rule whose
@@ -24,3 +24,5 @@ TRUNCATE TABLE api.query_embedding_cache;
 -- so take back the rights 03 used to grant for it on existing databases.
 REVOKE TRUNCATE ON api.query_embedding_cache FROM embed_worker;
 REVOKE USAGE ON SCHEMA api FROM embed_worker;
+
+-- migrate:down

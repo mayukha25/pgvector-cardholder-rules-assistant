@@ -1,6 +1,6 @@
+-- migrate:up
 -- Content-addressed rule identity + per-document reconciliation.
--- Runs automatically on a fresh volume (after 02/03); on an existing database apply it with:
---   docker exec -i bank_postgres psql -U postgres -d bank_aidb -v ON_ERROR_STOP=1 < sql/04_rule_identity.sql
+-- Applied by the migrate service.
 -- Idempotent: safe to re-run.
 
 ALTER TABLE core.bank_rulebook
@@ -18,3 +18,5 @@ CREATE INDEX IF NOT EXISTS bank_rulebook_scope_idx
 
 -- The loader prunes stale rules; embedding_job rows follow via ON DELETE CASCADE.
 GRANT DELETE ON core.bank_rulebook TO rule_loader;
+
+-- migrate:down

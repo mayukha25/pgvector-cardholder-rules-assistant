@@ -1,4 +1,5 @@
--- Runs once, after 02_schema.sql, on the first start of an empty database volume.
+-- migrate:up
+-- Applied by the migrate service.
 -- Adds vector search, the embedding job queue + NOTIFY trigger used by
 -- workers/embedding_worker.py, and the api.* objects used by orchestrator/app.py.
 
@@ -100,3 +101,5 @@ GRANT SELECT, INSERT ON api.query_embedding_cache TO mcp_assistant;
 GRANT INSERT ON api.chat_audit_log TO mcp_assistant;
 GRANT USAGE ON SEQUENCE api.chat_audit_log_log_id_seq TO mcp_assistant;
 GRANT SELECT ON api.chat_audit_log TO mcp_assistant;
+
+-- migrate:down

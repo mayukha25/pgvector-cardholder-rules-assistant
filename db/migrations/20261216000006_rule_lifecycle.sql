@@ -1,6 +1,6 @@
+-- migrate:up
 -- Vendor-scoped rule lifecycle: rules are retired, never deleted.
--- Runs automatically on a fresh volume (after 05); on an existing database apply it with:
---   docker exec -i bank_postgres psql -U postgres -d bank_aidb -v ON_ERROR_STOP=1 < sql/06_rule_lifecycle.sql
+-- Applied by the migrate service.
 -- Idempotent: safe to re-run.
 --
 -- An ingestion run for (vendor, tier) is that vendor's complete current rulebook, across
@@ -34,3 +34,5 @@ CREATE INDEX IF NOT EXISTS bank_rulebook_vendor_scope_idx
 
 -- Retiring is an UPDATE; the loader no longer needs to delete anything.
 REVOKE DELETE ON core.bank_rulebook FROM rule_loader;
+
+-- migrate:down
