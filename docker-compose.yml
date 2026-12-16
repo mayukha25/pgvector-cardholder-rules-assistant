@@ -18,7 +18,7 @@ services:
       POSTGRES_DB: bank_aidb
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      # Consumed by sql/01_roles.sh on first start of an empty volume
+      # Consumed by sql/01_roles.sh, the only first-start script (empty volume). The schema is applied by the migrate service.
       LOADER_DB_PASSWORD: ${LOADER_DB_PASSWORD:?set LOADER_DB_PASSWORD in .env}
       WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD:?set WORKER_DB_PASSWORD in .env}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
@@ -26,7 +26,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql
-      - ./sql:/docker-entrypoint-initdb.d
+      - ./sql/01_roles.sh:/docker-entrypoint-initdb.d/01_roles.sh:ro
     networks:
       - bank-internal
     healthcheck:
@@ -34,6 +34,24 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  # 1b. Schema migrations: applies db/migrations once, as the postgres role, then exits.
+  #     POSTGRES_PASSWORD goes into a URL here, so it must not contain URL-reserved characters (@ / : # ?).
+  migrate:
+    image: ghcr.io/amacneil/dbmate:2.39.0
+    restart: "no"
+    depends_on:
+      postgres-ai:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgres://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres-ai:5432/bank_aidb?sslmode=disable"
+      DBMATE_MIGRATIONS_DIR: /migrations
+      DBMATE_NO_DUMP_SCHEMA: "true"
+    command: ["up"]
+    volumes:
+      - ./db/migrations:/migrations:ro
+    networks:
+      - bank-internal
 
   # 2. Local Model Runtime (Air-gapped)
   ollama:
@@ -58,6 +76,8 @@ services:
     depends_on:
       postgres-ai:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       ollama:
         condition: service_started
     environment:
@@ -82,6 +102,8 @@ services:
     depends_on:
       postgres-ai:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       ollama:
         condition: service_started
     ports:

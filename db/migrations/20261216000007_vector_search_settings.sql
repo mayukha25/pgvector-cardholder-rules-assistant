@@ -1,6 +1,6 @@
+-- migrate:up
 -- Vector search settings for the assistant's role.
--- Runs automatically on a fresh volume (after 06); on an existing database apply it with:
---   docker exec -i bank_postgres psql -U postgres -d bank_aidb -v ON_ERROR_STOP=1 < sql/07_vector_search_settings.sql
+-- Applied by the migrate service.
 -- Idempotent: safe to re-run. Takes effect on NEW connections: restart the orchestrator
 -- afterwards so its connection pool reconnects.
 --
@@ -14,3 +14,5 @@
 -- strict_order, not relaxed_order: orchestrator/app.py checks CONFIDENCE_THRESHOLD against the
 -- FIRST row, so rows must come back in exact distance order.
 ALTER ROLE mcp_assistant SET hnsw.iterative_scan = strict_order;
+
+-- migrate:down

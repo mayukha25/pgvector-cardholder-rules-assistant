@@ -1,7 +1,6 @@
 -- migrate:up
 -- Structured answers, output guardrail and KPI tracking (orchestrator/answer_contract.py).
--- Runs automatically on a fresh volume (after 07); on an existing database apply it with:
---   docker exec -i bank_postgres psql -U postgres -d bank_aidb -v ON_ERROR_STOP=1 < sql/08_answer_contract.sql
+-- Applied by the migrate service.
 -- Idempotent: safe to re-run. Apply BEFORE deploying the matching orchestrator, whose audit
 -- insert writes these columns.
 
@@ -41,4 +40,3 @@ GROUP BY 1, 2;
 GRANT SELECT ON api.kpi_daily TO mcp_assistant;
 
 -- migrate:down
--- Not reversible. These migrations only add to the schema and grants; to go back, restore a backup.
