@@ -61,13 +61,13 @@ version. It refuses an empty database and a number that matches no migration.
 |---|---|
 | **Fresh compose volume** (nothing there yet) | `docker compose up -d`. `sql/01_roles.sh` creates the roles, then the `migrate` service applies all eight migrations. Nothing else to run. |
 | **Empty database**: the roles exist (`01_roles.sh` ran) and nothing else | `db/migrate.sh up` |
-| **Old database** built by the old scripts, up to `08` (this is the running `bank_postgres`) | `db/migrate.sh baseline --through 08`, then `db/migrate.sh up`. The second command applies `09`, which re-queues renamed rules for embedding. |
+| **Old database** built by the old scripts, up to `08` (the running `bank_postgres` was one, see below) | `db/migrate.sh baseline --through 08`, then `db/migrate.sh up`. The second command applies `09`, which re-queues renamed rules for embedding. |
 | **Old database** that already has `09` (an old fresh volume) | `db/migrate.sh baseline --through 09` |
 | **Non-empty, state unknown** | `db/migrate.sh up` is safe, because every migration is idempotent. It empties `api.query_embedding_cache` again (migration `05`), which only costs a few cache misses. |
 
-The running `bank_postgres` has no `schema_migrations` table yet. Until it is baselined, the `migrate` service
-runs all eight migrations against it on the next `docker compose up`. That is safe, but migration `09` then
-re-queues renamed rules for embedding and migration `05` empties the query cache. Baseline first to avoid that.
+The running `bank_postgres` was baselined through `08` and then migrated with `09` on 23 December 2026. All eight
+migrations are recorded in its `schema_migrations` table, so `db/migrate.sh up` and the `migrate` service have
+nothing left to apply to it.
 
 ## Checks
 
@@ -82,5 +82,4 @@ re-queues renamed rules for embedding and migration `05` empties the query cache
 ## Not done
 
 - **CI.** The repository has no CI (no `.github/`), so nothing runs these checks on every change.
-- **The running database has not been baselined.** Do it when you choose, with the commands above.
 - **Image digest.** The dbmate image is pinned by version tag; pinning its digest belongs to T0.5.
