@@ -18,6 +18,7 @@
 # Scenario 5 needs a model server on the host's port 11434 with nomic-embed-text and the chat model
 # (CHAT_MODEL, default rulebook-clerk-v3, the project's fine-tuned model; the base llama3.2:3b escalates instead of answering); it is only read from, and it builds the orchestrator and worker images.
 # Prints PASS or FAIL per scenario; the exit code is non-zero if any failed.
+# SKIP_COMPOSE_SMOKE=1 skips scenario 5 (printed as SKIP, not counted as a failure), for machines with no model server.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -31,7 +32,7 @@ OLD_COMMIT="fced887"
 CHAT_MODEL="${CHAT_MODEL:-rulebook-clerk-v3}"
 SMOKE_PROJECT="${RUN}_smoke"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/t06.XXXXXX")"
-CONTAINERS=""; VOLUMES=""; SMOKE_UP=0; FAILED=0; REASON=""
+CONTAINERS=""; VOLUMES=""; SMOKE_UP=0; FAILED=0; SKIPPED=0; REASON=""
 
 dc() { docker compose -p "$SMOKE_PROJECT" --env-file "$TMP/smoke.env" -f "$ROOT/docker-compose.yml" -f "$TMP/smoke.override.yml" --profile app "$@"; }
 
@@ -266,9 +267,14 @@ run 1 "Fresh: bootstrap then migrate, 8 rows in schema_migrations" s1_fresh
 run 2 "Repeat: nothing applied, identical schema dump" s2_repeat
 run 3 "Old database ($OLD_COMMIT) migrated: same schema, role settings and rows" s3_old_database
 run 4 "Failure rolls back: broken ninth file leaves no trace" s4_failure_rolls_back
-run 5 "Compose smoke test: migrate exits 0, orchestrator starts, a question is answered" s5_compose_smoke
+if [ "${SKIP_COMPOSE_SMOKE:-}" = 1 ]; then   # for machines without a model server, such as CI runners
+  echo "SKIP  5  Compose smoke test (SKIP_COMPOSE_SMOKE=1: it needs a model server)"; SKIPPED=$((SKIPPED + 1))
+else
+  run 5 "Compose smoke test: migrate exits 0, orchestrator starts, a question is answered" s5_compose_smoke
+fi
 run 6 "Baseline: old database, baseline --through 08, up applies only 09, bad input refused" s6_baseline
 
 echo
-if [ "$FAILED" = 0 ]; then echo "ALL 6 SCENARIOS PASSED"; else echo "$FAILED of 6 scenarios FAILED"; fi
+note=""; [ "$SKIPPED" -gt 0 ] && note=" ($SKIPPED skipped)"
+if [ "$FAILED" = 0 ]; then echo "ALL $((6 - SKIPPED)) SCENARIOS RUN PASSED$note"; else echo "$FAILED of $((6 - SKIPPED)) scenarios FAILED$note"; fi
 [ "$FAILED" = 0 ]

@@ -81,5 +81,5 @@ nothing left to apply to it.
 
 ## Not done
 
-- **CI.** The repository has no CI (no `.github/`), so nothing runs these checks on every change.
+- **CI covers part of it.** `.github/workflows/ci.yml` runs the unit tests and migration scenarios 1 to 4 and 6 on every pull request. Scenario 5, the compose smoke test, needs a model server and is run by hand.
 - **Image digest.** The dbmate image is pinned by version tag; pinning its digest belongs to T0.5.

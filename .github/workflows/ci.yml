@@ -1,0 +1,42 @@
+name: CI
+
+# Runs on every pull request and on every push to main.
+#   unit-tests  the pytest suite: no database, no model server, no network after the install
+#   migrations  scripts/test_migrations.sh in throwaway Docker containers. The compose smoke test
+#               (scenario 5) needs a model server with the fine-tuned model, so it is skipped here;
+#               run it by hand with scripts/test_migrations.sh on a machine that has Ollama.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the pinned, hash-checked dependencies
+        run: pip install --require-hashes -r requirements.lock
+      - name: Run the tests
+        run: python -m pytest tests -q
+
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # scenarios 3 and 6 build the old database from commit fced887
+      - name: Run the migration scenarios
+        run: SKIP_COMPOSE_SMOKE=1 scripts/test_migrations.sh
