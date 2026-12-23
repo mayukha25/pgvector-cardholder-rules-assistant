@@ -148,7 +148,7 @@ These are judgment calls rather than hard rules, so they are planned for the Dat
 
 ```
 .
-├── docker-compose.yml        # postgres-ai, ollama, embedding-worker*, orchestrator*  (*profile "app")
+├── docker-compose.yml        # postgres-ai, ollama, migrate (one-shot), embedding-worker*, orchestrator*  (*profile "app")
 ├── .env                      # generated database passwords (git-ignored, you create it in Step 3)
 ├── requirements.txt          # host-side Python deps (ingestion script, tests)
 ├── sql/                      # PostgreSQL runs 01_roles.sh by itself, once, on the first start of an empty DB volume
@@ -424,7 +424,7 @@ EOF
 
 ✅ **Check:** `cut -d= -f1 .env` lists the four keys, `git check-ignore .env` prints `.env`, and `git ls-files .env` prints nothing (the file is not tracked).
 
-> ⚠️ Create `.env` **before** the database starts for the first time. Postgres only runs the `sql/` init scripts on an empty volume. If it starts without these passwords, the roles are never created, and you must reset the volume (see [Stopping and resetting](#stopping-and-resetting)).
+> ⚠️ Create `.env` **before** the database starts for the first time. Postgres only runs `sql/01_roles.sh` on an empty volume. If it starts without these passwords, the roles are never created, and you must reset the volume (see [Stopping and resetting](#stopping-and-resetting)).
 
 ### Step 4: Start PostgreSQL and Ollama
 
@@ -663,7 +663,7 @@ docker exec -it bank_postgres psql -U postgres -d bank_aidb   # SQL shell
 
 ## End-to-end verification
 
-Run this before committing changes to `sql/`, the worker, the orchestrator or the ingestion script. It rebuilds the database from scratch and exercises every stage, from the init scripts to the audit log. The last full pass was on 2026-11-20; everything passed except the items in [Known issues](#known-issues).
+Run this before committing changes to `db/migrations/`, `sql/`, the worker, the orchestrator or the ingestion script. It rebuilds the database from scratch and exercises every stage, from the init scripts to the audit log. The last full pass was on 2026-11-20; everything passed except the items in [Known issues](#known-issues).
 
 It needs about 10 minutes with Ollama on the GPU (`./ollama-mode.sh gpu`). Run the phases in one terminal, with the venv active.
 
@@ -709,7 +709,7 @@ SELECT 'assistant UPDATE audit (f):    '||has_table_privilege('mcp_assistant','a
 SQL
 ```
 
-✅ Every line ends with the value in brackets. Then re-apply 03–07 with the loop in [Changing the database schema](#changing-the-database-schema) and run the same check again. The results must not change.
+✅ Every line ends with the value in brackets. Then run `db/migrate.sh up` (it applies nothing new, because every migration is already recorded; see [Changing the database schema](#changing-the-database-schema)) and run the same check again. The results must not change.
 
 ### Phase 2: Ingestion, embedding and chat
 
@@ -812,7 +812,6 @@ Found in the 2026-11-20 end-to-end run. None of them blocks normal use.
 | Issue | Effect | Workaround until fixed |
 |---|---|---|
 | Orchestrator pool after a Postgres restart | The pool still holds dead connections. Each request uses up two (retrieval, then the audit insert), so the first ~`DB_POOL_MAX`/2 requests (5 by default) fail with HTTP 500 **and are not audited**, then the pool recovers | After restarting Postgres, also run `docker compose --profile app restart orchestrator`. Planned fix: retry once on a fresh connection in `db_cursor` |
-| Re-applying `03` or `04` alone | Undoes `06`: the view shows retired rules again, or `rule_loader` regains `DELETE` | Always re-apply 03–07 together ([Changing the database schema](#changing-the-database-schema)) |
 | Refused retiring exits `0` | The partial-snapshot guard logs `🛑 retire skipped` but the run still succeeds, so automation doesn't notice | Check run logs for `retire_skipped` |
 | `MAX_RULES_PER_CHUNK` (10) can drop clauses | A dense chunk that hits the cap loses its remaining rules (the built-in corpus's FX fee is often lost this way) | Raise `MAX_RULES_PER_CHUNK` in `.env`, or use smaller chunks |
 | Overlapping chunks re-extract a clause | The same rule is written twice; the second, sometimes worse, title wins (seen: `Ishonored Check Fee`) | Data Quality checks (see [Not covered yet](#not-covered-yet)) |
@@ -917,7 +916,7 @@ docker compose --profile app up -d orchestrator
 | `no such service: #` from `docker compose` | zsh passed a trailing `# comment` as arguments | `setopt interactivecomments`, or paste the command without the comment |
 | `FileNotFoundError: no such file: /v1/...` (path starts at `/`) | A shell variable such as `$S` or `$T` is empty in this terminal | Set it again in this terminal (`echo $S` to check) |
 | `HTTP 500` on the first few chats after a Postgres restart | The orchestrator's pool still holds dead connections (see [Known issues](#known-issues)) | `docker compose --profile app restart orchestrator` |
-| `relation "core.bank_rulebook" / "api.…" does not exist` | Volume created before that `sql/` file existed | Apply the file by hand (see [Changing the database schema](#changing-the-database-schema)) or reset the volume |
+| `relation "core.bank_rulebook" / "api.…" does not exist` | Database built before that migration existed | Run `db/migrate.sh up` (an old database needs the baseline first, see [db/README.md](db/README.md); check `docker compose logs migrate`) or reset the volume |
 | `HTTP 500` from `/api/v1/chat` | Unhandled DB error | `docker logs bank_orchestrator` shows the traceback |
 | `"status": "ERROR"` with `model "…" not found` | Model not pulled | Step 5 |
 | Rules loaded but `embedding` stays `NULL` | Worker not running, or Ollama failing | `docker logs bank_embedding_worker`; check `SELECT rule_id, status, attempts, last_error FROM core.embedding_job WHERE status <> 'COMPLETED';`. The worker retries on its next sweep (60 s) |
@@ -935,7 +934,7 @@ docker compose --profile app down
 # Start again later
 docker compose --profile app up -d
 
-# Wipe ONLY the database (re-runs sql/ init scripts on next start; keeps downloaded models)
+# Wipe ONLY the database (re-runs `sql/01_roles.sh` and the migrations on next start; keeps downloaded models)
 docker compose --profile app down
 docker volume rm pgvector-cardholder-rules-assistant_pgdata
 docker compose --profile app up -d          # then repeat Step 7 to reload rules
